@@ -1,0 +1,130 @@
+# 05 - Platform / Build
+
+Scope: Android platform config, packaging, release flow.
+Source analysed: `~/Downloads/my-vehicles-an` (Kotlin, read-only). Other docs cover DB schema (drift), domain/report logic, backup/settings/i18n and UI screens; this doc references them where needed.
+
+---
+
+## 1. Platform / build
+
+### 1.1 applicationId, namespace, upgrade path
+
+Facts (Kotlin app):
+- `namespace = "com.davideccia.myvehicles"` but **`applicationId = "com.davideccia.myvehicles_an"`** (they differ). Debug: `applicationIdSuffix ".debug"`, `versionNameSuffix "-debug"`.
+- `versionCode = 1136`, `versionName = "3.0.0"`, minSdk 35, targetSdk 36, compileSdk 37.2.
+- Release signed via `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`).
+- DB `myvehicles.db` in `databases/` (Room v6, WAL); settings in Preferences DataStore `files/datastore/*.preferences_pb` (protobuf, doc 03).
+
+Recommendation: **keep `applicationId = "com.davideccia.myvehicles_an"` and the same signing key**; set the Flutter `namespace` to `com.davideccia.myvehicles_an` (namespace only affects the code/R package, not install identity).
+- Same applicationId + same signature + higher `versionCode` = in-place update: `databases/`, `files/` and DataStore survive.
+- Prerequisites: (1) same keystore, else `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (uninstall = data loss); (2) `versionCode > 1136` (pubspec `version: 3.1.0+1137` or higher; do not use `--split-per-abi`, Flutter adds 1000/2000/4000 offsets to the code; ship universal APK/AAB); (3) minSdk 35, targetSdk >= old.
+- **Room DB migration is "free"** if drift opens the same file with `schemaVersion = 6` and identical tables/columns: `PRAGMA user_version` is 6 so no `onUpgrade` runs; Room's `room_master_table` is ignored. Requirements for doc 01: exact table/column/index names from `DB.md`, `LocalDate` as epoch-day INTEGER, enums as the same strings, no new NOT NULL columns without defaults, no `PRAGMA foreign_keys=ON` (existing rows may violate FKs the old app never had).
+- Future changes (v7+) use drift `MigrationStrategy` with `stepByStep` from 6. Room migrations 1->5 are not needed if the first Flutter launch always starts from v6: require users to update to the last Kotlin release first (release notes) and guard: refuse to open a DB with `user_version < 6` with a clear error screen, without touching the file.
+- Risks: (R1) no rollback once `user_version > 6` (old APK cannot open it; Android won't downgrade); copy `myvehicles.db(+ -wal)` before the first v7 migration. (R2) DataStore settings are protobuf and unreadable from Dart: doc 03 decides between a one-shot Kotlin migrator via MethodChannel or reset to defaults (locale, theme, backup URL/key). (R3) Keep the `.debug` suffix so debug and release installs coexist. (R4) Losing `keystore.properties`/keystore loses the upgrade path forever: back it up. (R5) Google Auto Backup restore on a new phone keeps working (same package, same DB path).
+- A clean break (new applicationId) is not recommended: users would have to rely on the remote backup to move their data.
+
+Manual upgrade test: install the last Kotlin release, seed data, `adb install -r` the Flutter release APK signed with the same key, verify rows (Step 5.7).
+
+### 1.2 SDK, permissions, manifest
+
+- `minSdk = 35` explicit (not `flutter.minSdkVersion`), `targetSdk = 36`, `compileSdk` >= 36 (pin to the Kotlin app's 37 if installed; plugins may force a higher value).
+- Permissions: only `INTERNET`. Flutter's template declares it only in debug/profile manifests, so **add it to `src/main/AndroidManifest.xml`** (release needs it for the backup agent). No storage/camera/media permissions.
+- Network: copy `network_security_config.xml` (`<base-config cleartextTrafficPermitted="true"/>`, needed for self-hosted HTTP agents) and reference it; record it as a conscious security trade-off.
+- Copy `allowBackup="true"`, `dataExtractionRules`, `fullBackupContent` (both xml files are untouched sample templates = everything included), `localeConfig="@xml/locales_config"` (it, en). App label `My Vehicles`.
+- `windowSoftInputMode=adjustResize` is already the Flutter template default. No orientation lock.
+
+### 1.3 Edge-to-edge
+
+targetSdk 35+ enforces edge-to-edge; the Kotlin app calls `enableEdgeToEdge()`. Flutter: `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)` plus transparent bars (`SystemUiOverlayStyle(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent, systemNavigationBarContrastEnforced: false)`); icon brightness follows the **app** theme mode (forced light/dark), not the system theme (the Kotlin `Theme.kt` has a comment on this). Screens use `SafeArea`/Scaffold insets (doc 04). Widget test asserts the overlay style per theme mode.
+
+### 1.4 Splash and launcher icons
+
+Current Kotlin:
+- Splash: `Theme.MyVehicles.SplashScreen` (androidx core-splashscreen): background `@color/splash_icon_bg`, animated icon `@drawable/ic_launcher_foreground`, icon background same colour, post theme `Theme.MyVehicles`. `splash_icon_bg` = `ic_launcher_background` = **`#1E2A30`**, same in light/dark.
+- Launcher: adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml`): background colour `#1E2A30`, foreground vector `ic_launcher_foreground`, monochrome vector `ic_launcher_monochrome` (themed icon). Source art: `assets/logo.svg`, `assets/logo_adaptive_foreground.svg`. `ic_stat_name`/`ic_action_name` exist but are unreferenced; skip.
+
+Recommendation (minSdk 35 = only the Android 12+ system splash exists):
+- **Icons**: copy verbatim into `android/app/src/main/res/`: `drawable/ic_launcher_foreground.xml`, `drawable/ic_launcher_monochrome.xml`, `values/ic_launcher_background.xml`, `mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml`; delete the template's PNG `mipmap-*/ic_launcher.png`. Exact parity, no dependency. `flutter_launcher_icons` adds nothing for Android-only (cannot make monochrome vectors); skip.
+- **Splash**: set `windowSplashScreenBackground=#1E2A30`, `windowSplashScreenAnimatedIcon=@drawable/ic_launcher_foreground`, `windowSplashScreenIconBackgroundColor=#1E2A30` in `LaunchTheme` (`values-v31/styles.xml`; keep `NormalTheme` post-splash). Alternative `flutter_native_splash` (`android_12:` section) works but adds generated files; manual is recommended. Show an in-app loading state instead of delaying the first frame for DB open.
+- Check `values-night/themes.xml` has nothing splash-related when copying.
+
+### 1.5 Gradle config and signing
+
+`android/app/build.gradle.kts`:
+- `applicationId = "com.davideccia.myvehicles_an"`, namespace as above, `minSdk = 35`, `targetSdk = 36`, `versionCode = flutter.versionCode`, `versionName = flutter.versionName` (from pubspec `version: x.y.z+code`).
+- Read `android/keystore.properties` via `rootProject.file("keystore.properties")` (rootProject = `android/`), same four keys; create `release` signing config only if all present. **Remove the template's debug-signing fallback**: release must fail loudly without the keystore (or fall back only with an explicit `-PallowDebugSigning`). Add `keystore.properties`, `*.jks`, `*.keystore` to `.gitignore`.
+- `debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }`.
+- Java/Kotlin 17 (Flutter requirement; old app used 11).
+- `BuildConfig.VERSION_NAME` equivalent in Dart: `package_info_plus` (used by the backup flow, doc 03).
+- Keep Flutter's default R8; add `proguard-rules.pro` only if the release smoke test shows missing classes.
+
+### 1.6 Makefile equivalent
+
+Same targets and interactive flow, Flutter commands. `SHELL := /bin/bash`, `.DEFAULT_GOAL := help`, GNU Make 3.81 compatible (macOS), release logic in a `define` run by one `bash -c`, BSD `sed -i ''`.
+
+| target | command |
+|---|---|
+| `help` | grep `## ` annotations |
+| `get` | `flutter pub get` |
+| `gen` | `dart run build_runner build --delete-conflicting-outputs` |
+| `analyze` | `flutter analyze` |
+| `test` | `flutter test` |
+| `integration-test` | `flutter test integration_test` (device) |
+| `debug` | `flutter build apk --debug` |
+| `release-apk` | `flutter build apk --release` (universal, no `--split-per-abi`) |
+| `bundle` | `flutter build appbundle --release` |
+| `install` | `flutter install --debug` or `adb install -r build/app/outputs/flutter-apk/app-debug.apk` |
+| `clean` | `flutter clean` |
+| `deps-updates` | `flutter pub outdated` |
+| `build-install` | `test debug integration-test install` |
+| `quick-install` | `debug install` |
+| `release` | interactive, below |
+
+`release` (port of `RELEASE_SCRIPT`, Italian messages as original):
+1. Warn on dirty `git status --porcelain`, ask to continue.
+2. Check `android/keystore.properties`; if missing prompt for keystore path (offer `keytool -genkey -v ... -keyalg RSA -keysize 2048 -validity 10000`), passwords, alias; write the file.
+3. Read `version: name+code` from `pubspec.yaml`; bump patch/minor/major/manual/none; `NEW_CODE = code + 1` (first Flutter release must exceed 1136, seed pubspec at `+1137` or more); `sed -i '' "s/^version: .*/version: ${NEW_NAME}+${NEW_CODE}/" pubspec.yaml`.
+4. Unless `SKIP_TESTS=1`: `flutter analyze`, `flutter test`, and `flutter test integration_test` if `adb devices` lists a device (else ask).
+5. `flutter build apk --release` (plus `flutter build appbundle --release` when `AAB=1`).
+6. Rename `build/app/outputs/flutter-apk/app-release.apk` to `my-vehicles_<x-y-z>.apk`.
+7. Unless `NO_TAG=1`: commit `pubspec.yaml` (`chore(release): bump version to X`), annotated tag `vX`, remind `git push origin vX`.
+8. Summary box. Verify with `apksigner verify --print-certs`; the SHA-256 must equal the Kotlin release cert.
+
+### 1.7 Platform scope
+
+README says Android-only. **Ship Android only** (minSdk 35): per-app locale (API 34+), same-keystore upgrade path are Android-specific, and each extra platform multiplies DB-path/plugin testing. Keep `ios/ macos/ web/ windows/ linux/` untouched for now, exclude from Makefile/CI, guard native-only code with `Platform.isAndroid`; after the first accepted Android release delete unused platform folders in a dedicated commit (ask the owner first). `flutter run -d macos` may be used privately for UI iteration, not advertised.
+
+---
+
+## 2. Flutter packages
+
+| need | package | reason |
+|---|---|---|
+| App directories | `path_provider` | `getApplicationSupportDirectory()` (= `filesDir`) to derive `<dataDir>/databases/myvehicles.db` |
+| Paths | `path` | join, never concatenate with `/` |
+| Version info | `package_info_plus` | replaces `BuildConfig.VERSION_NAME` |
+| Tests | `flutter_test`, `integration_test`, `drift` in-memory executor, `mocktail` | path/upgrade tests |
+| Icons/splash | none (manual Android resources, see 1.4) | exact parity |
+
+
+---
+
+## 3. Implementation steps (build order)
+
+Depends on other docs: DB/drift (01) before 5.3 and 5.7.
+
+### A. Platform foundation
+- [ ] **Step 5.1 - Android identity and build config.** Edit `android/app/build.gradle.kts`: `applicationId com.davideccia.myvehicles_an`, namespace, `minSdk 35`, `targetSdk 36`, debug suffix `.debug`/`-debug`, Java/Kotlin 17; move `MainActivity.kt` to the new package; add `INTERNET`, copy `network_security_config.xml`, `locales_config.xml`, backup xmls, `allowBackup`, `localeConfig`, label `My Vehicles`. Verify: `flutter build apk --debug` succeeds; `apkanalyzer manifest print` shows package `com.davideccia.myvehicles_an.debug`, minSdk 35, only INTERNET.
+- [ ] **Step 5.2 - Signing from `keystore.properties`.** Implement 1.5 signing block, remove debug-sign fallback, update `.gitignore`. Verify with a throwaway keystore: `flutter build apk --release` signs (`apksigner verify --print-certs`); without the file the build fails with a clear message.
+- [ ] **Step 5.3 - DB path contract.** Dart `AppPaths.databaseFile` = `<support dir>/../databases/myvehicles.db` (creates the dir), consumed by doc 01. Test: path ends with `/databases/myvehicles.db` and sits in the same data dir as `getApplicationSupportDirectory()` (unit test with a fake path provider + one on-device check).
+- [ ] **Step 5.4 - Icons, splash, edge-to-edge.** Copy icon resources, delete template PNG mipmaps, set splash attributes (`#1E2A30`), add edge-to-edge system UI setup + per-theme icon brightness. Verify on an Android 15+ emulator: adaptive and themed icon, system splash on dark ink, transparent bars in light and dark; widget test for overlay style per theme mode.
+- [ ] **Step 5.5 - Version and Makefile basics.** Set `pubspec.yaml` `version: 3.1.0+1137` (or chosen). Create `Makefile` (1.6) with `help/get/gen/analyze/test/debug/release-apk/bundle/install/clean/deps-updates/build-install/quick-install`. Verify: `make help` lists targets; `make quick-install` installs on a device.
+- [ ] **Step 5.6 - `make release`.** Port the interactive script. Verify on a repo copy: patch bump rewrites only the `version:` line (code +1), tag created, APK renamed `my-vehicles_3-1-1.apk`, `NO_TAG=1`/`SKIP_TESTS=1` honoured, cert equals the Kotlin release cert.
+
+### B. Upgrade and release hardening
+- [ ] **Step 5.7 - In-place upgrade test.** Install the last Kotlin release (same keystore), create vehicles/services, `adb install -r` the Flutter release APK. Verify: DB opens with `user_version 6` and no `onUpgrade`, all rows visible, settings behaviour per doc 03. Document `INSTALL_FAILED_UPDATE_INCOMPATIBLE` troubleshooting.
+- [ ] **Step 5.8 - Legacy DB guard and pre-migration backup.** On startup, if `user_version < 6` show a blocking "update the previous version first" error without touching the file; before any drift migration to v7+, copy `myvehicles.db` (+ `-wal`) to `databases/myvehicles.pre-vN.bak`. Tests: a v5 fixture is refused; migration creates the backup.
+- [ ] **Step 5.9 - Release smoke test.** `make release SKIP_TESTS=1 NO_TAG=1`, install the release APK. Check: backup agent reachable over HTTP (cleartext config), icon/splash, cert equals the Kotlin release cert, `versionCode > 1136`.
+- [ ] **Step 5.10 - Platform scope cleanup.** After the Android release is accepted, remove non-Android folders and CI references in a separate commit (ask the owner first).
+
+Suggested skills: see `00-roadmap.md`.
