@@ -348,7 +348,7 @@ Therefore: **keep identical table names, column names, enum strings and epoch-da
 
 ## 3. Implementation steps (build order)
 
-- [ ] Step 1.1 Add dependencies: `flutter pub add drift drift_flutter uuid` and `flutter pub add --dev drift_dev build_runner`. Verify `flutter pub get` resolves on Dart ^3.14 (else apply `dart-resolve-package-conflicts`). Create `build.yaml` if needed (`drift_dev: options: { sql: { dialects: [sqlite] } }`).
+- [x] Step 1.1 Add dependencies: `flutter pub add drift drift_flutter uuid` and `flutter pub add --dev drift_dev build_runner`. Verify `flutter pub get` resolves on Dart ^3.14 (else apply `dart-resolve-package-conflicts`). Create `build.yaml` if needed (`drift_dev: options: { sql: { dialects: [sqlite] } }`).
 - [ ] Step 1.2 Create domain enums `FuelType {PETROL, DIESEL}`, `FuelUnit {LITERS}` (+ `physicalUnit` -> "L") in `lib/data/models/`, lowerCamel values with a `wireName`. Unit test: `wireName` values equal `PETROL/DIESEL/LITERS`.
 - [ ] Step 1.3 Add `epoch_day.dart` (`toEpochDay(DateTime)`, `fromEpochDay(int)`, `epochDayRange(year, month)` port of `toEpochDayRange`). Unit tests: 1970-01-01 -> 0; 2024-01-15 -> 19737; round trip; timezone independence (construct from local DateTime near midnight); range for Feb leap year, December, whole year, null year.
 - [ ] Step 1.4 Define the 5 drift tables in `tables.dart` exactly per section 1.1 (names, nullability, unique plate index, color default). Run `dart run build_runner build`. Inspect the generated SQL (`schema` dump or a test that reads `sqlite_master`) and assert table/column/index names.
