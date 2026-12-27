@@ -55,6 +55,7 @@ Official Flutter architecture guide, as in its `compass_app` sample (skill `flut
   lib/ui/<feature>/view_models/ views/   vehicles, refuels, services, service_types, reminders, reports, settings, shell
   ```
 - **Portability** (every platform, `docs/05` §1.7): `lib/domain` is pure Dart; `lib/domain` and `lib/ui` stay free of `dart:io`. Platform-specific code sits behind an interface in `lib/data/services`, picked with `kIsWeb` / `defaultTargetPlatform`.
+- **Guard**: `test/architecture_test.dart` fails on any import that breaks these layer, portability or `material_ui` rules; when a rule here changes, change it there too.
 
 ## Skills
 
