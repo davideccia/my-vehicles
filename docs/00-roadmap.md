@@ -8,14 +8,16 @@ Source app: `~/Downloads/my-vehicles-an` (Kotlin/Compose, read-only; clone `gith
 
 **Out of scope for v1:** attachments, Android Auto / CarPlay. Reports are **redesigned from scratch** (phase R): the Kotlin reports in `02` §5 and `04` are input for the redesign, not a spec to port.
 
+**Work directly on `main`**: no feature branches; commit each finished step (or group of steps) on `main`.
+
 Where two docs describe the same work, the step below names the one that owns it; the other doc's step is merged into it.
 
 ## Open decisions (settle before the phase that needs them)
 
 | # | Decision | Needed by | Options / default |
 |---|---|---|---|
-| D1 | **Upgrade path** from the installed Kotlin app | Step 1.5 | (a) in-place update: same `applicationId` `com.davideccia.myvehicles_an` + same keystore, drift opens the Room file `myvehicles.db` at `schemaVersion = 6` (`05` §1.1, recommended); (b) fresh install with drift `schemaVersion = 1`, data moved via backup/restore (`01` §0). |
-| D2 | Settings migration (Kotlin DataStore is protobuf, unreadable from Dart) | Step 3.4 | reset to defaults (simple) or one-shot native migrator via MethodChannel. Only relevant with D1(a). |
+| D1 | **Upgrade path** from the installed Kotlin app | Step 1.5 | **Decided: (b) fresh install.** drift starts at `schemaVersion = 1` with the v6 table layout in its default location (`driftDatabase(name: 'myvehicles')`); users move their data with backup (Kotlin app) → restore (Flutter app) through the backup agent (`01` §0). No in-place upgrade: Steps 5.7–5.8 are dropped and Step 5.3 shrinks to drift's default path. Whether the Flutter app keeps `applicationId` `com.davideccia.myvehicles_an` or takes a new one (both apps side by side during the move) is settled in Step 5.1. |
+| D2 | Settings migration (Kotlin DataStore is protobuf, unreadable from Dart) | Step 3.4 | **Decided** by D1(b): nothing to migrate, settings start at defaults. |
 | D3 | Backup API key storage | Step 3.4 | `shared_preferences` (parity) or `flutter_secure_storage`. |
 | D4 | Kotlin quirks: keep or fix — edits skip the odometer check; service types have no delete guard; URL/API key edits reset different backup states | Phases 2, 3 | default keep; each deviation gets its own test (`02` Step 2.18). |
 | D5 | Platform scope | — | **Decided:** all platforms, mobile first; Android ships first, then iOS, desktop, web (`05` §1.7). |
@@ -36,7 +38,7 @@ Where two docs describe the same work, the step below names the one that owns it
 | 1.2 | Enums `FuelType`, `FuelUnit` (lowerCamel values, UPPERCASE wire names). | `dart-add-unit-test`, `dart-use-pattern-matching` |
 | 1.3 | Epoch-day helpers + `epochDayRange`. | `tdd`, `dart-add-unit-test` |
 | 1.4 | The 5 drift tables, exact v6 names. | `dart-add-unit-test` |
-| 1.5 | `AppDatabase` (schemaVersion per **D1**), DB path from `05` Step 5.3, WAL pragmas. | `dart-use-path-package`, `dart-add-unit-test` |
+| 1.5 | `AppDatabase` (`schemaVersion = 1` per **D1**(b)), drift's default DB location, `kBackupSchemaVersion = 6`. | `dart-use-path-package`, `dart-add-unit-test` |
 | 1.6–1.8, 1.10–1.11 | One DAO per step, Kotlin DAO tests ported + new ones. (1.9 is superseded by phase R; in 1.10 skip the report queries.) | `tdd`, `dart-add-unit-test` |
 | 1.12 | Repositories (owns `02` Step 2.6 too) + ported repository tests. | `dart-add-unit-test`, `dart-generate-test-mocks` |
 | 1.13 | Vehicle delete guard + duplicate-plate mapping. | `tdd`, `dart-use-pattern-matching` |
@@ -122,18 +124,18 @@ Input: the Kotlin metric inventory in `02` §5 and the reports inventory in `04`
 
 | Step | What | Skills |
 |---|---|---|
-| 5.1 | Android identity/build config (applicationId per **D1**), INTERNET + cleartext config. | `run` |
+| 5.1 | Android identity/build config (settle the applicationId, see **D1**), INTERNET + cleartext config. | `run` |
 | 5.2 | Signing from `keystore.properties`. | — |
-| 5.3 | DB path contract (do before Step 1.5). | `dart-use-path-package`, `dart-add-unit-test` |
+| 5.3 | ~~DB path contract~~ dropped by **D1**(b): drift's default location, set in Step 1.5. | — |
 | 5.4 | Icons, splash, edge-to-edge (owns `04` Step 4.19). | `ui-ux-pro-max`, `flutter-add-widget-test` |
 | 5.5–5.6 | Version + Makefile + `make release`. | `dart-run-static-analysis` |
-| 5.7–5.8 | In-place upgrade test + legacy DB guard (only with **D1**(a)). | `flutter-add-integration-test`, `diagnosing-bugs` |
+| 5.7–5.8 | ~~In-place upgrade test + legacy DB guard~~ dropped by **D1**(b); the move is covered by the backup/restore end-to-end test (Step 3.17). | — |
 | 5.9 | Release smoke test. | `run` |
 | 5.10 | iOS. | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
 | 5.11 | Desktop: macOS, Windows, Linux. | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
 | 5.12 | Web (drift wasm, CORS). | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
 
-Before each merge: `code-review`; for cleanup passes: `simplify`.
+At the end of each phase: `code-review` of the phase's commits on `main`; for cleanup passes: `simplify`.
 
 ## Feature parity checklist
 

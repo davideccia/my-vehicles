@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Generated toJson/fromJson use the SQL column names (snake_case),
+          # the keys of the backup JSON.
+          use_sql_column_name_as_json_key: true
+          sql:
+            dialect: sqlite

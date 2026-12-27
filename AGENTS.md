@@ -21,7 +21,7 @@ flutter test                                   # all tests
 flutter test test/path/to/file_test.dart       # one file
 flutter test --name "substring of test name"   # one test
 flutter run
-dart run build_runner build --delete-conflicting-outputs   # after editing drift tables/DAOs
+dart run build_runner build   # after editing drift tables/DAO annotations (the old --delete-conflicting-outputs flag is gone)
 ```
 
 ## Conventions that are easy to get wrong
