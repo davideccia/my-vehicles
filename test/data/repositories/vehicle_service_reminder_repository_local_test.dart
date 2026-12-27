@@ -1,0 +1,79 @@
+// Port of the Kotlin VehicleServiceReminderRepositoryTest, plus paging.
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_vehicles/data/repositories/vehicle_service_reminder_repository_local.dart';
+import 'package:my_vehicles/data/services/database/app_database.dart';
+import 'package:my_vehicles/domain/models/vehicle_service_reminder.dart';
+
+import 'result_helpers.dart';
+
+VehicleServiceReminder _reminder({String vehicleId = 'v1'}) =>
+    VehicleServiceReminder(
+      id: '',
+      vehicleId: vehicleId,
+      vehicleServiceTypeId: 'st1',
+      every: 10000,
+    );
+
+void main() {
+  late AppDatabase db;
+  late VehicleServiceReminderRepositoryLocal repo;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    repo = VehicleServiceReminderRepositoryLocal(database: db);
+  });
+
+  tearDown(() => db.close());
+
+  Future<List<VehicleServiceReminder>> all() =>
+      repo.watchPage(limit: 100).first;
+
+  group('VehicleServiceReminderRepository (Kotlin port)', () {
+    test('create inserts a reminder', () async {
+      okValue(await repo.add(_reminder()));
+
+      expect(await all(), hasLength(1));
+    });
+
+    test('read returns the inserted reminder for its vehicle', () async {
+      final added = okValue(await repo.add(_reminder()));
+
+      expect(await repo.watchPage(vehicleId: 'v1', limit: 7).first, [added]);
+    });
+
+    test('update changes the reminder', () async {
+      final added = okValue(await repo.add(_reminder()));
+
+      okValue(await repo.update(added.copyWith(every: 15000)));
+
+      expect((await all()).single.every, 15000);
+    });
+
+    test('delete removes the reminder', () async {
+      final added = okValue(await repo.add(_reminder()));
+
+      okValue(await repo.delete(added.id));
+
+      expect(await all(), isEmpty);
+    });
+  });
+
+  test('add stores the reminder under a new id, ignoring its own', () async {
+    final added = okValue(await repo.add(_reminder().copyWith(id: 'mine')));
+
+    expect(added.id, isNot(anyOf('', 'mine')));
+    expect((await all()).single, added);
+  });
+
+  test('watchPage filters by vehicle and stops at limit', () async {
+    okValue(await repo.add(_reminder()));
+    okValue(await repo.add(_reminder()));
+    okValue(await repo.add(_reminder()));
+    okValue(await repo.add(_reminder(vehicleId: 'v2')));
+
+    expect(await repo.watchPage(vehicleId: 'v1', limit: 2).first, hasLength(2));
+    expect(await repo.watchPage(vehicleId: 'v2', limit: 7).first, hasLength(1));
+    expect(await repo.watchPage(limit: 7).first, hasLength(4));
+  });
+}
