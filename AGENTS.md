@@ -26,12 +26,35 @@ dart run build_runner build --delete-conflicting-outputs   # after editing drift
 
 ## Conventions that are easy to get wrong
 
-- Material comes from the decoupled `material_ui` package: import `package:material_ui/material_ui.dart`, as `lib/main.dart` does.
+- Material comes from the decoupled `material_ui` package: import `package:material_ui/material_ui.dart`, as `lib/main.dart` does. Before adding a package, check it is built on `material_ui` (no Material types from `package:flutter/material.dart` in its API: they are distinct classes, e.g. a second `Theme`). `go_router` does so from 18.0. Known harmless case: `provider`'s dependency `nested` imports `flutter/material.dart` internally but exposes no Material types.
 - The DB layout mirrors the Kotlin Room schema v6 exactly (table/column names, enum names stored as `PETROL`/`DIESEL`/`LITERS`, dates as **epoch-day** integers built in UTC). Backup JSON is snake_case rows of these tables and the server checks schema version `"6"`, so a rename breaks restore compatibility.
 - Integrity is app-enforced: there are no DB foreign keys or cascades. A vehicle can't be deleted while refuels, services or reminders reference it.
 - Italian is the default locale (template ARB); English is the second. Prices are always `€`, dates always `dd/MM/yyyy`.
 - **Same features, Flutter best practices for everything else**: every Kotlin feature must exist (checklist at the end of `docs/00-roadmap.md`) and stored data stays compatible. Architecture, structure, naming, packages and visual design follow Flutter/Dart best practices and the per-step skills, not the Kotlin code; where a doc prescribes a Kotlin-shaped implementation, the best practice wins. The look comes from `docs/07-design-system.md` (roadmap Step 4.0). For UI work, load the `ui-ux-pro-max` skill.
-- Architecture follows the official Flutter architecture guide (skill `flutter-apply-architecture-best-practices`); the concrete choices are recorded here by roadmap Step 0.1.
+- Architecture: see the section below; it wins over the structure, file paths and wiring suggested in `docs/01`–`05`.
+
+## Architecture
+
+Official Flutter architecture guide, as in its `compass_app` sample (skill `flutter-apply-architecture-best-practices`). Decided in roadmap Step 0.1.
+
+- **Layers**: UI (views + ViewModels) → domain (models, optional use cases) → data (repositories + services). Each layer uses only the one below it; views reach data only through their ViewModel.
+- **ViewModels** extend `ChangeNotifier`, take repositories/use cases by constructor, hold no `BuildContext`, and expose immutable state plus a `Command0`/`Command1` (`lib/utils/command.dart`) per user action. Views rebuild with `ListenableBuilder`. A ViewModel cancels its stream subscriptions in `dispose()`.
+- **Results**: fallible operations return `Result<T>` (`lib/utils/result.dart`), matched with an exhaustive `switch`; typed failures (e.g. odometer too low, plate taken) are sealed classes.
+- **Repositories** are the single source of truth per entity: they expose `Stream`s (drift `watch`) and `Future<Result<T>>`, and map rows to domain models. **Services** are stateless wrappers over one external thing: the drift database and its DAOs, the backup HTTP client, the settings store.
+- **DI**: `provider`. `lib/config/dependencies.dart` declares services and repositories as providers above `MaterialApp.router` in `main()`. Route builders create each ViewModel with `context.read` and pass it to the view by constructor, so widget tests build views with fakes and no providers.
+- **Routing**: `go_router` with `StatefulShellRoute.indexedStack` for the 5 tabs, shown by an adaptive shell. Sub-screens (e.g. service types, reminders) are child routes inside their tab's branch. The router lives in `lib/routing/router.dart`, path constants in `lib/routing/routes.dart`.
+- **Layout** (`test/` mirrors `lib/`):
+  ```
+  lib/config/ routing/ utils/
+  lib/data/services/<service>/       drift tables + DAOs under services/database/
+  lib/data/repositories/
+  lib/domain/models/                 entities and enums (FuelType: lowerCamel values + wireName)
+  lib/domain/use_cases/              logic spanning repositories (e.g. odometer guard)
+  lib/domain/*.dart                  pure helpers: formatters, decimal input, validators
+  lib/ui/core/themes/ core/widgets/  shared theme and widgets
+  lib/ui/<feature>/view_models/ views/   vehicles, refuels, services, service_types, reminders, reports, settings, shell
+  ```
+- **Portability** (every platform, `docs/05` §1.7): `lib/domain` is pure Dart; `lib/domain` and `lib/ui` stay free of `dart:io`. Platform-specific code sits behind an interface in `lib/data/services`, picked with `kIsWeb` / `defaultTargetPlatform`.
 
 ## Skills
 

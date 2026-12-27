@@ -19,6 +19,7 @@ Where two docs describe the same work, the step below names the one that owns it
 | D3 | Backup API key storage | Step 3.4 | `shared_preferences` (parity) or `flutter_secure_storage`. |
 | D4 | Kotlin quirks: keep or fix — edits skip the odometer check; service types have no delete guard; URL/API key edits reset different backup states | Phases 2, 3 | default keep; each deviation gets its own test (`02` Step 2.18). |
 | D5 | Platform scope | — | **Decided:** all platforms, mobile first; Android ships first, then iOS, desktop, web (`05` §1.7). |
+| D6 | Architecture, state management, DI, routing | Step 0.1 | **Decided:** official Flutter architecture guide: MVVM with `ChangeNotifier` ViewModels + `Command`/`Result`, DI with `provider`, `go_router` ^18 (first `material_ui` release) with `StatefulShellRoute`. Details and folder layout: `AGENTS.md` § Architecture. |
 
 ## Phase 0 — Foundations
 
