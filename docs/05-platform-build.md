@@ -5,6 +5,8 @@ Source analysed: `~/Downloads/my-vehicles-an` (Kotlin, read-only). Other docs co
 
 ---
 
+> **Behaviour spec, not an implementation template.** What the user can see and do, and data compatibility (DB layout, backup JSON), must match. Kotlin structure, naming, page sizes and other internals are reference only: the Flutter code follows Flutter/Dart best practices (see `00-roadmap.md`).
+
 ## 1. Platform / build
 
 ### 1.1 applicationId, namespace, upgrade path
@@ -43,8 +45,8 @@ Current Kotlin:
 - Splash: `Theme.MyVehicles.SplashScreen` (androidx core-splashscreen): background `@color/splash_icon_bg`, animated icon `@drawable/ic_launcher_foreground`, icon background same colour, post theme `Theme.MyVehicles`. `splash_icon_bg` = `ic_launcher_background` = **`#1E2A30`**, same in light/dark.
 - Launcher: adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml`): background colour `#1E2A30`, foreground vector `ic_launcher_foreground`, monochrome vector `ic_launcher_monochrome` (themed icon). Source art: `assets/logo.svg`, `assets/logo_adaptive_foreground.svg`. `ic_stat_name`/`ic_action_name` exist but are unreferenced; skip.
 
-Recommendation (minSdk 35 = only the Android 12+ system splash exists):
-- **Icons**: copy verbatim into `android/app/src/main/res/`: `drawable/ic_launcher_foreground.xml`, `drawable/ic_launcher_monochrome.xml`, `values/ic_launcher_background.xml`, `mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml`; delete the template's PNG `mipmap-*/ic_launcher.png`. Exact parity, no dependency. `flutter_launcher_icons` adds nothing for Android-only (cannot make monochrome vectors); skip.
+Recommendation (minSdk 35 = only the Android 12+ system splash exists). Visual parity is not required: if Step 4.0 of the roadmap redesigns the logo or brand colour, use the new assets instead of the copies below.
+- **Icons**: copy verbatim into `android/app/src/main/res/`: `drawable/ic_launcher_foreground.xml`, `drawable/ic_launcher_monochrome.xml`, `values/ic_launcher_background.xml`, `mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml`; delete the template's PNG `mipmap-*/ic_launcher.png`. Exact parity, no dependency. `flutter_launcher_icons` cannot make monochrome vectors, so use it only for the other platforms (§1.7).
 - **Splash**: set `windowSplashScreenBackground=#1E2A30`, `windowSplashScreenAnimatedIcon=@drawable/ic_launcher_foreground`, `windowSplashScreenIconBackgroundColor=#1E2A30` in `LaunchTheme` (`values-v31/styles.xml`; keep `NormalTheme` post-splash). Alternative `flutter_native_splash` (`android_12:` section) works but adds generated files; manual is recommended. Show an in-app loading state instead of delaying the first frame for DB open.
 - Check `values-night/themes.xml` has nothing splash-related when copying.
 
@@ -92,7 +94,14 @@ Same targets and interactive flow, Flutter commands. `SHELL := /bin/bash`, `.DEF
 
 ### 1.7 Platform scope
 
-README says Android-only. **Ship Android only** (minSdk 35): per-app locale (API 34+), same-keystore upgrade path are Android-specific, and each extra platform multiplies DB-path/plugin testing. Keep `ios/ macos/ web/ windows/ linux/` untouched for now, exclude from Makefile/CI, guard native-only code with `Platform.isAndroid`; after the first accepted Android release delete unused platform folders in a dedicated commit (ask the owner first). `flutter run -d macos` may be used privately for UI iteration, not advertised.
+**Target: every Flutter platform, mobile first. Android ships first**; iOS next, then macOS, web, Windows, Linux. Keep all platform folders. Everything in this doc up to here is the Android release; the other platforms follow in steps 5.10–5.12.
+
+Rules that keep the shared code portable from day one:
+- Shared Dart code avoids `dart:io` (web has none); platform-specific bits sit behind a small interface chosen with `defaultTargetPlatform` / `kIsWeb`.
+- Packages are picked for full platform coverage: `drift` + `drift_flutter` (web via `sqlite3.wasm` + `drift_worker.js`), `http`, `shared_preferences`, `path_provider` (not on web), `package_info_plus`, `dynamic_color` (falls back to `ColorScheme.fromSeed` where the OS gives no palette).
+- Android-only features stay optional: the in-place upgrade from the Kotlin app (1.1), the DB path under `databases/` (Step 5.3) and the system per-app locale. The in-app language switch through `MaterialApp.locale` works everywhere.
+- Backup over plain HTTP needs per-platform config: Android network security config (1.2); iOS ATS exception + local-network usage description; macOS `com.apple.security.network.client` entitlement; web needs the backup server to send CORS headers, and an HTTPS-hosted page can only reach an HTTPS server (mixed content).
+- Launcher icons/splash on non-Android platforms: generate from `assets/logo.svg` (e.g. `flutter_launcher_icons`, `flutter_native_splash`), keeping the hand-copied Android resources from 1.4.
 
 ---
 
@@ -116,7 +125,7 @@ Depends on other docs: DB/drift (01) before 5.3 and 5.7.
 ### A. Platform foundation
 - [ ] **Step 5.1 - Android identity and build config.** Edit `android/app/build.gradle.kts`: `applicationId com.davideccia.myvehicles_an`, namespace, `minSdk 35`, `targetSdk 36`, debug suffix `.debug`/`-debug`, Java/Kotlin 17; move `MainActivity.kt` to the new package; add `INTERNET`, copy `network_security_config.xml`, `locales_config.xml`, backup xmls, `allowBackup`, `localeConfig`, label `My Vehicles`. Verify: `flutter build apk --debug` succeeds; `apkanalyzer manifest print` shows package `com.davideccia.myvehicles_an.debug`, minSdk 35, only INTERNET.
 - [ ] **Step 5.2 - Signing from `keystore.properties`.** Implement 1.5 signing block, remove debug-sign fallback, update `.gitignore`. Verify with a throwaway keystore: `flutter build apk --release` signs (`apksigner verify --print-certs`); without the file the build fails with a clear message.
-- [ ] **Step 5.3 - DB path contract.** Dart `AppPaths.databaseFile` = `<support dir>/../databases/myvehicles.db` (creates the dir), consumed by doc 01. Test: path ends with `/databases/myvehicles.db` and sits in the same data dir as `getApplicationSupportDirectory()` (unit test with a fake path provider + one on-device check).
+- [ ] **Step 5.3 - DB path contract.** Dart `AppPaths.databaseFile`: on Android `<support dir>/../databases/myvehicles.db` (creates the dir; the Kotlin app's file), on other native platforms drift_flutter's default location, on web drift's wasm storage. Consumed by doc 01. Test: path ends with `/databases/myvehicles.db` and sits in the same data dir as `getApplicationSupportDirectory()` (unit test with a fake path provider + one on-device check).
 - [ ] **Step 5.4 - Icons, splash, edge-to-edge.** Copy icon resources, delete template PNG mipmaps, set splash attributes (`#1E2A30`), add edge-to-edge system UI setup + per-theme icon brightness. Verify on an Android 15+ emulator: adaptive and themed icon, system splash on dark ink, transparent bars in light and dark; widget test for overlay style per theme mode.
 - [ ] **Step 5.5 - Version and Makefile basics.** Set `pubspec.yaml` `version: 3.1.0+1137` (or chosen). Create `Makefile` (1.6) with `help/get/gen/analyze/test/debug/release-apk/bundle/install/clean/deps-updates/build-install/quick-install`. Verify: `make help` lists targets; `make quick-install` installs on a device.
 - [ ] **Step 5.6 - `make release`.** Port the interactive script. Verify on a repo copy: patch bump rewrites only the `version:` line (code +1), tag created, APK renamed `my-vehicles_3-1-1.apk`, `NO_TAG=1`/`SKIP_TESTS=1` honoured, cert equals the Kotlin release cert.
@@ -125,6 +134,10 @@ Depends on other docs: DB/drift (01) before 5.3 and 5.7.
 - [ ] **Step 5.7 - In-place upgrade test.** Install the last Kotlin release (same keystore), create vehicles/services, `adb install -r` the Flutter release APK. Verify: DB opens with `user_version 6` and no `onUpgrade`, all rows visible, settings behaviour per doc 03. Document `INSTALL_FAILED_UPDATE_INCOMPATIBLE` troubleshooting.
 - [ ] **Step 5.8 - Legacy DB guard and pre-migration backup.** On startup, if `user_version < 6` show a blocking "update the previous version first" error without touching the file; before any drift migration to v7+, copy `myvehicles.db` (+ `-wal`) to `databases/myvehicles.pre-vN.bak`. Tests: a v5 fixture is refused; migration creates the backup.
 - [ ] **Step 5.9 - Release smoke test.** `make release SKIP_TESTS=1 NO_TAG=1`, install the release APK. Check: backup agent reachable over HTTP (cleartext config), icon/splash, cert equals the Kotlin release cert, `versionCode > 1136`.
-- [ ] **Step 5.10 - Platform scope cleanup.** After the Android release is accepted, remove non-Android folders and CI references in a separate commit (ask the owner first).
+
+### C. Other platforms (after the Android release)
+- [ ] **Step 5.10 - iOS.** Bundle id, signing, ATS exception + local-network description for the backup agent, icons/splash, dynamic-color fallback check. Verify on a simulator and a device: CRUD, backup/restore against a LAN server.
+- [ ] **Step 5.11 - Desktop (macOS, Windows, Linux).** Network entitlement on macOS, window sizing (NavigationRail layout), DB location. Verify `flutter run -d <platform>` and a backup/restore round trip on each.
+- [ ] **Step 5.12 - Web.** drift wasm setup (`sqlite3.wasm`, `drift_worker.js` in `web/`), CORS on the backup server, HTTPS caveat documented. Verify data persists across reloads and backup works from `flutter run -d chrome`.
 
 Suggested skills: see `00-roadmap.md`.

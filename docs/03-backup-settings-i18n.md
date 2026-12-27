@@ -5,6 +5,8 @@ Source of truth: Kotlin app `~/Downloads/my-vehicles-an` (read-only) and the ref
 Scope of this doc: `data/remote/*`, `BackupRepository`, `SettingsViewModel`, `BackupSection`, settings datastore, strings.
 
 ---------------------------------------------------------------------------------------------------
+> **Behaviour spec, not an implementation template.** What the user can see and do, and data compatibility (DB layout, backup JSON), must match. Kotlin structure, naming, page sizes and other internals are reference only: the Flutter code follows Flutter/Dart best practices (see `00-roadmap.md`).
+
 ## 1. Backup API contract
 
 ### 1.1 Transport

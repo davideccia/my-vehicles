@@ -2,6 +2,8 @@
 
 Source of truth: Kotlin code in `~/Downloads/my-vehicles-an/app/src/main/java/com/davideccia/myvehicles/data/`. Where the code and the docs disagree, the code wins (see "Truth about the schema version").
 
+> **Behaviour spec, not an implementation template.** What the user can see and do, and data compatibility (DB layout, backup JSON), must match. Kotlin structure, naming, page sizes and other internals are reference only: the Flutter code follows Flutter/Dart best practices (see `00-roadmap.md`).
+
 ## 0. Truth about the schema version
 
 - `AppDatabase.kt`: `const val DB_SCHEMA_VERSION = 6`, migrations 1->2 ... 5->6 only. There is NO migration 6->7.
@@ -311,7 +313,7 @@ Check current versions with `flutter pub add` (Dart SDK ^3.14 is very new; if `d
 - Files: `lib/data/local/tables.dart` (tables), `lib/data/local/app_database.dart` (`@DriftDatabase(tables: [...], daos: [...])`), `lib/data/local/daos/*.dart`, `lib/data/local/converters.dart`, `lib/data/models/*` (enums, projections), `lib/data/repositories/*`.
 - Table class names plural CamelCase but force exact SQL names: `class Vehicles extends Table { ... }` -> drift snake_cases class names (`vehicles`, `vehicle_refuels`, `vehicle_service_types`, `vehicle_services`, `vehicle_service_reminders`). Column getters in lowerCamel become snake_case (`plateNumber` -> `plate_number`) - matches exactly; override with `.named('...')` if in doubt. Verify against the generated `CREATE TABLE`.
 - Types: `TextColumn get id => text()();` primary key via `@override Set<Column> get primaryKey => {id};` (do NOT use autoIncrement). `IntColumn` for year, epoch-day, odometer, tank_status, every (SQLite INTEGER is 64-bit; Dart int is 64-bit on native). `RealColumn` for prices/liters/amount. Nullable via `.nullable()`.
-- Enums: `TextColumn get fuelType => textEnum<FuelType>()();` (stores enum `name`, matching Room). Plain Dart `enum FuelType { PETROL, DIESEL }` - keep UPPERCASE value names (lint `constant_identifier_names` may complain; either ignore the lint for these enums or keep a `wireName` getter returning the original uppercase and use a custom `TypeConverter<FuelType,String>`; the wire/DB value MUST remain `PETROL`/`DIESEL`/`LITERS`).
+- Enums: `TextColumn get fuelType => textEnum<FuelType>()();` (stores enum `name`, matching Room). Dart enums use idiomatic lowerCamel values (`enum FuelType { petrol, diesel }`) with a `wireName` (`PETROL`/`DIESEL`/`LITERS`) and a custom `TypeConverter<FuelType,String>`; the stored and backup value MUST remain `PETROL`/`DIESEL`/`LITERS`.
 - Dates: keep as `IntColumn` named exactly as before; expose domain accessors. Recommended helper in `lib/data/local/epoch_day.dart`: `int toEpochDay(DateTime d)` using `DateTime.utc(d.year, d.month, d.day)` and `DateTime fromEpochDay(int n)` (UTC). Option: `TypeConverter<DateTime,int>` named `EpochDayConverter` applied with `.map(...)`; but raw SQL report queries compare integers, so keep the raw int for report params and convert only at the entity boundary.
 - Vehicle color: `TextColumn get color => text().withDefault(const Constant('#4CAF50'))();` (a SQL default is harmless and compatible).
 - Unique plate: `@TableIndex(name: 'index_vehicles_plate_number', unique: true, columns: {#plateNumber})` or `List<Set<Column>> get uniqueKeys => [{plateNumber}]`.
@@ -347,7 +349,7 @@ Therefore: **keep identical table names, column names, enum strings and epoch-da
 ## 3. Implementation steps (build order)
 
 - [ ] Step 1.1 Add dependencies: `flutter pub add drift drift_flutter uuid` and `flutter pub add --dev drift_dev build_runner`. Verify `flutter pub get` resolves on Dart ^3.14 (else apply `dart-resolve-package-conflicts`). Create `build.yaml` if needed (`drift_dev: options: { sql: { dialects: [sqlite] } }`).
-- [ ] Step 1.2 Create domain enums `FuelType {PETROL, DIESEL}`, `FuelUnit {LITERS}` (+ `physicalUnit` -> "L") in `lib/data/models/`. Keep value names UPPERCASE. Unit test: `name` values equal `PETROL/DIESEL/LITERS`.
+- [ ] Step 1.2 Create domain enums `FuelType {PETROL, DIESEL}`, `FuelUnit {LITERS}` (+ `physicalUnit` -> "L") in `lib/data/models/`, lowerCamel values with a `wireName`. Unit test: `wireName` values equal `PETROL/DIESEL/LITERS`.
 - [ ] Step 1.3 Add `epoch_day.dart` (`toEpochDay(DateTime)`, `fromEpochDay(int)`, `epochDayRange(year, month)` port of `toEpochDayRange`). Unit tests: 1970-01-01 -> 0; 2024-01-15 -> 19737; round trip; timezone independence (construct from local DateTime near midnight); range for Feb leap year, December, whole year, null year.
 - [ ] Step 1.4 Define the 5 drift tables in `tables.dart` exactly per section 1.1 (names, nullability, unique plate index, color default). Run `dart run build_runner build`. Inspect the generated SQL (`schema` dump or a test that reads `sqlite_master`) and assert table/column/index names.
 - [ ] Step 1.5 `AppDatabase` with `schemaVersion = 1`, `driftDatabase(name: 'myvehicles')` for runtime, a named constructor taking a `QueryExecutor` for tests (`NativeDatabase.memory()`), `kBackupSchemaVersion = 6` constant, and a `MigrationStrategy` with `onCreate: createAll`. Enable `PRAGMA foreign_keys` untouched (no FKs).
@@ -368,7 +370,7 @@ Skills per step: see `00-roadmap.md`.
 
 ## 4. Gotchas summary
 - DB.md v7 / epoch-milli refuel date is wrong; use epoch-day everywhere.
-- Page size is 7 not 20.
+- The Kotlin page size is 7 (not 20 as its docs say); pick whatever page size suits the Flutter list.
 - `insertAll` is REPLACE (upsert); `insert` is ABORT.
 - `GROUP BY` last-service query has bare columns; keep verbatim.
 - `vehicle_service_reminders` list has no ORDER BY.

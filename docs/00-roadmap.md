@@ -4,6 +4,8 @@ The build order for the whole rewrite. Each step points to the doc that specifie
 
 Source app: `~/Downloads/my-vehicles-an` (Kotlin/Compose, read-only; clone `github.com/davideccia/my-vehicles-an` there if missing).
 
+**Same features, Flutter best practices for everything else.** Every Kotlin feature must exist in the Flutter app (checklist at the end of this file), except the scope changes below, and stored data stays compatible (DB layout, backup JSON). Everything else (architecture, state management, naming, project structure, package choices, visual design) follows Flutter/Dart best practices and the skills listed per step, not the Kotlin code. Where a doc prescribes a Kotlin-shaped implementation, the best practice wins. The new visual design is defined in Step 4.0.
+
 **Out of scope for v1:** attachments, Android Auto / CarPlay. Reports are **redesigned from scratch** (phase R): the Kotlin reports in `02` §5 and `04` are input for the redesign, not a spec to port.
 
 Where two docs describe the same work, the step below names the one that owns it; the other doc's step is merged into it.
@@ -16,21 +18,21 @@ Where two docs describe the same work, the step below names the one that owns it
 | D2 | Settings migration (Kotlin DataStore is protobuf, unreadable from Dart) | Step 3.4 | reset to defaults (simple) or one-shot native migrator via MethodChannel. Only relevant with D1(a). |
 | D3 | Backup API key storage | Step 3.4 | `shared_preferences` (parity) or `flutter_secure_storage`. |
 | D4 | Kotlin quirks: keep or fix — edits skip the odometer check; service types have no delete guard; URL/API key edits reset different backup states | Phases 2, 3 | default keep; each deviation gets its own test (`02` Step 2.18). |
-| D5 | Platform scope | Phase 5 | Android only (`05` §1.7, recommended) vs adding iOS. |
+| D5 | Platform scope | — | **Decided:** all platforms, mobile first; Android ships first, then iOS, desktop, web (`05` §1.7). |
 
 ## Phase 0 — Foundations
 
 | Step | What | Skills |
 |---|---|---|
-| 0.1 | Lay out the layered structure (`lib/data`, `lib/domain`, `lib/ui`), confirm ChangeNotifier ViewModels + manual wiring (`02` §7) and `go_router` (`04` §6). Record the decision in `AGENTS.md`. | `flutter-apply-architecture-best-practices`, `codebase-design` |
-| 0.2 | Add base deps in one go (`04` Step 4.1, `01` Step 1.1, `03` Step 3.1); resolve conflicts on Dart ^3.14. | `dart-resolve-package-conflicts` |
+| 0.1 | Choose architecture, state management, DI and routing per the official Flutter architecture guide (`02` §7 and `04` §6 are input, not decisions); lay out the project structure. Record the choices in `AGENTS.md`. | `flutter-apply-architecture-best-practices`, `codebase-design` |
+| 0.2 | Add base deps in one go, each supporting all Flutter platforms (`05` §1.7) (`04` Step 4.1, `01` Step 1.1, `03` Step 3.1); resolve conflicts on Dart ^3.14. | `dart-resolve-package-conflicts` |
 | 0.3 | Tighten `analysis_options.yaml`; analyzer clean. | `dart-run-static-analysis` |
 
 ## Phase 1 — Data layer (`01`)
 
 | Step | What | Skills |
 |---|---|---|
-| 1.2 | Enums `FuelType`, `FuelUnit` (UPPERCASE wire names). | `dart-add-unit-test`, `dart-use-pattern-matching` |
+| 1.2 | Enums `FuelType`, `FuelUnit` (lowerCamel values, UPPERCASE wire names). | `dart-add-unit-test`, `dart-use-pattern-matching` |
 | 1.3 | Epoch-day helpers + `epochDayRange`. | `tdd`, `dart-add-unit-test` |
 | 1.4 | The 5 drift tables, exact v6 names. | `dart-add-unit-test` |
 | 1.5 | `AppDatabase` (schemaVersion per **D1**), DB path from `05` Step 5.3, WAL pragmas. | `dart-use-path-package`, `dart-add-unit-test` |
@@ -71,13 +73,14 @@ Steps 2.4, 2.7, 2.8, 2.14, 2.22, 2.27 belong to phase R. Step 2.19 (wiring ViewM
 
 ## Phase 4 — UI (`04`)
 
-Every step in this phase: load `ui-ux-pro-max` first.
+Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each screen and dialog must *do*; how it looks comes from Step 4.0.
 
 | Step | What | Skills |
 |---|---|---|
-| 4.3 | Theme: dynamic color + seed fallback, `Defaults` spacing, theme mode. | `ui-ux-pro-max`, `design-system` |
-| 4.4 | Vehicle colour helpers + predefined palette. | `ui-ux-pro-max`, `dart-add-unit-test` |
-| 4.5 | Service-type icon registry (65 keys) + MDI SVG assets. | `ui-ux-pro-max`, `dart-add-unit-test` |
+| 4.0 | Define the new visual design: style, colour scheme (light/dark, dynamic-colour policy), typography, spacing tokens, component patterns, navigation look; mobile first, adaptive up to desktop/web. Prototype the main screens, write the result to `docs/07-design-system.md`. Done when the user approves it. | `ui-ux-pro-max`, `design-system`, `prototype`, `flutter-build-responsive-layout` |
+| 4.3 | Theme and design tokens from `07-design-system.md`, theme mode. | `ui-ux-pro-max`, `design-system` |
+| 4.4 | Vehicle colour helpers + palette (hex values stay compatible with stored data). | `ui-ux-pro-max`, `dart-add-unit-test` |
+| 4.5 | Service-type icon registry: all 65 stored keys resolve to an icon of the new icon set. | `ui-ux-pro-max`, `dart-add-unit-test` |
 | 4.6 | Shared components, each with a widget test and a preview. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-add-widget-preview` |
 | 4.7 | Confirm/progress dialogs (owns `03` Step 3.15). | `ui-ux-pro-max`, `flutter-add-widget-test` |
 | 4.8–4.10 | Form dialogs (vehicle, refuel, service, service type, reminder) + ported dialog tests. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-fix-layout-issues` |
@@ -100,7 +103,7 @@ Every step in this phase: load `ui-ux-pro-max` first.
 | 3.13 | `SettingsController` state machines (ping/backup/restore). | `dart-use-pattern-matching`, `tdd` |
 | 3.17 | End-to-end against a local fake `HttpServer`. | `flutter-add-integration-test` |
 
-`03` Step 3.16 (network config) merges into `05` Step 5.1 (+ the iOS part only if **D5** adds iOS).
+`03` Step 3.16 (network config): the Android part merges into `05` Step 5.1, the other platforms into `05` Steps 5.10–5.12.
 
 ## Phase R — Reports, redesigned from scratch
 
@@ -125,6 +128,27 @@ Input: the Kotlin metric inventory in `02` §5 and the reports inventory in `04`
 | 5.5–5.6 | Version + Makefile + `make release`. | `dart-run-static-analysis` |
 | 5.7–5.8 | In-place upgrade test + legacy DB guard (only with **D1**(a)). | `flutter-add-integration-test`, `diagnosing-bugs` |
 | 5.9 | Release smoke test. | `run` |
-| 5.10 | Platform folder cleanup per **D5** (ask the owner first). | — |
+| 5.10 | iOS. | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
+| 5.11 | Desktop: macOS, Windows, Linux. | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
+| 5.12 | Web (drift wasm, CORS). | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
 
 Before each merge: `code-review`; for cleanup passes: `simplify`.
+
+## Feature parity checklist
+
+Tick each item once it works in the Flutter app. Source: the Kotlin README and docs `02`–`04`.
+
+- [ ] Vehicles: add/edit/delete; brand, model, plate (unique), year, fuel type, fuel unit, purchase date, purchase odometer, colour
+- [ ] Vehicle delete blocked while refuels, services or reminders reference it, with the matching error message
+- [ ] Vehicle list shows per-vehicle refuel count, service count and current odometer
+- [ ] Refuels: add/edit/delete; date, quantity, unit price, total (quantity auto-computed, overridable), place, odometer, tank status with fill indicator
+- [ ] Services: add/edit/delete; service type, date, amount, place, notes, odometer
+- [ ] Odometer guard on add: refuel/service odometer can't be below the vehicle's max known odometer (purchase, refuels, services)
+- [ ] Refuel and service lists filterable by vehicle, paginated/infinite scroll, empty and error states
+- [ ] Service types: add/edit/delete with an icon picker (search) over the 65 icon keys
+- [ ] Reminders: add/edit/delete "every N km" per vehicle and service type; progress, remaining/overdue km; overdue warning
+- [ ] Reports: per the new spec from phase R
+- [ ] Settings: language Italian/English switched at runtime; theme system/light/dark
+- [ ] Demo data: load seed data (behind a confirm dialog; Kotlin hides it behind a 5-tap gesture on the Settings title)
+- [ ] Backup: agent URL + API key with validation; test connection with version check (409 = mismatch); server dashboard stats; backup; restore with confirmation and step progress
+- [ ] App version shown in Settings

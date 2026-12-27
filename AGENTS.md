@@ -10,6 +10,8 @@ My Vehicles: a vehicle maintenance tracker (vehicles, refuels, services, service
 
 **v1 scope:** attachments and Android Auto/CarPlay are out of scope. Reports are redesigned from scratch (roadmap phase R).
 
+**Platforms:** the app targets every Flutter platform, mobile first. Android ships first, then iOS, desktop and web, so shared code and packages stay portable (`docs/05-platform-build.md` §1.7).
+
 ## Commands
 
 ```bash
@@ -28,8 +30,8 @@ dart run build_runner build --delete-conflicting-outputs   # after editing drift
 - The DB layout mirrors the Kotlin Room schema v6 exactly (table/column names, enum names stored as `PETROL`/`DIESEL`/`LITERS`, dates as **epoch-day** integers built in UTC). Backup JSON is snake_case rows of these tables and the server checks schema version `"6"`, so a rename breaks restore compatibility.
 - Integrity is app-enforced: there are no DB foreign keys or cascades. A vehicle can't be deleted while refuels, services or reminders reference it.
 - Italian is the default locale (template ARB); English is the second. Prices are always `€`, dates always `dd/MM/yyyy`.
-- UI uses stock Material 3 with dynamic color and default component parameters; spacing comes from the shared `Defaults` tokens (`docs/04-ui.md` §5). For UI work, load the `ui-ux-pro-max` skill.
-- Architecture: layered data → domain → UI, ChangeNotifier ViewModels, dependencies wired by hand in `main()` with no DI framework.
+- **Same features, Flutter best practices for everything else**: every Kotlin feature must exist (checklist at the end of `docs/00-roadmap.md`) and stored data stays compatible. Architecture, structure, naming, packages and visual design follow Flutter/Dart best practices and the per-step skills, not the Kotlin code; where a doc prescribes a Kotlin-shaped implementation, the best practice wins. The look comes from `docs/07-design-system.md` (roadmap Step 4.0). For UI work, load the `ui-ux-pro-max` skill.
+- Architecture follows the official Flutter architecture guide (skill `flutter-apply-architecture-best-practices`); the concrete choices are recorded here by roadmap Step 0.1.
 
 ## Skills
 

@@ -4,6 +4,8 @@ Scope: repositories (except Backup), report repositories + `data/reports`, ViewM
 Source of truth: `~/Downloads/my-vehicles-an/app/src/main/java/com/davideccia/myvehicles/` (read-only).
 Out of scope here (other docs): Room/DAO SQL implementation, backup, settings, i18n strings, Compose UI.
 
+> **Behaviour spec, not an implementation template.** What the user can see and do, and data compatibility (DB layout, backup JSON), must match. Kotlin structure, naming, page sizes and other internals are reference only: the Flutter code follows Flutter/Dart best practices (see `00-roadmap.md`).
+
 > Discrepancy to know: `DB.md` says `vehicle_refuels.date` is a `LocalDateTime` epoch-millis (schema v7). The actual code (`VehicleRefuel.date: LocalDate`, `VehicleTypeConverters`, DAO queries comparing `date` with epoch-day bounds, AGENTS.md "schema v6") uses **LocalDate stored as epoch-day**. This spec follows the code. The DAO/DB agent must confirm and use epoch-day everywhere (a millis column would silently break every date-range report query).
 
 ---
@@ -302,6 +304,8 @@ lib/
   domain/ models/ (immutable entities, report rows)  use_cases or plain pure functions: OdometerGuard, ReminderProgress, RefuelCalculator (liters), DecimalInput, ReportPeriod
   ui/    <feature>/view_models/*.dart + views/*.dart
 ```
+> Superseded: architecture follows the official Flutter architecture guide (roadmap Step 0.1), not the Kotlin "no DI" structure. The analysis below is kept as input.
+
 **Recommendation: `ChangeNotifier` ViewModels + manually wired repositories (constructor injection from `main()`), consumed with `ListenableBuilder`/`ListenableBuilder`-free plain widgets; `Command`-style methods that return `Future<Result>` for one-shot outcomes.** Why: (1) it is exactly the pattern in the official architecture guide/case study (ViewModel extends ChangeNotifier, repositories injected); (2) the original is "MVVM + Repository, no DI, deps wired manually" - this is the 1:1 translation and needs zero extra packages (no codegen, no DI framework); (3) the app has 6 small ViewModels and no cross-cutting async graph, so Riverpod's benefits (auto-dispose, provider graph, overrides) don't pay for a new paradigm + build_runner; (4) trivially unit-testable with fakes. If a tiny provider lookup is wanted, `package:provider` is acceptable but optional; passing the VMs down via constructors/`go_router` extras mirrors the original ("ViewModels created once at Activity level, passed down as params"). Riverpod is the documented alternative if the team later wants DI/auto-dispose; the domain functions and repositories in this spec are framework-agnostic so switching later is cheap.
 
 Rules: ViewModels hold no `BuildContext`; repositories expose `Stream`/`Future`; ViewModels own `StreamSubscription`s and cancel in `dispose()`; the UI never calls repositories directly; screens receive callbacks only when it helps reuse (matches the original "screens receive callbacks" rule) but may call VM methods.
