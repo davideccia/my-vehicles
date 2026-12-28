@@ -1,0 +1,1407 @@
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_it.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('it'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In it, this message translates to:
+  /// **'My Vehicles'**
+  String get appName;
+
+  /// No description provided for @navVehicles.
+  ///
+  /// In it, this message translates to:
+  /// **'Veicoli'**
+  String get navVehicles;
+
+  /// No description provided for @fuelTypePetrol.
+  ///
+  /// In it, this message translates to:
+  /// **'Benzina'**
+  String get fuelTypePetrol;
+
+  /// No description provided for @fuelTypeDiesel.
+  ///
+  /// In it, this message translates to:
+  /// **'Diesel'**
+  String get fuelTypeDiesel;
+
+  /// No description provided for @fuelTypeElectric.
+  ///
+  /// In it, this message translates to:
+  /// **'Elettrico'**
+  String get fuelTypeElectric;
+
+  /// No description provided for @fuelTypeHybrid.
+  ///
+  /// In it, this message translates to:
+  /// **'Ibrido'**
+  String get fuelTypeHybrid;
+
+  /// No description provided for @fuelTypeLpg.
+  ///
+  /// In it, this message translates to:
+  /// **'GPL'**
+  String get fuelTypeLpg;
+
+  /// No description provided for @fuelTypeCng.
+  ///
+  /// In it, this message translates to:
+  /// **'Metano'**
+  String get fuelTypeCng;
+
+  /// No description provided for @labelPlateNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Targa'**
+  String get labelPlateNumber;
+
+  /// No description provided for @labelBrand.
+  ///
+  /// In it, this message translates to:
+  /// **'Marca'**
+  String get labelBrand;
+
+  /// No description provided for @labelModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello'**
+  String get labelModel;
+
+  /// No description provided for @labelYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno'**
+  String get labelYear;
+
+  /// No description provided for @labelFuelType.
+  ///
+  /// In it, this message translates to:
+  /// **'Carburante'**
+  String get labelFuelType;
+
+  /// No description provided for @labelPurchaseDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data acquisto'**
+  String get labelPurchaseDate;
+
+  /// No description provided for @labelPurchaseOdometer.
+  ///
+  /// In it, this message translates to:
+  /// **'Chilometraggio acquisto (km)'**
+  String get labelPurchaseOdometer;
+
+  /// No description provided for @labelColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore'**
+  String get labelColor;
+
+  /// No description provided for @labelCustomColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore personalizzato'**
+  String get labelCustomColor;
+
+  /// No description provided for @labelOdometer.
+  ///
+  /// In it, this message translates to:
+  /// **'Chilometraggio (km)'**
+  String get labelOdometer;
+
+  /// No description provided for @actionAddVehicle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi veicolo'**
+  String get actionAddVehicle;
+
+  /// No description provided for @actionEditVehicle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica veicolo'**
+  String get actionEditVehicle;
+
+  /// No description provided for @actionAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi'**
+  String get actionAdd;
+
+  /// No description provided for @actionSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get actionSave;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get actionCancel;
+
+  /// No description provided for @actionOk.
+  ///
+  /// In it, this message translates to:
+  /// **'OK'**
+  String get actionOk;
+
+  /// No description provided for @actionDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get actionDelete;
+
+  /// No description provided for @vehiclesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun veicolo aggiunto'**
+  String get vehiclesEmpty;
+
+  /// No description provided for @vehiclesLoadingError.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore nel caricamento'**
+  String get vehiclesLoadingError;
+
+  /// No description provided for @cdDeleteVehicle.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina veicolo'**
+  String get cdDeleteVehicle;
+
+  /// No description provided for @cdEditVehicle.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica veicolo'**
+  String get cdEditVehicle;
+
+  /// No description provided for @errorRequiredField.
+  ///
+  /// In it, this message translates to:
+  /// **'Campo obbligatorio'**
+  String get errorRequiredField;
+
+  /// No description provided for @errorInvalidYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno non valido'**
+  String get errorInvalidYear;
+
+  /// No description provided for @errorOdometerTooLow.
+  ///
+  /// In it, this message translates to:
+  /// **'Il chilometraggio deve essere almeno {minKm} km'**
+  String errorOdometerTooLow(int minKm);
+
+  /// No description provided for @navRefuels.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifornimenti'**
+  String get navRefuels;
+
+  /// No description provided for @labelDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data'**
+  String get labelDate;
+
+  /// No description provided for @labelUnitPrice.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzo unitario (€/L)'**
+  String get labelUnitPrice;
+
+  /// No description provided for @labelLiters.
+  ///
+  /// In it, this message translates to:
+  /// **'Litri'**
+  String get labelLiters;
+
+  /// No description provided for @labelTotalPrice.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzo totale (€)'**
+  String get labelTotalPrice;
+
+  /// No description provided for @labelTankStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'Livello serbatoio'**
+  String get labelTankStatus;
+
+  /// No description provided for @labelPlace.
+  ///
+  /// In it, this message translates to:
+  /// **'Luogo (opzionale)'**
+  String get labelPlace;
+
+  /// No description provided for @labelVehicle.
+  ///
+  /// In it, this message translates to:
+  /// **'Veicolo'**
+  String get labelVehicle;
+
+  /// No description provided for @actionAddRefuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi rifornimento'**
+  String get actionAddRefuel;
+
+  /// No description provided for @actionEditRefuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica rifornimento'**
+  String get actionEditRefuel;
+
+  /// No description provided for @refuelsEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun rifornimento aggiunto'**
+  String get refuelsEmpty;
+
+  /// No description provided for @refuelsLoadingError.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore nel caricamento dei rifornimenti'**
+  String get refuelsLoadingError;
+
+  /// No description provided for @cdEditRefuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica rifornimento'**
+  String get cdEditRefuel;
+
+  /// No description provided for @cdDeleteRefuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina rifornimento'**
+  String get cdDeleteRefuel;
+
+  /// No description provided for @errorVehicleHasRefuels.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile eliminare: il veicolo ha rifornimenti associati'**
+  String get errorVehicleHasRefuels;
+
+  /// No description provided for @errorVehicleHasServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile eliminare: il veicolo ha manutenzioni associate'**
+  String get errorVehicleHasServices;
+
+  /// No description provided for @errorVehicleHasServiceReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile eliminare: il veicolo ha promemoria associati'**
+  String get errorVehicleHasServiceReminders;
+
+  /// No description provided for @errorVehicleDuplicatePlate.
+  ///
+  /// In it, this message translates to:
+  /// **'Esiste già un veicolo con questa targa'**
+  String get errorVehicleDuplicatePlate;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore sconosciuto'**
+  String get errorUnknown;
+
+  /// No description provided for @navServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Manutenzioni'**
+  String get navServices;
+
+  /// No description provided for @navServiceTypes.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipologie'**
+  String get navServiceTypes;
+
+  /// No description provided for @actionAddServiceType.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi tipologia'**
+  String get actionAddServiceType;
+
+  /// No description provided for @actionEditServiceType.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica tipologia'**
+  String get actionEditServiceType;
+
+  /// No description provided for @actionManageServiceTypes.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestisci tipologie'**
+  String get actionManageServiceTypes;
+
+  /// No description provided for @labelServiceTypeLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get labelServiceTypeLabel;
+
+  /// No description provided for @labelServiceTypeIcon.
+  ///
+  /// In it, this message translates to:
+  /// **'Icona'**
+  String get labelServiceTypeIcon;
+
+  /// No description provided for @labelSearchIcons.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca icona'**
+  String get labelSearchIcons;
+
+  /// No description provided for @cdClearIconSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella ricerca'**
+  String get cdClearIconSearch;
+
+  /// No description provided for @labelNoIconsFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna icona trovata'**
+  String get labelNoIconsFound;
+
+  /// No description provided for @serviceTypesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna tipologia aggiunta'**
+  String get serviceTypesEmpty;
+
+  /// No description provided for @servicesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna manutenzione aggiunta'**
+  String get servicesEmpty;
+
+  /// No description provided for @servicesLoadingError.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore nel caricamento delle manutenzioni'**
+  String get servicesLoadingError;
+
+  /// No description provided for @actionAddService.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi manutenzione'**
+  String get actionAddService;
+
+  /// No description provided for @actionEditService.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica manutenzione'**
+  String get actionEditService;
+
+  /// No description provided for @actionManageServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestisci manutenzioni'**
+  String get actionManageServices;
+
+  /// No description provided for @labelServiceType.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipologia'**
+  String get labelServiceType;
+
+  /// No description provided for @labelAmount.
+  ///
+  /// In it, this message translates to:
+  /// **'Importo (€)'**
+  String get labelAmount;
+
+  /// No description provided for @labelNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Note (opzionale)'**
+  String get labelNotes;
+
+  /// No description provided for @cdEditService.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica manutenzione'**
+  String get cdEditService;
+
+  /// No description provided for @cdDeleteService.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina manutenzione'**
+  String get cdDeleteService;
+
+  /// No description provided for @cdEditServiceType.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica tipologia'**
+  String get cdEditServiceType;
+
+  /// No description provided for @cdDeleteServiceType.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina tipologia'**
+  String get cdDeleteServiceType;
+
+  /// No description provided for @cdBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Indietro'**
+  String get cdBack;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get navSettings;
+
+  /// No description provided for @settingsLanguageSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua'**
+  String get settingsLanguageSection;
+
+  /// No description provided for @settingsThemeSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeSection;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get themeModeDark;
+
+  /// No description provided for @fuelUnitLiters.
+  ///
+  /// In it, this message translates to:
+  /// **'Litri (L)'**
+  String get fuelUnitLiters;
+
+  /// No description provided for @labelFuelUnit.
+  ///
+  /// In it, this message translates to:
+  /// **'Unità carburante'**
+  String get labelFuelUnit;
+
+  /// No description provided for @settingsFuelUnitSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Unità carburante'**
+  String get settingsFuelUnitSection;
+
+  /// No description provided for @settingsFuelUnitLiters.
+  ///
+  /// In it, this message translates to:
+  /// **'Litri (L)'**
+  String get settingsFuelUnitLiters;
+
+  /// No description provided for @settingsFuelUnitGallons.
+  ///
+  /// In it, this message translates to:
+  /// **'Galloni (gal)'**
+  String get settingsFuelUnitGallons;
+
+  /// No description provided for @settingsFuelUnitKwh.
+  ///
+  /// In it, this message translates to:
+  /// **'Kilowattora (kWh)'**
+  String get settingsFuelUnitKwh;
+
+  /// No description provided for @navServiceReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria'**
+  String get navServiceReminders;
+
+  /// No description provided for @actionManageServiceReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestisci promemoria'**
+  String get actionManageServiceReminders;
+
+  /// No description provided for @actionAddServiceReminder.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi promemoria'**
+  String get actionAddServiceReminder;
+
+  /// No description provided for @actionEditServiceReminder.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica promemoria'**
+  String get actionEditServiceReminder;
+
+  /// No description provided for @serviceRemindersEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun promemoria aggiunto'**
+  String get serviceRemindersEmpty;
+
+  /// No description provided for @serviceRemindersLoadingError.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore nel caricamento dei promemoria'**
+  String get serviceRemindersLoadingError;
+
+  /// No description provided for @labelEveryKm.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni (km)'**
+  String get labelEveryKm;
+
+  /// No description provided for @cdEditServiceReminder.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica promemoria'**
+  String get cdEditServiceReminder;
+
+  /// No description provided for @cdDeleteServiceReminder.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina promemoria'**
+  String get cdDeleteServiceReminder;
+
+  /// No description provided for @reminderExpired.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaduto'**
+  String get reminderExpired;
+
+  /// No description provided for @reminderEveryKm.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni {km} km'**
+  String reminderEveryKm(int km);
+
+  /// No description provided for @reminderNextDue.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima scadenza: {km} km'**
+  String reminderNextDue(int km);
+
+  /// No description provided for @reminderRemaining.
+  ///
+  /// In it, this message translates to:
+  /// **'Mancano {km} km'**
+  String reminderRemaining(int km);
+
+  /// No description provided for @reminderOverdueBy.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaduto di {km} km'**
+  String reminderOverdueBy(int km);
+
+  /// No description provided for @reminderFilterAllVehicles.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i veicoli'**
+  String get reminderFilterAllVehicles;
+
+  /// No description provided for @reminderOverdueAlertBanner.
+  ///
+  /// In it, this message translates to:
+  /// **'Uno o più promemoria richiedono intervento'**
+  String get reminderOverdueAlertBanner;
+
+  /// No description provided for @reminderLastServicePrefix.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima manutenzione:'**
+  String get reminderLastServicePrefix;
+
+  /// No description provided for @reminderOdometerCurrent.
+  ///
+  /// In it, this message translates to:
+  /// **'Corrente'**
+  String get reminderOdometerCurrent;
+
+  /// No description provided for @reminderOdometerLastService.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima'**
+  String get reminderOdometerLastService;
+
+  /// No description provided for @reminderOdometerRecommended.
+  ///
+  /// In it, this message translates to:
+  /// **'Scadenza'**
+  String get reminderOdometerRecommended;
+
+  /// No description provided for @dialogDeleteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma eliminazione'**
+  String get dialogDeleteTitle;
+
+  /// No description provided for @dialogDeleteMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Sei sicuro di voler eliminare questo elemento? L\'operazione non può essere annullata.'**
+  String get dialogDeleteMessage;
+
+  /// No description provided for @dialogSeedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Reset dati demo'**
+  String get dialogSeedTitle;
+
+  /// No description provided for @dialogSeedMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa operazione eliminerà tutti i dati presenti e inserirà dati di esempio preimpostati. L\'operazione non può essere annullata.'**
+  String get dialogSeedMessage;
+
+  /// No description provided for @actionSeedConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Reimposta'**
+  String get actionSeedConfirm;
+
+  /// No description provided for @settingsBackupSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup'**
+  String get settingsBackupSection;
+
+  /// No description provided for @settingsBackupAgentUrlLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'URL agent di backup'**
+  String get settingsBackupAgentUrlLabel;
+
+  /// No description provided for @settingsBackupAgentUrlPlaceholder.
+  ///
+  /// In it, this message translates to:
+  /// **'es. http://192.168.1.100:3000'**
+  String get settingsBackupAgentUrlPlaceholder;
+
+  /// No description provided for @settingsBackupUrlError.
+  ///
+  /// In it, this message translates to:
+  /// **'URL non valido (deve iniziare con http:// o https://)'**
+  String get settingsBackupUrlError;
+
+  /// No description provided for @settingsBackupApiKeyLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'API key'**
+  String get settingsBackupApiKeyLabel;
+
+  /// No description provided for @settingsBackupApiKeyPlaceholder.
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci l\'API key'**
+  String get settingsBackupApiKeyPlaceholder;
+
+  /// No description provided for @settingsBackupApiKeyError.
+  ///
+  /// In it, this message translates to:
+  /// **'API key richiesta'**
+  String get settingsBackupApiKeyError;
+
+  /// No description provided for @settingsBackupTestConnection.
+  ///
+  /// In it, this message translates to:
+  /// **'Testa connessione'**
+  String get settingsBackupTestConnection;
+
+  /// No description provided for @settingsBackupPingOk.
+  ///
+  /// In it, this message translates to:
+  /// **'OK — {timestamp}'**
+  String settingsBackupPingOk(String timestamp);
+
+  /// No description provided for @settingsBackupPingError.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore: {message}'**
+  String settingsBackupPingError(String message);
+
+  /// No description provided for @settingsBackupRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Esegui backup'**
+  String get settingsBackupRun;
+
+  /// No description provided for @settingsBackupOk.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup completato: {count} record aggiornati'**
+  String settingsBackupOk(int count);
+
+  /// No description provided for @settingsBackupError.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup fallito: {message}'**
+  String settingsBackupError(String message);
+
+  /// No description provided for @settingsBackupDialogTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup'**
+  String get settingsBackupDialogTitle;
+
+  /// No description provided for @settingsBackupStepPing.
+  ///
+  /// In it, this message translates to:
+  /// **'Verifica connessione al server'**
+  String get settingsBackupStepPing;
+
+  /// No description provided for @settingsBackupStepUpload.
+  ///
+  /// In it, this message translates to:
+  /// **'Caricamento dati'**
+  String get settingsBackupStepUpload;
+
+  /// No description provided for @settingsBackupStepUploadOk.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} record aggiornati'**
+  String settingsBackupStepUploadOk(int count);
+
+  /// No description provided for @settingsBackupStatsSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati remoti'**
+  String get settingsBackupStatsSection;
+
+  /// No description provided for @settingsBackupStatsLoading.
+  ///
+  /// In it, this message translates to:
+  /// **'Caricamento statistiche…'**
+  String get settingsBackupStatsLoading;
+
+  /// No description provided for @settingsBackupStatsReload.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna'**
+  String get settingsBackupStatsReload;
+
+  /// No description provided for @settingsBackupStatsError.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore statistiche: {message}'**
+  String settingsBackupStatsError(String message);
+
+  /// No description provided for @settingsBackupStatsLabelVehicles.
+  ///
+  /// In it, this message translates to:
+  /// **'Veicoli'**
+  String get settingsBackupStatsLabelVehicles;
+
+  /// No description provided for @settingsBackupStatsLabelRefuels.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifornimenti'**
+  String get settingsBackupStatsLabelRefuels;
+
+  /// No description provided for @settingsBackupStatsLabelServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Manutenzioni'**
+  String get settingsBackupStatsLabelServices;
+
+  /// No description provided for @settingsBackupStatsLabelServiceTypes.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipi serv.'**
+  String get settingsBackupStatsLabelServiceTypes;
+
+  /// No description provided for @settingsBackupStatsLabelServiceReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria'**
+  String get settingsBackupStatsLabelServiceReminders;
+
+  /// No description provided for @settingsRestoreRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina dati'**
+  String get settingsRestoreRun;
+
+  /// No description provided for @settingsRestoreDialogTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina dati'**
+  String get settingsRestoreDialogTitle;
+
+  /// No description provided for @settingsRestoreConfirmMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: questa operazione eliminerà tutti i dati locali e li sostituirà con quelli presenti sul server. L\'operazione non è reversibile. Continuare?'**
+  String get settingsRestoreConfirmMessage;
+
+  /// No description provided for @settingsRestoreStepPing.
+  ///
+  /// In it, this message translates to:
+  /// **'Verifica connessione al server'**
+  String get settingsRestoreStepPing;
+
+  /// No description provided for @settingsRestoreStepImport.
+  ///
+  /// In it, this message translates to:
+  /// **'Download e importazione dati'**
+  String get settingsRestoreStepImport;
+
+  /// No description provided for @settingsRestoreStepImportOk.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} record importati'**
+  String settingsRestoreStepImportOk(int count);
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version} (schema {schema})'**
+  String settingsVersion(String version, int schema);
+
+  /// No description provided for @navReports.
+  ///
+  /// In it, this message translates to:
+  /// **'Report'**
+  String get navReports;
+
+  /// No description provided for @reportsFilterAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get reportsFilterAll;
+
+  /// No description provided for @reportsFilterYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno'**
+  String get reportsFilterYear;
+
+  /// No description provided for @reportsFilterMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Mese'**
+  String get reportsFilterMonth;
+
+  /// No description provided for @reportsSectionEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun dato disponibile'**
+  String get reportsSectionEmpty;
+
+  /// No description provided for @reportsSectionError.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore nel caricamento'**
+  String get reportsSectionError;
+
+  /// No description provided for @reportsRefuelsCostPerKm.
+  ///
+  /// In it, this message translates to:
+  /// **'Costo per km'**
+  String get reportsRefuelsCostPerKm;
+
+  /// No description provided for @reportsRefuelsEfficiency.
+  ///
+  /// In it, this message translates to:
+  /// **'Consumo medio (km/L)'**
+  String get reportsRefuelsEfficiency;
+
+  /// No description provided for @reportsRefuelsConsumption.
+  ///
+  /// In it, this message translates to:
+  /// **'Consumo medio (L/100km)'**
+  String get reportsRefuelsConsumption;
+
+  /// No description provided for @reportsRefuelsAvgPrice.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzo medio per litro'**
+  String get reportsRefuelsAvgPrice;
+
+  /// No description provided for @reportsRefuelsTotalSpend.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa totale carburante'**
+  String get reportsRefuelsTotalSpend;
+
+  /// No description provided for @reportsRefuelsMostExpensive.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifornimento più costoso'**
+  String get reportsRefuelsMostExpensive;
+
+  /// No description provided for @reportsRefuelsAvgInterval.
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo medio tra rifornimenti'**
+  String get reportsRefuelsAvgInterval;
+
+  /// No description provided for @reportsKmInRange.
+  ///
+  /// In it, this message translates to:
+  /// **'{km} km nel periodo'**
+  String reportsKmInRange(String km);
+
+  /// No description provided for @reportsAvgIntervalDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{days} gg'**
+  String reportsAvgIntervalDays(String days);
+
+  /// No description provided for @reportsAvgIntervalSample.
+  ///
+  /// In it, this message translates to:
+  /// **'({count} rif.)'**
+  String reportsAvgIntervalSample(int count);
+
+  /// No description provided for @reportsClusterReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria manutenzioni'**
+  String get reportsClusterReminders;
+
+  /// No description provided for @reminderOverdueBadge.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaduto'**
+  String get reminderOverdueBadge;
+
+  /// No description provided for @reportsClusterRefuels.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifornimenti'**
+  String get reportsClusterRefuels;
+
+  /// No description provided for @reportsClusterServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Manutenzioni'**
+  String get reportsClusterServices;
+
+  /// No description provided for @reportsServicesTotalSpend.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa totale manutenzioni'**
+  String get reportsServicesTotalSpend;
+
+  /// No description provided for @reportsServicesSpendByType.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa per tipo di manutenzione'**
+  String get reportsServicesSpendByType;
+
+  /// No description provided for @reportsServicesLastPerType.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima manutenzione per tipo'**
+  String get reportsServicesLastPerType;
+
+  /// No description provided for @reportsServicesMostExpensive.
+  ///
+  /// In it, this message translates to:
+  /// **'Manutenzione più costosa'**
+  String get reportsServicesMostExpensive;
+
+  /// No description provided for @reportsServicesLastOdometer.
+  ///
+  /// In it, this message translates to:
+  /// **'{km} km'**
+  String reportsServicesLastOdometer(int km);
+
+  /// No description provided for @attachmentCollectionVehicleServicesReceipt.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricevuta'**
+  String get attachmentCollectionVehicleServicesReceipt;
+
+  /// No description provided for @attachmentCollectionVehicleServicesAttachments.
+  ///
+  /// In it, this message translates to:
+  /// **'Generici'**
+  String get attachmentCollectionVehicleServicesAttachments;
+
+  /// No description provided for @attachmentCollectionVehiclesGeneric.
+  ///
+  /// In it, this message translates to:
+  /// **'Generici'**
+  String get attachmentCollectionVehiclesGeneric;
+
+  /// No description provided for @attachmentsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Allegati · {section}'**
+  String attachmentsTitle(String section);
+
+  /// No description provided for @cdAddAttachment.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi allegato'**
+  String get cdAddAttachment;
+
+  /// No description provided for @cdRemoveAttachment.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi allegato'**
+  String get cdRemoveAttachment;
+
+  /// No description provided for @cdAttachmentMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre azioni allegato'**
+  String get cdAttachmentMore;
+
+  /// No description provided for @attachmentActionOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri'**
+  String get attachmentActionOpen;
+
+  /// No description provided for @attachmentActionSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva sul dispositivo'**
+  String get attachmentActionSave;
+
+  /// No description provided for @attachmentActionRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get attachmentActionRemove;
+
+  /// No description provided for @attachmentActionShare.
+  ///
+  /// In it, this message translates to:
+  /// **'Condividi'**
+  String get attachmentActionShare;
+
+  /// No description provided for @attachmentsCollectionEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun allegato'**
+  String get attachmentsCollectionEmpty;
+
+  /// No description provided for @attachmentsErrorOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile aprire il file'**
+  String get attachmentsErrorOpen;
+
+  /// No description provided for @cdAttachments.
+  ///
+  /// In it, this message translates to:
+  /// **'Allegati'**
+  String get cdAttachments;
+
+  /// No description provided for @settingsBackupPingNotExecuted.
+  ///
+  /// In it, this message translates to:
+  /// **'Ping non ancora eseguito'**
+  String get settingsBackupPingNotExecuted;
+
+  /// No description provided for @errorBackupVersionMismatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione payload non compatibile con il server'**
+  String get errorBackupVersionMismatch;
+
+  /// No description provided for @errorBackupServer.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore server: {code}'**
+  String errorBackupServer(String code);
+
+  /// No description provided for @errorBackupEmptyResponse.
+  ///
+  /// In it, this message translates to:
+  /// **'Risposta vuota dal server'**
+  String get errorBackupEmptyResponse;
+
+  /// No description provided for @cdClearBackupUrl.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella URL'**
+  String get cdClearBackupUrl;
+
+  /// No description provided for @cdClearApiKey.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella API key'**
+  String get cdClearApiKey;
+
+  /// No description provided for @backupStepRunning.
+  ///
+  /// In it, this message translates to:
+  /// **'In corso'**
+  String get backupStepRunning;
+
+  /// No description provided for @backupStepSuccess.
+  ///
+  /// In it, this message translates to:
+  /// **'Completato'**
+  String get backupStepSuccess;
+
+  /// No description provided for @backupStepError.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riuscito'**
+  String get backupStepError;
+
+  /// No description provided for @cdTankStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'Livello serbatoio: {percent}%'**
+  String cdTankStatus(int percent);
+
+  /// No description provided for @cdSelectIcon.
+  ///
+  /// In it, this message translates to:
+  /// **'Icona {icon}'**
+  String cdSelectIcon(String icon);
+
+  /// No description provided for @colorWhite.
+  ///
+  /// In it, this message translates to:
+  /// **'Bianco'**
+  String get colorWhite;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In it, this message translates to:
+  /// **'Rosso'**
+  String get colorRed;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In it, this message translates to:
+  /// **'Blu'**
+  String get colorBlue;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde'**
+  String get colorGreen;
+
+  /// No description provided for @colorYellow.
+  ///
+  /// In it, this message translates to:
+  /// **'Giallo'**
+  String get colorYellow;
+
+  /// No description provided for @colorBrown.
+  ///
+  /// In it, this message translates to:
+  /// **'Marrone'**
+  String get colorBrown;
+
+  /// No description provided for @colorOrange.
+  ///
+  /// In it, this message translates to:
+  /// **'Arancione'**
+  String get colorOrange;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In it, this message translates to:
+  /// **'Rosa'**
+  String get colorPink;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In it, this message translates to:
+  /// **'Viola'**
+  String get colorPurple;
+
+  /// No description provided for @vehicleLabelWithPlate.
+  ///
+  /// In it, this message translates to:
+  /// **'{brand} {model} ({plate})'**
+  String vehicleLabelWithPlate(String brand, String model, String plate);
+
+  /// No description provided for @vehicleLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'{brand} {model}'**
+  String vehicleLabel(String brand, String model);
+
+  /// No description provided for @vehicleStatValue.
+  ///
+  /// In it, this message translates to:
+  /// **': {value}'**
+  String vehicleStatValue(String value);
+
+  /// No description provided for @unitKm.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} km'**
+  String unitKm(String value);
+
+  /// No description provided for @unitCostPerKm.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} {currency}/km'**
+  String unitCostPerKm(String value, String currency);
+
+  /// No description provided for @unitDistancePerFuel.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} km/{fuelUnit}'**
+  String unitDistancePerFuel(String value, String fuelUnit);
+
+  /// No description provided for @unitFuelPer100km.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} {fuelUnit}/100km'**
+  String unitFuelPer100km(String value, String fuelUnit);
+
+  /// No description provided for @unitPricePerFuel.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} {currency}/{fuelUnit}'**
+  String unitPricePerFuel(String value, String currency, String fuelUnit);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'it'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'it':
+      return AppLocalizationsIt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

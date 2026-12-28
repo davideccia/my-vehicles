@@ -1,0 +1,8 @@
+arb-dir: lib/l10n
+template-arb-file: app_it.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false
+# The generated localizationsDelegates list uses flutter_localizations'
+# deprecated Material/Cupertino delegates; the app uses
+# appLocalizationsDelegates (lib/ui/core/l10n/l10n.dart) instead.
+header: "// ignore_for_file: deprecated_member_use"

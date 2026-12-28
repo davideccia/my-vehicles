@@ -1,0 +1,718 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'My Vehicles';
+
+  @override
+  String get navVehicles => 'Vehicles';
+
+  @override
+  String get fuelTypePetrol => 'Petrol';
+
+  @override
+  String get fuelTypeDiesel => 'Diesel';
+
+  @override
+  String get fuelTypeElectric => 'Electric';
+
+  @override
+  String get fuelTypeHybrid => 'Hybrid';
+
+  @override
+  String get fuelTypeLpg => 'LPG';
+
+  @override
+  String get fuelTypeCng => 'CNG';
+
+  @override
+  String get labelPlateNumber => 'Plate number';
+
+  @override
+  String get labelBrand => 'Brand';
+
+  @override
+  String get labelModel => 'Model';
+
+  @override
+  String get labelYear => 'Year';
+
+  @override
+  String get labelFuelType => 'Fuel type';
+
+  @override
+  String get labelPurchaseDate => 'Purchase date';
+
+  @override
+  String get labelPurchaseOdometer => 'Purchase odometer (km)';
+
+  @override
+  String get labelColor => 'Color';
+
+  @override
+  String get labelCustomColor => 'Custom color';
+
+  @override
+  String get labelOdometer => 'Odometer (km)';
+
+  @override
+  String get actionAddVehicle => 'Add vehicle';
+
+  @override
+  String get actionEditVehicle => 'Edit vehicle';
+
+  @override
+  String get actionAdd => 'Add';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionOk => 'OK';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get vehiclesEmpty => 'No vehicles added';
+
+  @override
+  String get vehiclesLoadingError => 'Error loading vehicles';
+
+  @override
+  String get cdDeleteVehicle => 'Delete vehicle';
+
+  @override
+  String get cdEditVehicle => 'Edit vehicle';
+
+  @override
+  String get errorRequiredField => 'Required field';
+
+  @override
+  String get errorInvalidYear => 'Invalid year';
+
+  @override
+  String errorOdometerTooLow(int minKm) {
+    return 'Odometer must be at least $minKm km';
+  }
+
+  @override
+  String get navRefuels => 'Refuels';
+
+  @override
+  String get labelDate => 'Date';
+
+  @override
+  String get labelUnitPrice => 'Unit price (€/L)';
+
+  @override
+  String get labelLiters => 'Liters';
+
+  @override
+  String get labelTotalPrice => 'Total price (€)';
+
+  @override
+  String get labelTankStatus => 'Tank level';
+
+  @override
+  String get labelPlace => 'Place (optional)';
+
+  @override
+  String get labelVehicle => 'Vehicle';
+
+  @override
+  String get actionAddRefuel => 'Add refuel';
+
+  @override
+  String get actionEditRefuel => 'Edit refuel';
+
+  @override
+  String get refuelsEmpty => 'No refuels added';
+
+  @override
+  String get refuelsLoadingError => 'Error loading refuels';
+
+  @override
+  String get cdEditRefuel => 'Edit refuel';
+
+  @override
+  String get cdDeleteRefuel => 'Delete refuel';
+
+  @override
+  String get errorVehicleHasRefuels =>
+      'Cannot delete: the vehicle has associated refuels';
+
+  @override
+  String get errorVehicleHasServices =>
+      'Cannot delete: the vehicle has associated services';
+
+  @override
+  String get errorVehicleHasServiceReminders =>
+      'Cannot delete: the vehicle has associated reminders';
+
+  @override
+  String get errorVehicleDuplicatePlate =>
+      'A vehicle with this plate already exists';
+
+  @override
+  String get errorUnknown => 'Unknown error';
+
+  @override
+  String get navServices => 'Services';
+
+  @override
+  String get navServiceTypes => 'Service types';
+
+  @override
+  String get actionAddServiceType => 'Add type';
+
+  @override
+  String get actionEditServiceType => 'Edit type';
+
+  @override
+  String get actionManageServiceTypes => 'Manage types';
+
+  @override
+  String get labelServiceTypeLabel => 'Name';
+
+  @override
+  String get labelServiceTypeIcon => 'Icon';
+
+  @override
+  String get labelSearchIcons => 'Search icons';
+
+  @override
+  String get cdClearIconSearch => 'Clear search';
+
+  @override
+  String get labelNoIconsFound => 'No icons found';
+
+  @override
+  String get serviceTypesEmpty => 'No types added';
+
+  @override
+  String get servicesEmpty => 'No services added';
+
+  @override
+  String get servicesLoadingError => 'Error loading services';
+
+  @override
+  String get actionAddService => 'Add service';
+
+  @override
+  String get actionEditService => 'Edit service';
+
+  @override
+  String get actionManageServices => 'Manage services';
+
+  @override
+  String get labelServiceType => 'Service type';
+
+  @override
+  String get labelAmount => 'Amount (€)';
+
+  @override
+  String get labelNotes => 'Notes (optional)';
+
+  @override
+  String get cdEditService => 'Edit service';
+
+  @override
+  String get cdDeleteService => 'Delete service';
+
+  @override
+  String get cdEditServiceType => 'Edit type';
+
+  @override
+  String get cdDeleteServiceType => 'Delete type';
+
+  @override
+  String get cdBack => 'Back';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get settingsLanguageSection => 'Language';
+
+  @override
+  String get settingsThemeSection => 'Theme';
+
+  @override
+  String get themeModeSystem => 'System';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get fuelUnitLiters => 'Liters (L)';
+
+  @override
+  String get labelFuelUnit => 'Fuel unit';
+
+  @override
+  String get settingsFuelUnitSection => 'Fuel unit';
+
+  @override
+  String get settingsFuelUnitLiters => 'Liters (L)';
+
+  @override
+  String get settingsFuelUnitGallons => 'Gallons (gal)';
+
+  @override
+  String get settingsFuelUnitKwh => 'Kilowatt-hours (kWh)';
+
+  @override
+  String get navServiceReminders => 'Reminders';
+
+  @override
+  String get actionManageServiceReminders => 'Manage reminders';
+
+  @override
+  String get actionAddServiceReminder => 'Add reminder';
+
+  @override
+  String get actionEditServiceReminder => 'Edit reminder';
+
+  @override
+  String get serviceRemindersEmpty => 'No reminders added';
+
+  @override
+  String get serviceRemindersLoadingError => 'Error loading reminders';
+
+  @override
+  String get labelEveryKm => 'Every (km)';
+
+  @override
+  String get cdEditServiceReminder => 'Edit reminder';
+
+  @override
+  String get cdDeleteServiceReminder => 'Delete reminder';
+
+  @override
+  String get reminderExpired => 'Expired';
+
+  @override
+  String reminderEveryKm(int km) {
+    return 'Every $km km';
+  }
+
+  @override
+  String reminderNextDue(int km) {
+    return 'Next due: $km km';
+  }
+
+  @override
+  String reminderRemaining(int km) {
+    return '$km km remaining';
+  }
+
+  @override
+  String reminderOverdueBy(int km) {
+    return 'Overdue by $km km';
+  }
+
+  @override
+  String get reminderFilterAllVehicles => 'All vehicles';
+
+  @override
+  String get reminderOverdueAlertBanner =>
+      'One or more reminders require attention';
+
+  @override
+  String get reminderLastServicePrefix => 'Last service:';
+
+  @override
+  String get reminderOdometerCurrent => 'Current';
+
+  @override
+  String get reminderOdometerLastService => 'Last';
+
+  @override
+  String get reminderOdometerRecommended => 'Due';
+
+  @override
+  String get dialogDeleteTitle => 'Confirm deletion';
+
+  @override
+  String get dialogDeleteMessage =>
+      'Are you sure you want to delete this item? This action cannot be undone.';
+
+  @override
+  String get dialogSeedTitle => 'Demo data reset';
+
+  @override
+  String get dialogSeedMessage =>
+      'This action will delete all existing data and insert preset sample data. This action cannot be undone.';
+
+  @override
+  String get actionSeedConfirm => 'Reset';
+
+  @override
+  String get settingsBackupSection => 'Backup';
+
+  @override
+  String get settingsBackupAgentUrlLabel => 'Backup agent URL';
+
+  @override
+  String get settingsBackupAgentUrlPlaceholder =>
+      'e.g. http://192.168.1.100:3000';
+
+  @override
+  String get settingsBackupUrlError =>
+      'Invalid URL (must start with http:// or https://)';
+
+  @override
+  String get settingsBackupApiKeyLabel => 'API key';
+
+  @override
+  String get settingsBackupApiKeyPlaceholder => 'Enter the API key';
+
+  @override
+  String get settingsBackupApiKeyError => 'API key required';
+
+  @override
+  String get settingsBackupTestConnection => 'Test connection';
+
+  @override
+  String settingsBackupPingOk(String timestamp) {
+    return 'OK — $timestamp';
+  }
+
+  @override
+  String settingsBackupPingError(String message) {
+    return 'Error: $message';
+  }
+
+  @override
+  String get settingsBackupRun => 'Run backup';
+
+  @override
+  String settingsBackupOk(int count) {
+    return 'Backup completed: $count records updated';
+  }
+
+  @override
+  String settingsBackupError(String message) {
+    return 'Backup failed: $message';
+  }
+
+  @override
+  String get settingsBackupDialogTitle => 'Backup';
+
+  @override
+  String get settingsBackupStepPing => 'Check server connection';
+
+  @override
+  String get settingsBackupStepUpload => 'Uploading data';
+
+  @override
+  String settingsBackupStepUploadOk(int count) {
+    return '$count records updated';
+  }
+
+  @override
+  String get settingsBackupStatsSection => 'Remote data';
+
+  @override
+  String get settingsBackupStatsLoading => 'Loading stats…';
+
+  @override
+  String get settingsBackupStatsReload => 'Reload';
+
+  @override
+  String settingsBackupStatsError(String message) {
+    return 'Stats error: $message';
+  }
+
+  @override
+  String get settingsBackupStatsLabelVehicles => 'Vehicles';
+
+  @override
+  String get settingsBackupStatsLabelRefuels => 'Refuels';
+
+  @override
+  String get settingsBackupStatsLabelServices => 'Services';
+
+  @override
+  String get settingsBackupStatsLabelServiceTypes => 'Serv. types';
+
+  @override
+  String get settingsBackupStatsLabelServiceReminders => 'Reminders';
+
+  @override
+  String get settingsRestoreRun => 'Restore data';
+
+  @override
+  String get settingsRestoreDialogTitle => 'Restore data';
+
+  @override
+  String get settingsRestoreConfirmMessage =>
+      'Warning: this operation will delete all local data and replace it with data from the server. This cannot be undone. Continue?';
+
+  @override
+  String get settingsRestoreStepPing => 'Check server connection';
+
+  @override
+  String get settingsRestoreStepImport => 'Download and import data';
+
+  @override
+  String settingsRestoreStepImportOk(int count) {
+    return '$count records imported';
+  }
+
+  @override
+  String settingsVersion(String version, int schema) {
+    return 'Version $version (schema $schema)';
+  }
+
+  @override
+  String get navReports => 'Reports';
+
+  @override
+  String get reportsFilterAll => 'All';
+
+  @override
+  String get reportsFilterYear => 'Year';
+
+  @override
+  String get reportsFilterMonth => 'Month';
+
+  @override
+  String get reportsSectionEmpty => 'No data available';
+
+  @override
+  String get reportsSectionError => 'Error loading data';
+
+  @override
+  String get reportsRefuelsCostPerKm => 'Cost per km';
+
+  @override
+  String get reportsRefuelsEfficiency => 'Average consumption (km/L)';
+
+  @override
+  String get reportsRefuelsConsumption => 'Average consumption (L/100km)';
+
+  @override
+  String get reportsRefuelsAvgPrice => 'Average price per liter';
+
+  @override
+  String get reportsRefuelsTotalSpend => 'Total fuel spend';
+
+  @override
+  String get reportsRefuelsMostExpensive => 'Most expensive refuel';
+
+  @override
+  String get reportsRefuelsAvgInterval => 'Average interval between refuels';
+
+  @override
+  String reportsKmInRange(String km) {
+    return '$km km in range';
+  }
+
+  @override
+  String reportsAvgIntervalDays(String days) {
+    return '$days days';
+  }
+
+  @override
+  String reportsAvgIntervalSample(int count) {
+    return '($count refuels)';
+  }
+
+  @override
+  String get reportsClusterReminders => 'Service reminders';
+
+  @override
+  String get reminderOverdueBadge => 'Overdue';
+
+  @override
+  String get reportsClusterRefuels => 'Refuels';
+
+  @override
+  String get reportsClusterServices => 'Maintenance';
+
+  @override
+  String get reportsServicesTotalSpend => 'Total maintenance spend';
+
+  @override
+  String get reportsServicesSpendByType => 'Spend by service type';
+
+  @override
+  String get reportsServicesLastPerType => 'Last service per type';
+
+  @override
+  String get reportsServicesMostExpensive => 'Most expensive service';
+
+  @override
+  String reportsServicesLastOdometer(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get attachmentCollectionVehicleServicesReceipt => 'Receipt';
+
+  @override
+  String get attachmentCollectionVehicleServicesAttachments => 'Generic';
+
+  @override
+  String get attachmentCollectionVehiclesGeneric => 'Generic';
+
+  @override
+  String attachmentsTitle(String section) {
+    return 'Attachments · $section';
+  }
+
+  @override
+  String get cdAddAttachment => 'Add attachment';
+
+  @override
+  String get cdRemoveAttachment => 'Remove attachment';
+
+  @override
+  String get cdAttachmentMore => 'More attachment actions';
+
+  @override
+  String get attachmentActionOpen => 'Open';
+
+  @override
+  String get attachmentActionSave => 'Save to device';
+
+  @override
+  String get attachmentActionRemove => 'Remove';
+
+  @override
+  String get attachmentActionShare => 'Share';
+
+  @override
+  String get attachmentsCollectionEmpty => 'No attachments';
+
+  @override
+  String get attachmentsErrorOpen => 'Cannot open file';
+
+  @override
+  String get cdAttachments => 'Attachments';
+
+  @override
+  String get settingsBackupPingNotExecuted => 'Ping not executed yet';
+
+  @override
+  String get errorBackupVersionMismatch =>
+      'Payload version not compatible with the server';
+
+  @override
+  String errorBackupServer(String code) {
+    return 'Server error: $code';
+  }
+
+  @override
+  String get errorBackupEmptyResponse => 'Empty response from server';
+
+  @override
+  String get cdClearBackupUrl => 'Clear URL';
+
+  @override
+  String get cdClearApiKey => 'Clear API key';
+
+  @override
+  String get backupStepRunning => 'In progress';
+
+  @override
+  String get backupStepSuccess => 'Completed';
+
+  @override
+  String get backupStepError => 'Failed';
+
+  @override
+  String cdTankStatus(int percent) {
+    return 'Tank level: $percent%';
+  }
+
+  @override
+  String cdSelectIcon(String icon) {
+    return '$icon icon';
+  }
+
+  @override
+  String get colorWhite => 'White';
+
+  @override
+  String get colorRed => 'Red';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorYellow => 'Yellow';
+
+  @override
+  String get colorBrown => 'Brown';
+
+  @override
+  String get colorOrange => 'Orange';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
+  String get colorPurple => 'Purple';
+
+  @override
+  String vehicleLabelWithPlate(String brand, String model, String plate) {
+    return '$brand $model ($plate)';
+  }
+
+  @override
+  String vehicleLabel(String brand, String model) {
+    return '$brand $model';
+  }
+
+  @override
+  String vehicleStatValue(String value) {
+    return ': $value';
+  }
+
+  @override
+  String unitKm(String value) {
+    return '$value km';
+  }
+
+  @override
+  String unitCostPerKm(String value, String currency) {
+    return '$value $currency/km';
+  }
+
+  @override
+  String unitDistancePerFuel(String value, String fuelUnit) {
+    return '$value km/$fuelUnit';
+  }
+
+  @override
+  String unitFuelPer100km(String value, String fuelUnit) {
+    return '$value $fuelUnit/100km';
+  }
+
+  @override
+  String unitPricePerFuel(String value, String currency, String fuelUnit) {
+    return '$value $currency/$fuelUnit';
+  }
+}

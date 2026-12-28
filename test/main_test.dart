@@ -1,10 +1,79 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/data/repositories/settings_repository_local.dart';
+import 'package:my_vehicles/data/services/settings/settings_service.dart';
+import 'package:my_vehicles/domain/models/app_theme_mode.dart';
 import 'package:my_vehicles/main.dart';
+import 'package:my_vehicles/ui/core/view_models/app_view_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
-  testWidgets('the app root builds', (tester) async {
-    await tester.pumpWidget(const MyVehiclesApp());
+  late SettingsRepositoryLocal repository;
+  late AppViewModel viewModel;
 
-    expect(find.text('My Vehicles'), findsOneWidget);
+  Future<void> pumpApp(WidgetTester tester, {String system = 'it'}) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    repository = SettingsRepositoryLocal(
+      service: SettingsService(preferences: SharedPreferencesAsync()),
+    );
+    viewModel = AppViewModel(
+      settingsRepository: repository,
+      systemLanguageCode: system,
+    );
+    addTearDown(() {
+      viewModel.dispose();
+      repository.dispose();
+    });
+    await tester.pumpWidget(MyVehiclesApp(viewModel: viewModel));
+    await tester.pumpAndSettle();
+  }
+
+  ThemeMode appThemeMode(WidgetTester tester) =>
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+
+  testWidgets('first launch on an Italian device shows Italian', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    expect(repository.current.locale, 'it');
+    expect(find.text('Veicoli'), findsOneWidget);
+  });
+
+  testWidgets('first launch on a non-Italian device shows English', (
+    tester,
+  ) async {
+    await pumpApp(tester, system: 'de');
+
+    expect(repository.current.locale, 'en');
+    expect(find.text('Vehicles'), findsOneWidget);
+  });
+
+  testWidgets('changing the locale rebuilds the texts without restart', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.runAsync(() => repository.setLocale('en'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vehicles'), findsOneWidget);
+    expect(find.text('Veicoli'), findsNothing);
+  });
+
+  testWidgets('the theme mode follows the settings', (tester) async {
+    await pumpApp(tester);
+    expect(appThemeMode(tester), ThemeMode.system);
+
+    await tester.runAsync(() => repository.setThemeMode(AppThemeMode.dark));
+    await tester.pumpAndSettle();
+    expect(appThemeMode(tester), ThemeMode.dark);
+
+    await tester.runAsync(() => repository.setThemeMode(AppThemeMode.light));
+    await tester.pumpAndSettle();
+    expect(appThemeMode(tester), ThemeMode.light);
   });
 }

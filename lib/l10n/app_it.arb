@@ -1,0 +1,445 @@
+{
+  "@@locale": "it",
+  "appName": "My Vehicles",
+  "navVehicles": "Veicoli",
+  "fuelTypePetrol": "Benzina",
+  "fuelTypeDiesel": "Diesel",
+  "fuelTypeElectric": "Elettrico",
+  "fuelTypeHybrid": "Ibrido",
+  "fuelTypeLpg": "GPL",
+  "fuelTypeCng": "Metano",
+  "labelPlateNumber": "Targa",
+  "labelBrand": "Marca",
+  "labelModel": "Modello",
+  "labelYear": "Anno",
+  "labelFuelType": "Carburante",
+  "labelPurchaseDate": "Data acquisto",
+  "labelPurchaseOdometer": "Chilometraggio acquisto (km)",
+  "labelColor": "Colore",
+  "labelCustomColor": "Colore personalizzato",
+  "labelOdometer": "Chilometraggio (km)",
+  "actionAddVehicle": "Aggiungi veicolo",
+  "actionEditVehicle": "Modifica veicolo",
+  "actionAdd": "Aggiungi",
+  "actionSave": "Salva",
+  "actionCancel": "Annulla",
+  "actionOk": "OK",
+  "actionDelete": "Elimina",
+  "vehiclesEmpty": "Nessun veicolo aggiunto",
+  "vehiclesLoadingError": "Errore nel caricamento",
+  "cdDeleteVehicle": "Elimina veicolo",
+  "cdEditVehicle": "Modifica veicolo",
+  "errorRequiredField": "Campo obbligatorio",
+  "errorInvalidYear": "Anno non valido",
+  "errorOdometerTooLow": "Il chilometraggio deve essere almeno {minKm} km",
+  "@errorOdometerTooLow": {
+    "placeholders": {
+      "minKm": {
+        "type": "int"
+      }
+    }
+  },
+  "navRefuels": "Rifornimenti",
+  "labelDate": "Data",
+  "labelUnitPrice": "Prezzo unitario (€/L)",
+  "labelLiters": "Litri",
+  "labelTotalPrice": "Prezzo totale (€)",
+  "labelTankStatus": "Livello serbatoio",
+  "labelPlace": "Luogo (opzionale)",
+  "labelVehicle": "Veicolo",
+  "actionAddRefuel": "Aggiungi rifornimento",
+  "actionEditRefuel": "Modifica rifornimento",
+  "refuelsEmpty": "Nessun rifornimento aggiunto",
+  "refuelsLoadingError": "Errore nel caricamento dei rifornimenti",
+  "cdEditRefuel": "Modifica rifornimento",
+  "cdDeleteRefuel": "Elimina rifornimento",
+  "errorVehicleHasRefuels": "Impossibile eliminare: il veicolo ha rifornimenti associati",
+  "errorVehicleHasServices": "Impossibile eliminare: il veicolo ha manutenzioni associate",
+  "errorVehicleHasServiceReminders": "Impossibile eliminare: il veicolo ha promemoria associati",
+  "errorVehicleDuplicatePlate": "Esiste già un veicolo con questa targa",
+  "errorUnknown": "Errore sconosciuto",
+  "navServices": "Manutenzioni",
+  "navServiceTypes": "Tipologie",
+  "actionAddServiceType": "Aggiungi tipologia",
+  "actionEditServiceType": "Modifica tipologia",
+  "actionManageServiceTypes": "Gestisci tipologie",
+  "labelServiceTypeLabel": "Nome",
+  "labelServiceTypeIcon": "Icona",
+  "labelSearchIcons": "Cerca icona",
+  "cdClearIconSearch": "Cancella ricerca",
+  "labelNoIconsFound": "Nessuna icona trovata",
+  "serviceTypesEmpty": "Nessuna tipologia aggiunta",
+  "servicesEmpty": "Nessuna manutenzione aggiunta",
+  "servicesLoadingError": "Errore nel caricamento delle manutenzioni",
+  "actionAddService": "Aggiungi manutenzione",
+  "actionEditService": "Modifica manutenzione",
+  "actionManageServices": "Gestisci manutenzioni",
+  "labelServiceType": "Tipologia",
+  "labelAmount": "Importo (€)",
+  "labelNotes": "Note (opzionale)",
+  "cdEditService": "Modifica manutenzione",
+  "cdDeleteService": "Elimina manutenzione",
+  "cdEditServiceType": "Modifica tipologia",
+  "cdDeleteServiceType": "Elimina tipologia",
+  "cdBack": "Indietro",
+  "navSettings": "Impostazioni",
+  "settingsLanguageSection": "Lingua",
+  "settingsThemeSection": "Tema",
+  "themeModeSystem": "Sistema",
+  "themeModeLight": "Chiaro",
+  "themeModeDark": "Scuro",
+  "fuelUnitLiters": "Litri (L)",
+  "labelFuelUnit": "Unità carburante",
+  "settingsFuelUnitSection": "Unità carburante",
+  "settingsFuelUnitLiters": "Litri (L)",
+  "settingsFuelUnitGallons": "Galloni (gal)",
+  "settingsFuelUnitKwh": "Kilowattora (kWh)",
+  "navServiceReminders": "Promemoria",
+  "actionManageServiceReminders": "Gestisci promemoria",
+  "actionAddServiceReminder": "Aggiungi promemoria",
+  "actionEditServiceReminder": "Modifica promemoria",
+  "serviceRemindersEmpty": "Nessun promemoria aggiunto",
+  "serviceRemindersLoadingError": "Errore nel caricamento dei promemoria",
+  "labelEveryKm": "Ogni (km)",
+  "cdEditServiceReminder": "Modifica promemoria",
+  "cdDeleteServiceReminder": "Elimina promemoria",
+  "reminderExpired": "Scaduto",
+  "reminderEveryKm": "Ogni {km} km",
+  "@reminderEveryKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderNextDue": "Prossima scadenza: {km} km",
+  "@reminderNextDue": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderRemaining": "Mancano {km} km",
+  "@reminderRemaining": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderOverdueBy": "Scaduto di {km} km",
+  "@reminderOverdueBy": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderFilterAllVehicles": "Tutti i veicoli",
+  "reminderOverdueAlertBanner": "Uno o più promemoria richiedono intervento",
+  "reminderLastServicePrefix": "Ultima manutenzione:",
+  "reminderOdometerCurrent": "Corrente",
+  "reminderOdometerLastService": "Ultima",
+  "reminderOdometerRecommended": "Scadenza",
+  "dialogDeleteTitle": "Conferma eliminazione",
+  "dialogDeleteMessage": "Sei sicuro di voler eliminare questo elemento? L'operazione non può essere annullata.",
+  "dialogSeedTitle": "Reset dati demo",
+  "dialogSeedMessage": "Questa operazione eliminerà tutti i dati presenti e inserirà dati di esempio preimpostati. L'operazione non può essere annullata.",
+  "actionSeedConfirm": "Reimposta",
+  "settingsBackupSection": "Backup",
+  "settingsBackupAgentUrlLabel": "URL agent di backup",
+  "settingsBackupAgentUrlPlaceholder": "es. http://192.168.1.100:3000",
+  "settingsBackupUrlError": "URL non valido (deve iniziare con http:// o https://)",
+  "settingsBackupApiKeyLabel": "API key",
+  "settingsBackupApiKeyPlaceholder": "Inserisci l'API key",
+  "settingsBackupApiKeyError": "API key richiesta",
+  "settingsBackupTestConnection": "Testa connessione",
+  "settingsBackupPingOk": "OK — {timestamp}",
+  "@settingsBackupPingOk": {
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupPingError": "Errore: {message}",
+  "@settingsBackupPingError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupRun": "Esegui backup",
+  "settingsBackupOk": "Backup completato: {count} record aggiornati",
+  "@settingsBackupOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBackupError": "Backup fallito: {message}",
+  "@settingsBackupError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupDialogTitle": "Backup",
+  "settingsBackupStepPing": "Verifica connessione al server",
+  "settingsBackupStepUpload": "Caricamento dati",
+  "settingsBackupStepUploadOk": "{count} record aggiornati",
+  "@settingsBackupStepUploadOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBackupStatsSection": "Dati remoti",
+  "settingsBackupStatsLoading": "Caricamento statistiche…",
+  "settingsBackupStatsReload": "Aggiorna",
+  "settingsBackupStatsError": "Errore statistiche: {message}",
+  "@settingsBackupStatsError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupStatsLabelVehicles": "Veicoli",
+  "settingsBackupStatsLabelRefuels": "Rifornimenti",
+  "settingsBackupStatsLabelServices": "Manutenzioni",
+  "settingsBackupStatsLabelServiceTypes": "Tipi serv.",
+  "settingsBackupStatsLabelServiceReminders": "Promemoria",
+  "settingsRestoreRun": "Ripristina dati",
+  "settingsRestoreDialogTitle": "Ripristina dati",
+  "settingsRestoreConfirmMessage": "Attenzione: questa operazione eliminerà tutti i dati locali e li sostituirà con quelli presenti sul server. L'operazione non è reversibile. Continuare?",
+  "settingsRestoreStepPing": "Verifica connessione al server",
+  "settingsRestoreStepImport": "Download e importazione dati",
+  "settingsRestoreStepImportOk": "{count} record importati",
+  "@settingsRestoreStepImportOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsVersion": "Versione {version} (schema {schema})",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "schema": {
+        "type": "int"
+      }
+    }
+  },
+  "navReports": "Report",
+  "reportsFilterAll": "Tutti",
+  "reportsFilterYear": "Anno",
+  "reportsFilterMonth": "Mese",
+  "reportsSectionEmpty": "Nessun dato disponibile",
+  "reportsSectionError": "Errore nel caricamento",
+  "reportsRefuelsCostPerKm": "Costo per km",
+  "reportsRefuelsEfficiency": "Consumo medio (km/L)",
+  "reportsRefuelsConsumption": "Consumo medio (L/100km)",
+  "reportsRefuelsAvgPrice": "Prezzo medio per litro",
+  "reportsRefuelsTotalSpend": "Spesa totale carburante",
+  "reportsRefuelsMostExpensive": "Rifornimento più costoso",
+  "reportsRefuelsAvgInterval": "Intervallo medio tra rifornimenti",
+  "reportsKmInRange": "{km} km nel periodo",
+  "@reportsKmInRange": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAvgIntervalDays": "{days} gg",
+  "@reportsAvgIntervalDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAvgIntervalSample": "({count} rif.)",
+  "@reportsAvgIntervalSample": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsClusterReminders": "Promemoria manutenzioni",
+  "reminderOverdueBadge": "Scaduto",
+  "reportsClusterRefuels": "Rifornimenti",
+  "reportsClusterServices": "Manutenzioni",
+  "reportsServicesTotalSpend": "Spesa totale manutenzioni",
+  "reportsServicesSpendByType": "Spesa per tipo di manutenzione",
+  "reportsServicesLastPerType": "Ultima manutenzione per tipo",
+  "reportsServicesMostExpensive": "Manutenzione più costosa",
+  "reportsServicesLastOdometer": "{km} km",
+  "@reportsServicesLastOdometer": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "attachmentCollectionVehicleServicesReceipt": "Ricevuta",
+  "attachmentCollectionVehicleServicesAttachments": "Generici",
+  "attachmentCollectionVehiclesGeneric": "Generici",
+  "attachmentsTitle": "Allegati · {section}",
+  "@attachmentsTitle": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "cdAddAttachment": "Aggiungi allegato",
+  "cdRemoveAttachment": "Rimuovi allegato",
+  "cdAttachmentMore": "Altre azioni allegato",
+  "attachmentActionOpen": "Apri",
+  "attachmentActionSave": "Salva sul dispositivo",
+  "attachmentActionRemove": "Rimuovi",
+  "attachmentActionShare": "Condividi",
+  "attachmentsCollectionEmpty": "Nessun allegato",
+  "attachmentsErrorOpen": "Impossibile aprire il file",
+  "cdAttachments": "Allegati",
+  "settingsBackupPingNotExecuted": "Ping non ancora eseguito",
+  "errorBackupVersionMismatch": "Versione payload non compatibile con il server",
+  "errorBackupServer": "Errore server: {code}",
+  "@errorBackupServer": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBackupEmptyResponse": "Risposta vuota dal server",
+  "cdClearBackupUrl": "Cancella URL",
+  "cdClearApiKey": "Cancella API key",
+  "backupStepRunning": "In corso",
+  "backupStepSuccess": "Completato",
+  "backupStepError": "Non riuscito",
+  "cdTankStatus": "Livello serbatoio: {percent}%",
+  "@cdTankStatus": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "cdSelectIcon": "Icona {icon}",
+  "@cdSelectIcon": {
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      }
+    }
+  },
+  "colorWhite": "Bianco",
+  "colorRed": "Rosso",
+  "colorBlue": "Blu",
+  "colorGreen": "Verde",
+  "colorYellow": "Giallo",
+  "colorBrown": "Marrone",
+  "colorOrange": "Arancione",
+  "colorPink": "Rosa",
+  "colorPurple": "Viola",
+  "vehicleLabelWithPlate": "{brand} {model} ({plate})",
+  "@vehicleLabelWithPlate": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleLabel": "{brand} {model}",
+  "@vehicleLabel": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleStatValue": ": {value}",
+  "@vehicleStatValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKm": "{value} km",
+  "@unitKm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitCostPerKm": "{value} {currency}/km",
+  "@unitCostPerKm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "unitDistancePerFuel": "{value} km/{fuelUnit}",
+  "@unitDistancePerFuel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "fuelUnit": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFuelPer100km": "{value} {fuelUnit}/100km",
+  "@unitFuelPer100km": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "fuelUnit": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPricePerFuel": "{value} {currency}/{fuelUnit}",
+  "@unitPricePerFuel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "fuelUnit": {
+        "type": "String"
+      }
+    }
+  }
+}

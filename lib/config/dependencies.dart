@@ -1,6 +1,9 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/settings_repository.dart';
+import '../data/repositories/settings_repository_local.dart';
 import '../data/repositories/vehicle_refuel_repository.dart';
 import '../data/repositories/vehicle_refuel_repository_local.dart';
 import '../data/repositories/vehicle_repository.dart';
@@ -12,6 +15,7 @@ import '../data/repositories/vehicle_service_repository_local.dart';
 import '../data/repositories/vehicle_service_type_repository.dart';
 import '../data/repositories/vehicle_service_type_repository_local.dart';
 import '../data/services/database/app_database.dart';
+import '../data/services/settings/settings_service.dart';
 import '../domain/use_cases/add_refuel_use_case.dart';
 import '../domain/use_cases/add_service_use_case.dart';
 
@@ -22,10 +26,25 @@ import '../domain/use_cases/add_service_use_case.dart';
 /// `context.read<VehicleRepository>()` and tests can swap in fakes.
 /// [database] defaults to the on-device drift database; tests pass an
 /// in-memory one. The database is closed when the providers are disposed.
-List<SingleChildWidget> providersLocal({AppDatabase? database}) => [
+/// [preferences] defaults to the platform shared_preferences store; tests
+/// pass one backed by `InMemorySharedPreferencesAsync`.
+List<SingleChildWidget> providersLocal({
+  AppDatabase? database,
+  SharedPreferencesAsync? preferences,
+}) => [
   Provider<AppDatabase>(
     create: (_) => database ?? AppDatabase(),
     dispose: (_, db) => db.close(),
+  ),
+  Provider<SettingsService>(
+    create: (_) => SettingsService(preferences: preferences),
+  ),
+  Provider<SettingsRepository>(
+    create: (context) =>
+        SettingsRepositoryLocal(service: context.read<SettingsService>()),
+    dispose: (_, repository) {
+      if (repository is SettingsRepositoryLocal) repository.dispose();
+    },
   ),
   Provider<VehicleRepository>(
     create: (context) =>
