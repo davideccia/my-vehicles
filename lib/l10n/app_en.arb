@@ -203,5 +203,6 @@
   "reminderDueSoon": "Due soon",
   "errorNotPositive": "Enter a value greater than zero",
   "cdPickDate": "Pick date",
-  "cdClearDate": "Clear date"
+  "cdClearDate": "Clear date",
+  "helperLitersComputed": "Computed from total and unit price"
 }

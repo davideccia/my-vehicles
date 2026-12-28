@@ -1322,6 +1322,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cancella data'**
   String get cdClearDate;
+
+  /// Supporting text of the refuel quantity field while it is computed from the total and unit price.
+  ///
+  /// In it, this message translates to:
+  /// **'Calcolato da prezzo totale e unitario'**
+  String get helperLitersComputed;
 }
 
 class _AppLocalizationsDelegate

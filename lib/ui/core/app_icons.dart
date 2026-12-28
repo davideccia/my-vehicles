@@ -90,4 +90,7 @@ abstract final class AppIcons {
 
   /// The check mark on the selected colour swatch.
   static const IconData check = Symbols.check_rounded;
+
+  /// The leading glyph of a search field (the icon picker's search).
+  static const IconData search = Symbols.search_rounded;
 }

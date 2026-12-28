@@ -35,7 +35,8 @@
   "@errorOdometerTooLow": {
     "placeholders": {
       "minKm": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -448,5 +449,9 @@
   "cdClearDate": "Cancella data",
   "@cdClearDate": {
     "description": "Tooltip of the clear button of an optional form date field."
+  },
+  "helperLitersComputed": "Calcolato da prezzo totale e unitario",
+  "@helperLitersComputed": {
+    "description": "Supporting text of the refuel quantity field while it is computed from the total and unit price."
   }
 }

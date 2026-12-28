@@ -106,7 +106,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String errorOdometerTooLow(int minKm) {
-    return 'Il chilometraggio deve essere almeno $minKm km';
+    final intl.NumberFormat minKmNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minKmString = minKmNumberFormat.format(minKm);
+
+    return 'Il chilometraggio deve essere almeno $minKmString km';
   }
 
   @override
@@ -711,4 +715,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get cdClearDate => 'Cancella data';
+
+  @override
+  String get helperLitersComputed => 'Calcolato da prezzo totale e unitario';
 }

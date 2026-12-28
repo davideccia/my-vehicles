@@ -87,7 +87,7 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 | 4.5 | Service-type icon registry: all 62 stored keys resolve to an icon of the new icon set. **Done**. | `ui-ux-pro-max`, `dart-add-unit-test` |
 | 4.6 | Shared components, each with a widget test and a preview. **Done**. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-add-widget-preview` |
 | 4.7 | Confirm/progress dialogs (owns `03` Step 3.15). **Done**. | `ui-ux-pro-max`, `flutter-add-widget-test` |
-| 4.8–4.10 | Form dialogs (vehicle, refuel, service, service type, reminder) + ported dialog tests. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-fix-layout-issues` |
+| 4.8–4.10 | Form dialogs (vehicle, refuel, service, service type, reminder) + ported dialog tests. **Done**. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-fix-layout-issues` |
 | 4.11 | Adaptive shell: NavigationBar < 600dp, NavigationRail ≥ 600dp; `StatefulShellRoute` with 5 tabs. | `ui-ux-pro-max`, `flutter-setup-declarative-routing`, `flutter-build-responsive-layout` |
 | 4.12–4.14 | Vehicles, Refuels, Services (+ service types and reminders sub-routes) screens. | `ui-ux-pro-max`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
 | 4.16 | Settings screen + backup section UI (owns `03` Step 3.14). | `ui-ux-pro-max`, `flutter-add-widget-test` |
