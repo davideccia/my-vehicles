@@ -19,7 +19,7 @@ Where two docs describe the same work, the step below names the one that owns it
 | D1 | **Upgrade path** from the installed Kotlin app | Step 1.5 | **Decided: (b) fresh install.** drift starts at `schemaVersion = 1` with the v6 table layout in its default location (`driftDatabase(name: 'myvehicles')`); users move their data with backup (Kotlin app) → restore (Flutter app) through the backup agent (`01` §0). No in-place upgrade: Steps 5.7–5.8 are dropped and Step 5.3 shrinks to drift's default path. Whether the Flutter app keeps `applicationId` `com.davideccia.myvehicles_an` or takes a new one (both apps side by side during the move) is settled in Step 5.1. |
 | D2 | Settings migration (Kotlin DataStore is protobuf, unreadable from Dart) | Step 3.4 | **Decided** by D1(b): nothing to migrate, settings start at defaults. |
 | D3 | Backup API key storage | Step 3.4 | **Decided: `shared_preferences`** (Kotlin parity, no extra dependency), next to URL, locale and theme mode. |
-| D4 | Kotlin quirks: keep or fix — edits skip the odometer check; service types have no delete guard; URL/API key edits reset different backup states | Phases 2, 3 | **Decided** (domain): (1) edits keep skipping the odometer check (Kotlin parity); (2) **fix**: service-type delete is blocked while services or reminders reference it (`HasServices`/`HasReminders`, like the vehicle guard); (3) **fix**: prices, liters and amount must be > 0, vehicle year within 1886..current year + 1. Phase 5: URL/API key edits keep resetting every backup state (Kotlin parity, decided in Step 3.13). Each deviation gets its own test (`02` Step 2.18). |
+| D4 | Kotlin quirks: keep or fix — edits skip the odometer check; service types have no delete guard; URL/API key edits reset different backup states | Phases 2, 3 | **Decided** (domain): (1) edits keep skipping the odometer check (Kotlin parity); (2) **fix**: service-type delete is blocked while services or reminders reference it (`HasServices`/`HasReminders`, like the vehicle guard); (3) **fix**: prices, liters and amount must be > 0, vehicle year within 1886..current year + 1. Phase 5: URL/API key edits reset every backup state (a harmless deviation: Kotlin's URL edit leaves the restore state alone; decided in Step 3.13). Each deviation gets its own test (`02` Step 2.18). |
 | D5 | Platform scope | — | **Decided:** all platforms, mobile first; Android ships first, then iOS, desktop, web (`05` §1.7). |
 | D6 | Architecture, state management, DI, routing | Step 0.1 | **Decided:** official Flutter architecture guide: MVVM with `ChangeNotifier` ViewModels + `Command`/`Result`, DI with `provider`, `go_router` ^18 (first `material_ui` release) with `StatefulShellRoute`. Details and folder layout: `AGENTS.md` § Architecture. |
 | D7 | Dynamic colour (Android 12+ wallpaper) | Step 4.3 | **Decided: brand palette always** (no dynamic colour, `dynamic_color` dropped). Other Step 4.0 choices: `07-design-system.md` §10. |
@@ -91,7 +91,7 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 | 4.11 | Adaptive shell: NavigationBar < 600dp, NavigationRail ≥ 600dp; `StatefulShellRoute` with 5 tabs. **Done**. | `ui-ux-pro-max`, `flutter-setup-declarative-routing`, `flutter-build-responsive-layout` |
 | 4.12–4.14 | Vehicles, Refuels, Services (+ service types and reminders sub-routes) screens. 4.12 **Done**. 4.13 **Done**. 4.14 **Done**. | `ui-ux-pro-max`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
 | 4.16 | Settings screen + backup section UI (owns `03` Step 3.14). **Done** (backup calls go to a placeholder `BackupRepository` until phase 5). | `ui-ux-pro-max`, `flutter-add-widget-test` |
-| 4.17 | Wire real data (= `02` Step 2.19). **Done** (Reminders/Reports shared filter moves to phase R). | `ui-ux-pro-max`, `flutter-add-integration-test`, `run` |
+| 4.17 | Wire real data (= `02` Step 2.19). **Done** (Reminders/Reports shared filter moves to phase R). New refuel/service/reminder forms preselect the vehicle the list is filtered to (deviation from "default: first vehicle"). | `ui-ux-pro-max`, `flutter-add-integration-test`, `run` |
 | 4.18 | Accessibility and polish. **Done** (light `error` darkened #B3402F → #AB3A29 for 4.5:1 on dialogs, approved by the user 2026-12-28). | `ui-ux-pro-max`, `flutter-fix-layout-issues` |
 
 `04` Step 4.15 is replaced by phase R. `04` Step 4.19 merges into `05` Step 5.4.
@@ -115,7 +115,7 @@ Input: the Kotlin metric inventory in `02` §5 and the reports inventory in `04`
 
 | Step | What | Skills |
 |---|---|---|
-| R.1 | Decide what the reports answer (questions, metrics, filters, periods) with the user; write `docs/06-reports.md` with exact formulas and edge cases. Done when the user approves the doc. | `grilling`, `domain-modeling` |
+| R.1 | Decide what the reports answer (questions, metrics, filters, periods) with the user; write `docs/06-reports.md` with exact formulas and edge cases. Done when the user approves the doc. **Done** (approved 2026-12-28; Reports' vehicle filter is independent from Reminders). | `grilling`, `domain-modeling` |
 | R.2 | Visual design: layout, chart types, empty/loading states; pick a chart package if needed. Prototype before building. | `ui-ux-pro-max`, `dataviz`, `prototype` |
 | R.3 | Report queries (drift) + pure domain calculations, test-first with numeric fixtures. | `tdd`, `dart-add-unit-test` |
 | R.4 | `ReportsViewModel` (filters, per-section loading/empty/error). | `flutter-apply-architecture-best-practices`, `dart-use-pattern-matching`, `tdd` |
@@ -142,17 +142,17 @@ At the end of each phase: `code-review` of the phase's commits on `main`; for cl
 
 Tick each item once it works in the Flutter app. Source: the Kotlin README and docs `02`–`04`.
 
-- [ ] Vehicles: add/edit/delete; brand, model, plate (unique), year, fuel type, fuel unit, purchase date, purchase odometer, colour
-- [ ] Vehicle delete blocked while refuels, services or reminders reference it, with the matching error message
-- [ ] Vehicle list shows per-vehicle refuel count, service count and current odometer
-- [ ] Refuels: add/edit/delete; date, quantity, unit price, total (quantity auto-computed, overridable), place, odometer, tank status with fill indicator
-- [ ] Services: add/edit/delete; service type, date, amount, place, notes, odometer
-- [ ] Odometer guard on add: refuel/service odometer can't be below the vehicle's max known odometer (purchase, refuels, services)
-- [ ] Refuel and service lists filterable by vehicle, paginated/infinite scroll, empty and error states
-- [ ] Service types: add/edit/delete with an icon picker (search) over the 62 icon keys
-- [ ] Reminders: add/edit/delete "every N km" per vehicle and service type; progress, remaining/overdue km; overdue warning
+- [x] Vehicles: add/edit/delete; brand, model, plate (unique), year, fuel type, fuel unit, purchase date, purchase odometer, colour
+- [x] Vehicle delete blocked while refuels, services or reminders reference it, with the matching error message
+- [x] Vehicle list shows per-vehicle refuel count, service count and current odometer
+- [x] Refuels: add/edit/delete; date, quantity, unit price, total (quantity auto-computed, overridable), place, odometer, tank status with fill indicator
+- [x] Services: add/edit/delete; service type, date, amount, place, notes, odometer
+- [x] Odometer guard on add: refuel/service odometer can't be below the vehicle's max known odometer (purchase, refuels, services)
+- [x] Refuel and service lists filterable by vehicle, paginated/infinite scroll, empty and error states
+- [x] Service types: add/edit/delete with an icon picker (search) over the 62 icon keys
+- [x] Reminders: add/edit/delete "every N km" per vehicle and service type; progress, remaining/overdue km; overdue warning
 - [ ] Reports: per the new spec from phase R
-- [ ] Settings: language Italian/English switched at runtime; theme system/light/dark
-- [ ] Demo data: load seed data (behind a confirm dialog; Kotlin hides it behind a 5-tap gesture on the Settings title)
-- [ ] Backup: agent URL + API key with validation; test connection with version check (409 = mismatch); server dashboard stats; backup; restore with confirmation and step progress
-- [ ] App version shown in Settings
+- [x] Settings: language Italian/English switched at runtime; theme system/light/dark
+- [x] Demo data: load seed data (behind a confirm dialog; Kotlin hides it behind a 5-tap gesture on the Settings title)
+- [x] Backup: agent URL + API key with validation; test connection with version check (409 = mismatch); server dashboard stats; backup; restore with confirmation and step progress
+- [x] App version shown in Settings
