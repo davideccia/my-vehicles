@@ -364,7 +364,7 @@ Prerequisite: the DB agent's Dart data-source interfaces (DAOs) exist (Step 1.x 
   - `parseDecimal` rejects NaN/Infinity (Kotlin accepts them); test in `test/domain/decimal_input_test.dart`.
   - `litersFromTotal` returns null on a non-finite result, leaving the liters field unchanged (Kotlin writes "NaN"/"Infinity"); test in `test/domain/refuel_calculator_test.dart`.
   - Month reset when year cleared: belongs to phase R (reports). Backup URL/API key state resets: phase 5 (D4, still open).
-- [ ] Step 2.19 Wire ViewModels into the UI agent's screens (cross-agent checkpoint): verify filter change swaps list, odometer error shows, snackbar errors show.
+- [x] Step 2.19 Wire ViewModels into the UI agent's screens (cross-agent checkpoint): verify filter change swaps list, odometer error shows, snackbar errors show. Done in roadmap Step 4.17 (`test/app_flows_test.dart`); the Reports part moves to phase R.
 
 ### Unit tests to port (and new ones)
 

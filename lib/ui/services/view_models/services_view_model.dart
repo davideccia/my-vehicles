@@ -37,6 +37,7 @@ class ServicesViewModel extends ChangeNotifier {
     _vehiclesSubscription = vehicleRepository.watchAll().listen(
       (vehicles) {
         _allVehicles = List.unmodifiable(vehicles);
+        _dropDeletedVehicleFilter();
         _vehiclesError = null;
         notifyListeners();
       },
@@ -120,6 +121,15 @@ class ServicesViewModel extends ChangeNotifier {
     if (vehicleId == _vehicleFilter) return;
     _vehicleFilter = vehicleId;
     _services.watch(_watchFor(vehicleId));
+  }
+
+  /// Goes back to every vehicle's services when the filtered vehicle is
+  /// gone (deleted from the Veicoli tab, which keeps this screen alive).
+  void _dropDeletedVehicleFilter() {
+    if (_vehicleFilter case final id?
+        when !_allVehicles.any((vehicle) => vehicle.id == id)) {
+      setVehicleFilter(null);
+    }
   }
 
   /// Loads the next page of services.

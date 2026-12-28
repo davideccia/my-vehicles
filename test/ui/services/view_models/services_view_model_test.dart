@@ -164,6 +164,25 @@ void main() {
     expect(vm.hasMore, isTrue);
   });
 
+  test('deleting the filtered vehicle resets the filter', () async {
+    final vehicle = okValue(await f.vehicles.add(testVehicle()));
+    okValue(await f.services.add(testService(vehicleId: vehicle.id)));
+    final other = okValue(
+      await f.vehicles.add(testVehicle().copyWith(plateNumber: 'BB111BB')),
+    );
+    vm = buildViewModel();
+    await pumpEventQueue();
+    vm.setVehicleFilter(other.id);
+    await pumpEventQueue();
+    expect(vm.services, isEmpty);
+
+    okValue(await f.vehicles.delete(other.id));
+    await pumpEventQueue();
+
+    expect(vm.vehicleFilter, isNull);
+    expect(vm.services, hasLength(1));
+  });
+
   test('add stores the service and the list updates', () async {
     vm = buildViewModel();
     await pumpEventQueue();

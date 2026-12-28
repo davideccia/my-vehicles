@@ -42,7 +42,10 @@ class RemindersViewModel extends ChangeNotifier {
       pageSize: pageSize,
     );
     _subscriptions = [
-      _listen(vehicleRepository.watchAll(), (v) => _allVehicles = v),
+      _listen(vehicleRepository.watchAll(), (v) {
+        _allVehicles = v;
+        _dropDeletedVehicleFilter();
+      }),
       _listen(serviceTypeRepository.watchAll(), (t) => _serviceTypes = t),
       _listen(refuelRepository.watchMaxOdometerByVehicle(), (m) {
         _maxRefuelOdometers = m;
@@ -118,6 +121,15 @@ class RemindersViewModel extends ChangeNotifier {
     if (vehicleId == _vehicleFilter) return;
     _vehicleFilter = vehicleId;
     _reminders.watch(_watchReminders(vehicleId));
+  }
+
+  /// Goes back to every vehicle's reminders when the filtered vehicle is
+  /// gone (deleted from the Veicoli tab, which keeps this screen alive).
+  void _dropDeletedVehicleFilter() {
+    if (_vehicleFilter case final id?
+        when !_allVehicles.any((vehicle) => vehicle.id == id)) {
+      setVehicleFilter(null);
+    }
   }
 
   /// Loads the next page of reminders; ignored while loading or when none

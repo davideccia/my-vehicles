@@ -134,6 +134,21 @@ void main() {
       expect(viewModel.reminders, hasLength(2));
     });
 
+    test('deleting the filtered vehicle resets the filter', () async {
+      await reminders.add(reminder(fiat));
+      final viewModel = build();
+      await pumpEventQueue();
+      viewModel.setVehicleFilter(panda);
+      await pumpEventQueue();
+      expect(viewModel.reminders, isEmpty);
+
+      await vehicles.delete(panda);
+      await pumpEventQueue();
+
+      expect(viewModel.vehicleFilter, isNull);
+      expect(viewModel.reminders, hasLength(1));
+    });
+
     test('a swap cancels the previous query and restarts', () async {
       final repository = _MockReminderRepository();
       final controllers =

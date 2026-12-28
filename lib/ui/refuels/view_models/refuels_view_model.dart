@@ -33,6 +33,7 @@ class RefuelsViewModel extends ChangeNotifier {
     _vehiclesSubscription = vehicleRepository.watchAll().listen(
       (vehicles) {
         _allVehicles = List.unmodifiable(vehicles);
+        _dropDeletedVehicleFilter();
         _vehiclesLoading = false;
         _vehiclesError = null;
         notifyListeners();
@@ -101,6 +102,15 @@ class RefuelsViewModel extends ChangeNotifier {
     if (vehicleId == _vehicleFilter) return;
     _vehicleFilter = vehicleId;
     _refuels.watch(_watchFor(vehicleId));
+  }
+
+  /// Goes back to every vehicle's refuels when the filtered vehicle is
+  /// gone (deleted from the Veicoli tab, which keeps this screen alive).
+  void _dropDeletedVehicleFilter() {
+    if (_vehicleFilter case final id?
+        when !_allVehicles.any((vehicle) => vehicle.id == id)) {
+      setVehicleFilter(null);
+    }
   }
 
   /// Loads the next page of refuels.

@@ -145,6 +145,25 @@ void main() {
     expect(vm.hasMore, isTrue);
   });
 
+  test('deleting the filtered vehicle resets the filter', () async {
+    final vehicle = okValue(await f.vehicles.add(testVehicle()));
+    okValue(await f.refuels.add(testRefuel(vehicleId: vehicle.id)));
+    final other = okValue(
+      await f.vehicles.add(testVehicle().copyWith(plateNumber: 'BB111BB')),
+    );
+    vm = buildViewModel();
+    await pumpEventQueue();
+    vm.setVehicleFilter(other.id);
+    await pumpEventQueue();
+    expect(vm.refuels, isEmpty);
+
+    okValue(await f.vehicles.delete(other.id));
+    await pumpEventQueue();
+
+    expect(vm.vehicleFilter, isNull);
+    expect(vm.refuels, hasLength(1));
+  });
+
   test('add stores the refuel and the list updates', () async {
     vm = buildViewModel();
     await pumpEventQueue();

@@ -91,7 +91,7 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 | 4.11 | Adaptive shell: NavigationBar < 600dp, NavigationRail ≥ 600dp; `StatefulShellRoute` with 5 tabs. **Done**. | `ui-ux-pro-max`, `flutter-setup-declarative-routing`, `flutter-build-responsive-layout` |
 | 4.12–4.14 | Vehicles, Refuels, Services (+ service types and reminders sub-routes) screens. 4.12 **Done**. 4.13 **Done**. 4.14 **Done**. | `ui-ux-pro-max`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
 | 4.16 | Settings screen + backup section UI (owns `03` Step 3.14). **Done** (backup calls go to a placeholder `BackupRepository` until phase 5). | `ui-ux-pro-max`, `flutter-add-widget-test` |
-| 4.17 | Wire real data (= `02` Step 2.19). | `ui-ux-pro-max`, `flutter-add-integration-test`, `run` |
+| 4.17 | Wire real data (= `02` Step 2.19). **Done** (Reminders/Reports shared filter moves to phase R). | `ui-ux-pro-max`, `flutter-add-integration-test`, `run` |
 | 4.18 | Accessibility and polish. | `ui-ux-pro-max`, `flutter-fix-layout-issues` |
 
 `04` Step 4.15 is replaced by phase R. `04` Step 4.19 merges into `05` Step 5.4.
