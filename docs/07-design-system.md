@@ -1,6 +1,6 @@
 # 07 - Design system
 
-Status: **proposal, awaiting user approval** (roadmap Step 4.0). Step 4.3 implements it as `ThemeData` + `ThemeExtension`s in `lib/ui/core/themes/`; Steps 4.4–4.19 build components and screens on it.
+Status: **approved** (2026-12-28, roadmap Step 4.0). Step 4.3 implements it as `ThemeData` + `ThemeExtension`s in `lib/ui/core/themes/`; Steps 4.4–4.19 build components and screens on it.
 
 Inputs: the approved brand kit in `brand/` (direction B "M-tornante", `brand/palette.md`, `brand/guidelines.md`), the behaviour spec in `docs/04-ui.md` (what each screen does; its §5 look is Kotlin's and not a target), the user decision that **Space Grotesk 500 is the main typeface**.
 
@@ -17,7 +17,7 @@ Brand adjectives (`brand/brief.md`): **affidabile, ordinato, personale, pratico,
 | Principle | What it means in the UI | Adjective |
 |---|---|---|
 | **Paper and ink** | Light theme is cream paper (`#F1EEE8`) with ink text (`#1E2A30`); dark theme is ink with cream text. No blue "tech" palette, no pure white page background. | personale, moderno |
-| **One accent, used for "go"** | Amber appears only where the user acts or is: the FAB, the selected navigation indicator, the snackbar action. Never as text on light surfaces (1.9:1). | pratico |
+| **One accent, used for "go"** | Amber appears only where the user acts or is: the FAB, the selected navigation indicator, the snackbar action. Never as text on light surfaces (1.7:1). | pratico |
 | **Numbers first** | Records are about km, € and dates: figures are tabular, right-aligned in rows, slightly heavier than labels; dates always `dd/MM/yyyy`, prices `€74,00`. | ordinato, affidabile |
 | **Status is never colour alone** | OK / due soon / overdue use the status colours **plus** an icon and a text (e.g. `Scaduto di 210 km`). | affidabile |
 | **Calm surfaces** | Flat, outlined cards (no drop shadows) with generous 16dp radii that echo the round terminals of the M. Shadows only on things that float (FAB, menus, dialogs, snackbars). | ordinato |
@@ -153,7 +153,7 @@ Text pairs need ≥ 4.5:1 (body) / 3:1 (≥ 18.66px bold-ish or 24px); meaningfu
 | outline on surface (field border, graphic) | 3.72 | | outline on surface | 5.56 |
 | primary fill on track (gauge, progress) | 10.72 | | primary fill on track | 6.74 |
 
-Deliberately below 3:1 and therefore **decorative only**: `outlineVariant` (card borders, dividers: 1.5:1) and the amber nav indicator on the nav bar (1.6:1; the selected destination is also shown by the filled icon glyph and the label colour, as in stock M3). Amber `#F2A93B` on cream is 1.9:1: never text, never a meaningful thin graphic on light surfaces (`brand/palette.md`).
+Deliberately below 3:1 and therefore **decorative only**: `outlineVariant` (card borders, dividers: 1.5:1) and the amber nav indicator on the nav bar (1.6:1; the selected destination is also shown by the filled icon glyph and the label colour, as in stock M3). Amber `#F2A93B` on cream is 1.7:1: never text, never a meaningful thin graphic on light surfaces (`brand/palette.md`).
 
 ### 2.5 Status colours — `StatusColors` ThemeExtension
 
@@ -165,7 +165,7 @@ Deliberately below 3:1 and therefore **decorative only**: `outlineVariant` (card
 | onOk | `#FFFFFF` | `#00391F` | |
 | okContainer | `#CFEBD8` | `#005231` | OK chip background |
 | onOkContainer | `#0C3A22` | `#A5F3C2` | (10.05 / 7.20) |
-| warning | `#845400` | `#FFB959` | text/icon/progress fill for "in scadenza" (light 6.09 on card, 4.14 as fill on track; dark 9.43) |
+| warning | `#845400` | `#FFB959` | text/icon/progress fill for "in scadenza" (light 6.09 on card, 4.72 as fill on track; dark 9.43) |
 | onWarning | `#FFFFFF` | `#462A00` | |
 | warningContainer | `#FFDDB6` | `#643F00` | warning chip background |
 | onWarningContainer | `#2A1800` | `#FFDDB6` | (13.24 / 7.22) |

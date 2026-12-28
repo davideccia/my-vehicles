@@ -43,11 +43,11 @@ dependencies:
   intl: ^0.20.3
   go_router: ^18.2.1
   provider: ^6.1.6
-  dynamic_color: ^2.1.0
   path_provider: ^2.1.7
   path: ^1.9.1
   flutter_localizations:
     sdk: flutter
+  material_symbols_icons: ^4.2960.0
 
 dev_dependencies:
   flutter_test:
@@ -75,6 +75,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  fonts:
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-var.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

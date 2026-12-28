@@ -23,7 +23,7 @@ dall'app Kotlin esistente (ink + crema + ambra).
 | Ink su Cream | ~12.5:1 | AAA testo |
 | Cream su Ink | ~12.5:1 | AAA testo |
 | Amber su Ink | ~7.1:1 | AA testo, AAA grafica |
-| Amber su Cream | ~1.9:1 | **solo grafica grande**, mai testo |
+| Amber su Cream | ~1.7:1 | **solo grafica grande**, mai testo |
 
 ## Seed Material 3
 

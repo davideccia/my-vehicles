@@ -82,9 +82,9 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 | Step | What | Skills |
 |---|---|---|
 | 4.0 | Define the new visual design: style, colour scheme (light/dark, dynamic-colour policy), typography, spacing tokens, component patterns, navigation look; mobile first, adaptive up to desktop/web. Prototype the main screens, write the result to `docs/07-design-system.md`. Done when the user approves it. **Done** (approved 2026-12-28; prototype in `docs/design/prototype/`). | `ui-ux-pro-max`, `design-system`, `prototype`, `flutter-build-responsive-layout` |
-| 4.3 | Theme and design tokens from `07-design-system.md`, theme mode. | `ui-ux-pro-max`, `design-system` |
-| 4.4 | Vehicle colour helpers + palette (hex values stay compatible with stored data). | `ui-ux-pro-max`, `dart-add-unit-test` |
-| 4.5 | Service-type icon registry: all 65 stored keys resolve to an icon of the new icon set. | `ui-ux-pro-max`, `dart-add-unit-test` |
+| 4.3 | Theme and design tokens from `07-design-system.md`, theme mode. **Done**. | `ui-ux-pro-max`, `design-system` |
+| 4.4 | Vehicle colour helpers + palette (hex values stay compatible with stored data). **Done**. | `ui-ux-pro-max`, `dart-add-unit-test` |
+| 4.5 | Service-type icon registry: all 62 stored keys resolve to an icon of the new icon set. **Done**. | `ui-ux-pro-max`, `dart-add-unit-test` |
 | 4.6 | Shared components, each with a widget test and a preview. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-add-widget-preview` |
 | 4.7 | Confirm/progress dialogs (owns `03` Step 3.15). | `ui-ux-pro-max`, `flutter-add-widget-test` |
 | 4.8–4.10 | Form dialogs (vehicle, refuel, service, service type, reminder) + ported dialog tests. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-fix-layout-issues` |
@@ -149,7 +149,7 @@ Tick each item once it works in the Flutter app. Source: the Kotlin README and d
 - [ ] Services: add/edit/delete; service type, date, amount, place, notes, odometer
 - [ ] Odometer guard on add: refuel/service odometer can't be below the vehicle's max known odometer (purchase, refuels, services)
 - [ ] Refuel and service lists filterable by vehicle, paginated/infinite scroll, empty and error states
-- [ ] Service types: add/edit/delete with an icon picker (search) over the 65 icon keys
+- [ ] Service types: add/edit/delete with an icon picker (search) over the 62 icon keys
 - [ ] Reminders: add/edit/delete "every N km" per vehicle and service type; progress, remaining/overdue km; overdue warning
 - [ ] Reports: per the new spec from phase R
 - [ ] Settings: language Italian/English switched at runtime; theme system/light/dark

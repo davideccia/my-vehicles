@@ -57,6 +57,25 @@ void main() {
       expect(it.moneyUnit(1.85), '€1,850');
     });
 
+    test('km groups thousands with the locale separator', () {
+      expect(it.km(48210), '48.210 km');
+      expect(en.km(48210), '48,210 km');
+      expect(it.km(1234567), '1.234.567 km');
+      expect(en.km(1234567), '1,234,567 km');
+    });
+
+    test('km leaves small and negative values readable', () {
+      expect(it.km(0), '0 km');
+      expect(it.km(999), '999 km');
+      expect(it.km(1000), '1.000 km');
+      expect(en.km(-210), '-210 km');
+    });
+
+    test('distance is the grouped number without the unit', () {
+      expect(it.distance(15000), '15.000');
+      expect(en.distance(15000), '15,000');
+    });
+
     test('monthName is the full localized month name', () {
       expect(it.monthName(1), 'gennaio');
       expect(en.monthName(1), 'January');

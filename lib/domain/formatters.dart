@@ -22,9 +22,11 @@ String formatDate(DateTime date) {
 
 /// Locale-aware display formats for one app locale.
 ///
-/// Numbers use the locale's decimal separator with a fixed number of
-/// fraction digits and no thousands grouping, e.g. `1234,50` in Italian and
-/// `1234.50` in English.
+/// Decimal numbers use the locale's decimal separator with a fixed number
+/// of fraction digits and no thousands grouping, e.g. `1234,50` in Italian
+/// and `1234.50` in English. Distances in km are whole numbers with the
+/// locale's thousands separator, e.g. `48.210 km` in Italian and
+/// `48,210 km` in English.
 ///
 /// [monthName] needs the locale's date symbols: call
 /// `initializeDateFormatting` from `package:intl/date_symbol_data_local.dart`
@@ -39,7 +41,8 @@ final class Formatters {
     : locale = Intl.canonicalizedLocale(locale),
       _n1 = NumberFormat('0.0', locale),
       _n2 = NumberFormat('0.00', locale),
-      _n3 = NumberFormat('0.000', locale);
+      _n3 = NumberFormat('0.000', locale),
+      _grouped = NumberFormat('#,##0', locale);
 
   /// The canonical language tag these formats were built for, e.g. `it_IT`.
   final String locale;
@@ -47,6 +50,7 @@ final class Formatters {
   final NumberFormat _n1;
   final NumberFormat _n2;
   final NumberFormat _n3;
+  final NumberFormat _grouped;
 
   /// The calendar date of [date] as `dd/MM/yyyy`; see [formatDate].
   String date(DateTime date) => formatDate(date);
@@ -59,6 +63,13 @@ final class Formatters {
 
   /// [value] with three fraction digits, e.g. a cost per km of `0,086`.
   String decimal3(num value) => _n3.format(value);
+
+  /// A distance in km with thousands grouping and no unit, e.g. `48.210`,
+  /// for messages that place the unit themselves (`Mancano {km} km`).
+  String distance(int value) => _grouped.format(value);
+
+  /// A distance with its unit, e.g. `48.210 km`.
+  String km(int value) => '${distance(value)} km';
 
   /// An amount in euro with two fraction digits, e.g. `€74,00`.
   String money(num value) => '$currencySymbol${decimal2(value)}';
