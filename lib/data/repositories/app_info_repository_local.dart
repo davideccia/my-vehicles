@@ -3,7 +3,6 @@ import '../../utils/result.dart';
 import '../services/app_info/app_info_service.dart';
 import '../services/database/app_database.dart';
 import 'app_info_repository.dart';
-import 'guarded.dart';
 
 /// [AppInfoRepository] on the platform package info and
 /// [kBackupSchemaVersion].
@@ -14,10 +13,20 @@ class AppInfoRepositoryLocal implements AppInfoRepository {
   final AppInfoService _service;
 
   @override
-  Future<Result<AppInfo>> load() => guarded(
-    () async => AppInfo(
-      version: await _service.fetchVersion(),
-      backupSchemaVersion: kBackupSchemaVersion,
-    ),
-  );
+  int get backupSchemaVersion => kBackupSchemaVersion;
+
+  @override
+  Future<Result<AppInfo>> load() async {
+    String? version;
+    try {
+      version = await _service.fetchVersion();
+    } on Exception {
+      // package_info_plus failed (e.g. an unsupported platform): keep the
+      // schema version, which needs no I/O.
+      version = null;
+    }
+    return Result.ok(
+      AppInfo(version: version, backupSchemaVersion: backupSchemaVersion),
+    );
+  }
 }

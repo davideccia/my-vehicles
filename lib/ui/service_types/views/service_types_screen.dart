@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/delete_service_type_error.dart';
 import '../../../domain/models/vehicle_service_type.dart';
-import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
@@ -41,18 +40,8 @@ class ServiceTypesScreen extends StatelessWidget {
   ]) => showServiceTypeForm(
     context,
     serviceType: serviceType,
-    onSubmit: serviceType == null
-        ? (value) => _run(viewModel.add, value)
-        : (value) => _run(viewModel.edit, value),
+    onSubmit: serviceType == null ? viewModel.add.run : viewModel.edit.run,
   );
-
-  Future<Result<void>> _run<T>(
-    Command1<T, VehicleServiceType> command,
-    VehicleServiceType value,
-  ) async {
-    await command.execute(value);
-    return command.result!;
-  }
 
   Future<void> _delete(
     BuildContext context,

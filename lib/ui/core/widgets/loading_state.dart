@@ -22,7 +22,7 @@ class LoadingState extends StatefulWidget {
       _footer = true;
 
   /// How long a full-screen load stays blank before the spinner appears.
-  static const Duration defaultDelay = Duration(milliseconds: 300);
+  static const Duration defaultDelay = AppMotion.loadingDelay;
 
   /// The indicator size in the paging footer.
   static const double footerIndicatorSize = 32;

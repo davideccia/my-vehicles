@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 
-/// The Report tab (`docs/04-ui.md` §2). Placeholder until Step 4.15.
+/// The Report tab (`docs/04-ui.md` §2). Placeholder until phase R.
 class ReportsScreen extends StatelessWidget {
   /// Creates the Report screen.
   const ReportsScreen({super.key});

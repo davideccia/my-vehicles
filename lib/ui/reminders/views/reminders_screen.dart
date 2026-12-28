@@ -1,14 +1,13 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/vehicle.dart';
 import '../../../domain/models/vehicle_service_reminder.dart';
-import '../../../domain/models/vehicle_service_type.dart';
-import '../../../utils/command.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/delete_confirmation_dialog.dart';
 import '../../core/widgets/empty_state.dart';
@@ -30,7 +29,9 @@ import 'reminder_form.dart';
 /// services one); the overdue banner when a listed reminder is overdue;
 /// the reminders a page at a time, loading the next page when the list end
 /// is reached. The FAB is hidden while the empty state carries the add
-/// action. A new reminder starts on the filtered vehicle.
+/// action. A new reminder starts on the filtered vehicle. With no vehicle
+/// the list offers to add one (`07` §6.7); with no service type it points
+/// to Tipologie, since a reminder needs both.
 class RemindersScreen extends StatefulWidget {
   /// Creates the Promemoria screen driven by [viewModel].
   const RemindersScreen({required this.viewModel, super.key});
@@ -45,6 +46,13 @@ class RemindersScreen extends StatefulWidget {
 class _RemindersScreenState extends State<RemindersScreen> {
   RemindersViewModel get _vm => widget.viewModel;
 
+  /// Opens the add form, or the Tipologie screen while no service type
+  /// exists (the form could not be submitted without one).
+  Future<void> _add() async {
+    if (_vm.serviceTypes.isEmpty) return _openServiceTypes();
+    await _openForm();
+  }
+
   Future<void> _openForm([VehicleServiceReminder? reminder]) =>
       showReminderForm(
         context,
@@ -52,18 +60,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
         serviceTypes: _vm.serviceTypes,
         reminder: reminder,
         vehicleId: _vm.vehicleFilter,
-        onSubmit: reminder == null
-            ? (value) => _run(_vm.add, value)
-            : (value) => _run(_vm.edit, value),
+        onSubmit: reminder == null ? _vm.add.run : _vm.edit.run,
       );
 
-  Future<Result<void>> _run<T>(
-    Command1<T, VehicleServiceReminder> command,
-    VehicleServiceReminder value,
-  ) async {
-    await command.execute(value);
-    return command.result!;
-  }
+  void _openServiceTypes() => context.go(Routes.serviceTypes);
 
   Future<void> _delete(VehicleServiceReminder reminder) async {
     if (await showDeleteConfirmationDialog(context) != true) return;
@@ -72,85 +72,96 @@ class _RemindersScreenState extends State<RemindersScreen> {
     showMessageSnackBar(context, context.l10n.errorUnknown);
   }
 
-  bool get _showsEmptyAction =>
-      !_vm.loading &&
-      _vm.error == null &&
-      _vm.reminders.isEmpty &&
-      _vm.vehicleFilter == null;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return ListenableBuilder(
       listenable: _vm,
-      builder: (context, _) => Scaffold(
-        floatingActionButton: PrimaryActionFab(
-          icon: AppIcons.add,
-          label: l10n.actionAddServiceReminder,
-          onPressed: _openForm,
-          visible: !_showsEmptyAction,
-        ),
-        body: ContentInset(
-          builder: (context, inset) {
-            return CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  pinned: true,
-                  leading: IconButton(
-                    icon: const BackButtonIcon(),
-                    tooltip: l10n.cdBack,
-                    onPressed: context.pop,
-                  ),
-                  title: Semantics(
-                    header: true,
-                    child: Text(l10n.navServiceReminders),
-                  ),
-                ),
-                if (_vm.allVehicles.isNotEmpty)
-                  SliverPadding(
-                    padding: EdgeInsets.only(
-                      left: inset - AppSpacing.lg,
-                      right: inset - AppSpacing.lg,
-                      bottom: AppSpacing.sm,
+      builder: (context, _) {
+        final state = _ListState.of(_vm);
+        return Scaffold(
+          floatingActionButton: PrimaryActionFab(
+            icon: AppIcons.add,
+            label: l10n.actionAddServiceReminder,
+            onPressed: _add,
+            visible: state.showsFab,
+          ),
+          body: ContentInset(
+            builder: (context, inset) {
+              return CustomScrollView(
+                slivers: [
+                  SliverAppBar(
+                    pinned: true,
+                    leading: IconButton(
+                      icon: const BackButtonIcon(),
+                      tooltip: l10n.cdBack,
+                      onPressed: context.pop,
                     ),
-                    sliver: SliverToBoxAdapter(
-                      child: VehicleFilterChips(
-                        vehicles: _vm.allVehicles,
-                        selectedVehicleId: _vm.vehicleFilter,
-                        onSelected: _vm.setVehicleFilter,
+                    title: Semantics(
+                      header: true,
+                      child: Text(l10n.navServiceReminders),
+                    ),
+                  ),
+                  if (_vm.allVehicles.isNotEmpty)
+                    SliverPadding(
+                      padding: EdgeInsets.only(
+                        left: inset - AppSpacing.lg,
+                        right: inset - AppSpacing.lg,
+                        bottom: AppSpacing.sm,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: VehicleFilterChips(
+                          vehicles: _vm.allVehicles,
+                          selectedVehicleId: _vm.vehicleFilter,
+                          onSelected: _vm.setVehicleFilter,
+                        ),
                       ),
                     ),
-                  ),
-                ..._content(context, inset),
-              ],
-            );
-          },
-        ),
-      ),
+                  ..._content(context, state, inset),
+                ],
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
-  List<Widget> _content(BuildContext context, double inset) {
+  List<Widget> _content(BuildContext context, _ListState state, double inset) {
     final l10n = context.l10n;
-    if (_vm.reminders.isEmpty) {
-      final Widget state;
-      if (_vm.error != null) {
-        state = ErrorState(message: l10n.serviceRemindersLoadingError);
-      } else if (_vm.loading) {
-        state = const LoadingState();
-      } else {
-        state = EmptyState(
-          icon: AppIcons.reminders,
-          message: l10n.serviceRemindersEmpty,
-          actionLabel: _showsEmptyAction ? l10n.actionAddServiceReminder : null,
-          onAction: _showsEmptyAction ? _openForm : null,
-        );
-      }
-      return [StateSliver(child: state)];
-    }
+    final Widget? empty = switch (state) {
+      _ListState.error => ErrorState(
+        message: l10n.serviceRemindersLoadingError,
+      ),
+      _ListState.loading => const LoadingState(),
+      _ListState.noVehicles => EmptyState(
+        icon: AppIcons.vehicles,
+        illustration: const BrandSymbol(size: 88),
+        message: l10n.vehiclesEmpty,
+        actionLabel: l10n.actionAddVehicle,
+        onAction: () => context.go(Routes.vehicles),
+        primaryAction: true,
+      ),
+      _ListState.noServiceTypes => EmptyState(
+        icon: AppIcons.serviceTypes,
+        message: l10n.serviceTypesEmpty,
+        actionLabel: l10n.actionAddServiceType,
+        onAction: _openServiceTypes,
+      ),
+      _ListState.empty => EmptyState(
+        icon: AppIcons.reminders,
+        message: l10n.serviceRemindersEmpty,
+        actionLabel: l10n.actionAddServiceReminder,
+        onAction: _openForm,
+      ),
+      _ListState.filteredEmpty => EmptyState(
+        icon: AppIcons.reminders,
+        message: l10n.serviceRemindersEmpty,
+      ),
+      _ListState.list => null,
+    };
+    if (empty != null) return [StateSliver(child: empty)];
     final reminders = _vm.reminders;
-    final vehicles = {for (final v in _vm.allVehicles) v.id: v};
-    final types = {for (final t in _vm.serviceTypes) t.id: t};
     return [
       if (_vm.anyOverdue)
         SliverPadding(
@@ -167,24 +178,53 @@ class _RemindersScreenState extends State<RemindersScreen> {
         itemCount: reminders.length,
         hasMore: _vm.hasMore,
         onLoadMore: _vm.loadMore,
-        itemBuilder: (context, index) =>
-            _card(reminders[index], vehicles, types),
+        itemBuilder: (context, index) => _card(reminders[index]),
       ),
     ];
   }
 
-  Widget _card(
-    VehicleServiceReminder reminder,
-    Map<String, Vehicle> vehicles,
-    Map<String, VehicleServiceType> types,
-  ) => ReminderCard(
+  Widget _card(VehicleServiceReminder reminder) => ReminderCard(
     key: ValueKey(reminder.id),
     reminder: reminder,
     progress: _vm.progressFor(reminder),
-    vehicle: vehicles[reminder.vehicleId],
-    serviceType: types[reminder.vehicleServiceTypeId],
+    vehicle: _vm.vehicleById[reminder.vehicleId],
+    serviceType: _vm.typeById[reminder.vehicleServiceTypeId],
     lastServiceDate: _vm.lastServiceFor(reminder)?.lastDate,
     onEdit: () => _openForm(reminder),
     onDelete: () => _delete(reminder),
   );
+}
+
+/// What the screen shows under the filter.
+enum _ListState {
+  error,
+  loading,
+
+  /// No vehicle exists: a reminder needs one, so offer to add a vehicle.
+  noVehicles,
+
+  /// No reminder and no service type: a reminder needs a type, so point to
+  /// Tipologie.
+  noServiceTypes,
+
+  /// No reminder at all.
+  empty,
+
+  /// The filtered vehicle has no reminders (no add button: the FAB stays).
+  filteredEmpty,
+  list;
+
+  static _ListState of(RemindersViewModel vm) {
+    if (vm.error != null) return error;
+    if (vm.loading || vm.vehiclesLoading || vm.serviceTypesLoading) {
+      return loading;
+    }
+    if (vm.allVehicles.isEmpty) return noVehicles;
+    if (vm.reminders.isNotEmpty) return list;
+    if (vm.vehicleFilter != null) return filteredEmpty;
+    return vm.serviceTypes.isEmpty ? noServiceTypes : empty;
+  }
+
+  /// The empty states carry their action themselves (`07` §6.5).
+  bool get showsFab => this == list || this == filteredEmpty;
 }

@@ -88,9 +88,9 @@ class ProgressStep {
 /// The whole progress: the [steps] so far and whether the operation is over
 /// ([isFinished] enables the dialog's OK button).
 ///
-/// The view maps the ViewModel's `BackupState.Progress` /
-/// `RestoreState.Progress` (step keys `PING`/`UPLOAD`/`IMPORT`) to this,
-/// localizing the labels and details.
+/// The Settings view maps the ViewModel's `OperationProgress` (step keys
+/// `OperationStepKey.ping` / `upload` / `import`) to this with
+/// `operationStepProgress`, localizing the labels and details.
 @immutable
 class StepProgress {
   const StepProgress({required this.steps, required this.isFinished});

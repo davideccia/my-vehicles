@@ -53,15 +53,18 @@ class ServicesFixture {
     ),
   );
 
-  RemindersViewModel remindersViewModel({int pageSize = 20}) =>
-      RemindersViewModel(
-        reminderRepository: reminders,
-        vehicleRepository: vehicles,
-        serviceTypeRepository: types,
-        refuelRepository: refuels,
-        serviceRepository: services,
-        pageSize: pageSize,
-      );
+  RemindersViewModel remindersViewModel({
+    int pageSize = 20,
+    bool loadAllPages = false,
+  }) => RemindersViewModel(
+    reminderRepository: reminders,
+    vehicleRepository: vehicles,
+    serviceTypeRepository: types,
+    refuelRepository: refuels,
+    serviceRepository: services,
+    pageSize: pageSize,
+    loadAllPages: loadAllPages,
+  );
 
   ServiceTypesViewModel serviceTypesViewModel() =>
       ServiceTypesViewModel(serviceTypeRepository: types);

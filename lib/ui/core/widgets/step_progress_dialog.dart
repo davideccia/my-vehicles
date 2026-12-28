@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
-import '../step_progress.dart';
 import '../themes/dimens.dart';
 import 'status_step_row.dart';
+import 'step_progress.dart';
 
 /// The modal progress of a backup or restore (`docs/03-backup-settings-i18n.md`
 /// §1.7): one row per step, a single OK enabled only once [StepProgress]
@@ -12,7 +12,7 @@ import 'status_step_row.dart';
 /// The barrier, back and `Esc` do not close it; OK pops it. The dialog is a
 /// pure view: it rebuilds when [listenable] notifies and reads the current
 /// state from [progress] (e.g. `listenable: viewModel`, `progress: () =>
-/// toStepProgress(viewModel.backupState)`).
+/// operationStepProgress(l10n, viewModel.backupState, restore: false)`).
 class StepProgressDialog extends StatelessWidget {
   const StepProgressDialog({
     super.key,

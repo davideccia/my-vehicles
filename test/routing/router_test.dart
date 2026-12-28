@@ -74,9 +74,9 @@ void main() {
 
     for (final (label, screen, path) in [
       ('Rifornimenti', RefuelsScreen, Routes.refuels),
-      ('Manutenzioni', ServicesScreen, Routes.services),
+      ('Interventi', ServicesScreen, Routes.services),
       ('Report', ReportsScreen, Routes.reports),
-      ('Impostazioni', SettingsScreen, Routes.settings),
+      ('Opzioni', SettingsScreen, Routes.settings),
       ('Veicoli', VehiclesScreen, Routes.vehicles),
     ]) {
       await tester.tap(_inBar(label));
@@ -90,7 +90,7 @@ void main() {
     tester,
   ) async {
     final router = await _pumpApp(tester);
-    await tester.tap(_inBar('Manutenzioni'));
+    await tester.tap(_inBar('Interventi'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FilledButton, 'Tipologie'));
@@ -109,7 +109,7 @@ void main() {
     tester,
   ) async {
     final router = await _pumpApp(tester);
-    await tester.tap(_inBar('Manutenzioni'));
+    await tester.tap(_inBar('Interventi'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FilledButton, 'Promemoria'));

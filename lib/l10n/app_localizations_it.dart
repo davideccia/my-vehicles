@@ -183,7 +183,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get errorUnknown => 'Errore sconosciuto';
 
   @override
+  String get errorSettingsSave => 'Impossibile salvare l\'impostazione';
+
+  @override
   String get navServices => 'Manutenzioni';
+
+  @override
+  String get navBarServices => 'Interventi';
 
   @override
   String get navServiceTypes => 'Tipologie';
@@ -257,6 +263,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get navSettings => 'Impostazioni';
+
+  @override
+  String get navBarSettings => 'Opzioni';
 
   @override
   String get settingsLanguageSection => 'Lingua';
@@ -479,6 +488,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsBackupStatsLabelVehicles => 'Veicoli';
 
   @override
+  String get vehicleStatRefuels => 'Rifornimenti';
+
+  @override
+  String get vehicleStatServices => 'Manutenzioni';
+
+  @override
   String get settingsBackupStatsLabelRefuels => 'Rifornimenti';
 
   @override
@@ -616,10 +631,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errorServerUnreachable => 'Server non raggiungibile';
-
-  @override
-  String get errorBackupUnavailable =>
-      'Backup e ripristino non ancora disponibili in questa versione';
 
   @override
   String get cdClearBackupUrl => 'Cancella URL';

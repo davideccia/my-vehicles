@@ -12,14 +12,16 @@ import '../../../domain/use_cases/add_service_use_case.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../core/view_models/paged_list.dart';
+import '../../core/view_models/vehicle_filter.dart';
 
 /// State and actions of the services tab.
 ///
 /// Holds a vehicle filter (`null` = every vehicle, not persisted), the paged
 /// services of that filter, every vehicle for the filter picker and names,
-/// and every service type for labels and icons. Only [add] checks the odometer (through [AddServiceUseCase]);
-/// [edit] and [delete] go straight to the repository (roadmap D4).
-class ServicesViewModel extends ChangeNotifier {
+/// and every service type for labels and icons. Only [add] checks the
+/// odometer (through [AddServiceUseCase]); [edit] and [delete] go straight
+/// to the repository (roadmap D4).
+class ServicesViewModel extends ChangeNotifier with VehicleFilter {
   /// Creates the ViewModel and starts watching services, vehicles and
   /// service types.
   ServicesViewModel({
@@ -36,12 +38,13 @@ class ServicesViewModel extends ChangeNotifier {
     );
     _vehiclesSubscription = vehicleRepository.watchAll().listen(
       (vehicles) {
-        _allVehicles = List.unmodifiable(vehicles);
-        _dropDeletedVehicleFilter();
+        updateVehicles(vehicles);
+        _vehiclesLoading = false;
         _vehiclesError = null;
         notifyListeners();
       },
       onError: (Object error) {
+        _vehiclesLoading = false;
         _vehiclesError = error;
         notifyListeners();
       },
@@ -49,10 +52,13 @@ class ServicesViewModel extends ChangeNotifier {
     _serviceTypesSubscription = serviceTypeRepository.watchAll().listen(
       (types) {
         _serviceTypes = List.unmodifiable(types);
+        _typeById = Map.unmodifiable({for (final t in types) t.id: t});
+        _serviceTypesLoading = false;
         _serviceTypesError = null;
         notifyListeners();
       },
       onError: (Object error) {
+        _serviceTypesLoading = false;
         _serviceTypesError = error;
         notifyListeners();
       },
@@ -79,11 +85,6 @@ class ServicesViewModel extends ChangeNotifier {
   /// Deletes the service with the given id.
   late final Command1<void, String> delete;
 
-  String? _vehicleFilter;
-
-  /// The id of the vehicle whose services are listed, `null` for all.
-  String? get vehicleFilter => _vehicleFilter;
-
   /// The services loaded so far, newest first.
   List<VehicleService> get services => _services.items;
 
@@ -96,10 +97,11 @@ class ServicesViewModel extends ChangeNotifier {
   /// The last error of the services stream, if any.
   Object? get error => _services.error;
 
-  List<Vehicle> _allVehicles = const [];
+  bool _vehiclesLoading = true;
 
-  /// Every vehicle, for the filter picker and to show vehicle names.
-  List<Vehicle> get allVehicles => _allVehicles;
+  /// Whether the vehicles haven't arrived yet, so an empty `allVehicles`
+  /// doesn't mean "no vehicles".
+  bool get vehiclesLoading => _vehiclesLoading;
 
   Object? _vehiclesError;
 
@@ -111,26 +113,25 @@ class ServicesViewModel extends ChangeNotifier {
   /// Every service type ordered by label, for labels, icons and pickers.
   List<VehicleServiceType> get serviceTypes => _serviceTypes;
 
+  Map<String, VehicleServiceType> _typeById = const {};
+
+  /// [serviceTypes] by id, rebuilt only when they change.
+  Map<String, VehicleServiceType> get typeById => _typeById;
+
+  bool _serviceTypesLoading = true;
+
+  /// Whether the service types haven't arrived yet, so an empty
+  /// [serviceTypes] doesn't mean "no service types".
+  bool get serviceTypesLoading => _serviceTypesLoading;
+
   Object? _serviceTypesError;
 
   /// The last error of the service types stream, if any.
   Object? get serviceTypesError => _serviceTypesError;
 
-  /// Lists the services of [vehicleId] (all when `null`), from page one.
-  void setVehicleFilter(String? vehicleId) {
-    if (vehicleId == _vehicleFilter) return;
-    _vehicleFilter = vehicleId;
-    _services.watch(_watchFor(vehicleId));
-  }
-
-  /// Goes back to every vehicle's services when the filtered vehicle is
-  /// gone (deleted from the Veicoli tab, which keeps this screen alive).
-  void _dropDeletedVehicleFilter() {
-    if (_vehicleFilter case final id?
-        when !_allVehicles.any((vehicle) => vehicle.id == id)) {
-      setVehicleFilter(null);
-    }
-  }
+  @override
+  void onVehicleFilterChanged(String? vehicleId) =>
+      _services.watch(_watchFor(vehicleId));
 
   /// Loads the next page of services.
   void loadMore() => _services.loadMore();

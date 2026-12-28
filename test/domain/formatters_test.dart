@@ -76,6 +76,12 @@ void main() {
       expect(en.distance(15000), '15,000');
     });
 
+    test('count is a grouped whole number', () {
+      expect(it.count(0), '0');
+      expect(it.count(1234), '1.234');
+      expect(en.count(1234), '1,234');
+    });
+
     test('monthName is the full localized month name', () {
       expect(it.monthName(1), 'gennaio');
       expect(en.monthName(1), 'January');

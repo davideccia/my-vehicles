@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/ui/core/app_icons.dart';
-import 'package:my_vehicles/ui/core/step_progress.dart';
 import 'package:my_vehicles/ui/core/themes/status_colors.dart';
 import 'package:my_vehicles/ui/core/themes/theme.dart';
 import 'package:my_vehicles/ui/core/widgets/status_step_row.dart';
+import 'package:my_vehicles/ui/core/widgets/step_progress.dart';
 
 import 'widget_test_app.dart';
 

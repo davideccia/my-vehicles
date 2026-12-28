@@ -25,7 +25,7 @@ class VehicleFilterChips extends StatelessWidget {
   });
 
   /// Window width from which the chips wrap instead of scrolling.
-  static const double wrapBreakpoint = 600;
+  static const double wrapBreakpoint = AppBreakpoints.medium;
 
   /// The vehicles to offer, in display order.
   final List<Vehicle> vehicles;

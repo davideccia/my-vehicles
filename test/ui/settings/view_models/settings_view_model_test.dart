@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_vehicles/domain/models/app_info.dart';
 import 'package:my_vehicles/domain/models/app_settings.dart';
 import 'package:my_vehicles/domain/models/app_theme_mode.dart';
 import 'package:my_vehicles/domain/models/backup_endpoint.dart';
@@ -77,6 +78,102 @@ void main() {
         'key=k',
       ]);
     });
+
+    test('a failed URL or key write raises saveFailed', () async {
+      await create(settings: const AppSettings());
+      fixture.settings.writeError = Exception('disk full');
+
+      viewModel.setBackupAgentUrl(validUrl);
+      await pumpEventQueue();
+
+      expect(viewModel.saveFailed, isTrue);
+      expect(viewModel.backupUrl, validUrl);
+      viewModel.clearSaveFailed();
+      expect(viewModel.saveFailed, isFalse);
+
+      viewModel.setBackupApiKey('k');
+      await pumpEventQueue();
+      expect(viewModel.saveFailed, isTrue);
+    });
+
+    test('a failed locale or theme write raises saveFailed', () async {
+      await create();
+      fixture.settings.writeError = Exception('disk full');
+
+      await viewModel.setLocale.execute('en');
+
+      expect(viewModel.saveFailed, isTrue);
+      expect(viewModel.setLocale.error, isTrue);
+      expect(viewModel.locale, 'it');
+      viewModel.clearSaveFailed();
+
+      await viewModel.setThemeMode.execute(AppThemeMode.light);
+      expect(viewModel.saveFailed, isTrue);
+      expect(viewModel.themeMode, AppThemeMode.dark);
+    });
+
+    test('a stream error before the first value still fills the fields '
+        'when the value arrives', () async {
+      fixture = SettingsFixture();
+      final stream = StreamController<AppSettings>();
+      addTearDown(stream.close);
+      fixture.settings.watchOverride = stream.stream;
+      viewModel = fixture.viewModel();
+      addTearDown(viewModel.dispose);
+
+      stream.addError(Exception('read failed'));
+      await pumpEventQueue();
+      expect(viewModel.loaded, isTrue);
+      expect(viewModel.backupUrl, isEmpty);
+
+      stream.add(_configured);
+      await pumpEventQueue();
+      expect(viewModel.backupUrl, validUrl);
+      expect(viewModel.apiKey, 'secret');
+      expect(viewModel.themeMode, AppThemeMode.dark);
+
+      stream.add(_configured.copyWith(backupAgentUrl: 'http://other'));
+      await pumpEventQueue();
+      expect(viewModel.backupUrl, validUrl);
+    });
+
+    test(
+      'the schema version is known before and without the app version',
+      () async {
+        fixture = SettingsFixture(
+          appInfoResult: Result.error(Exception('no package info')),
+        );
+        viewModel = fixture.viewModel();
+        addTearDown(viewModel.dispose);
+        expect(
+          viewModel.appInfo,
+          const AppInfo(version: null, backupSchemaVersion: 6),
+        );
+        await pumpEventQueue();
+        expect(viewModel.appInfo.version, isNull);
+        expect(viewModel.appInfo.backupSchemaVersion, 6);
+      },
+    );
+
+    test(
+      'field errors show only for a typed invalid URL or a missing key',
+      () async {
+        await create(settings: const AppSettings());
+        expect(viewModel.showUrlError, isFalse);
+        expect(viewModel.showApiKeyError, isFalse);
+
+        viewModel.setBackupAgentUrl('nope');
+        expect(viewModel.showUrlError, isTrue);
+        expect(viewModel.showApiKeyError, isFalse);
+
+        viewModel.setBackupAgentUrl(validUrl);
+        expect(viewModel.showUrlError, isFalse);
+        expect(viewModel.showApiKeyError, isTrue);
+
+        viewModel.setBackupApiKey('k');
+        expect(viewModel.showApiKeyError, isFalse);
+      },
+    );
 
     test('seedDemoData replaces the data', () async {
       await create();

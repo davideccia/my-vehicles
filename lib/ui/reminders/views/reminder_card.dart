@@ -6,12 +6,11 @@ import '../../../domain/models/vehicle_service_type.dart';
 import '../../../domain/reminder_progress.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
-import '../../core/vehicle_colors.dart';
-import '../../core/widgets/color_dot.dart';
 import '../../core/widgets/record_card.dart';
 import '../../core/widgets/reminder_progress_bar.dart';
 import '../../core/widgets/reminder_status_chip.dart';
 import '../../core/widgets/service_type_icon_tile.dart';
+import '../../core/widgets/vehicle_name_line.dart';
 
 /// One reminder in the Promemoria list (`docs/07-design-system.md` §6.4,
 /// `docs/04-ui.md` §2.5).
@@ -63,10 +62,16 @@ class ReminderCard extends StatelessWidget {
     return RecordCard(
       leading: ServiceTypeIconTile(iconKey: serviceType?.icon),
       title: _ReminderTitle(
-        label: serviceType?.label ?? _vehicleName(l10n, vehicle, reminder),
+        label:
+            serviceType?.label ??
+            VehicleNameLine.nameOf(l10n, vehicle, reminder.vehicleId),
         status: status,
       ),
-      subtitle: _VehicleLine(vehicle: vehicle, reminder: reminder),
+      subtitle: VehicleNameLine(
+        vehicle: vehicle,
+        vehicleId: reminder.vehicleId,
+        withPlate: true,
+      ),
       borderColor: status == ReminderStatus.overdue
           ? theme.colorScheme.error
           : null,
@@ -121,7 +126,9 @@ class ReminderSummaryCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final status = ReminderStatus.of(progress);
-    final label = serviceType?.label ?? _vehicleName(l10n, vehicle, reminder);
+    final label =
+        serviceType?.label ??
+        VehicleNameLine.nameOf(l10n, vehicle, reminder.vehicleId);
     return Card(
       shape: status == ReminderStatus.overdue
           ? RoundedRectangleBorder(
@@ -153,9 +160,10 @@ class ReminderSummaryCard extends StatelessWidget {
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
-                          child: _VehicleLine(
+                          child: VehicleNameLine(
                             vehicle: vehicle,
-                            reminder: reminder,
+                            vehicleId: reminder.vehicleId,
+                            withPlate: true,
                           ),
                         ),
                       ],
@@ -171,14 +179,6 @@ class ReminderSummaryCard extends StatelessWidget {
     );
   }
 }
-
-String _vehicleName(
-  AppLocalizations l10n,
-  Vehicle? vehicle,
-  VehicleServiceReminder reminder,
-) => vehicle == null
-    ? reminder.vehicleId
-    : vehicleLabel(l10n, vehicle, withPlate: false);
 
 /// The type label with the status chip at the end of the line.
 class _ReminderTitle extends StatelessWidget {
@@ -205,33 +205,4 @@ class _ReminderTitle extends StatelessWidget {
       ),
     ],
   );
-}
-
-/// `ColorDot` + "Brand Model (PLATE)", or the raw id and `#4CAF50` for a
-/// deleted vehicle.
-class _VehicleLine extends StatelessWidget {
-  const _VehicleLine({required this.vehicle, required this.reminder});
-
-  final Vehicle? vehicle;
-  final VehicleServiceReminder reminder;
-
-  @override
-  Widget build(BuildContext context) {
-    final vehicle = this.vehicle;
-    return Row(
-      spacing: AppSpacing.xs + AppSpacing.xxs,
-      children: [
-        ColorDot(color: parseVehicleColor(vehicle?.color), size: 10),
-        Flexible(
-          child: Text(
-            vehicle == null
-                ? reminder.vehicleId
-                : vehicleLabel(context.l10n, vehicle),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
 }

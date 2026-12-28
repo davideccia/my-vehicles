@@ -10,6 +10,7 @@ import '../../../domain/use_cases/add_refuel_use_case.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../core/view_models/paged_list.dart';
+import '../../core/view_models/vehicle_filter.dart';
 
 /// State and actions of the refuels tab.
 ///
@@ -17,7 +18,7 @@ import '../../core/view_models/paged_list.dart';
 /// refuels of that filter and every vehicle for the filter picker and
 /// names. Only [add] checks the odometer (through [AddRefuelUseCase]);
 /// [edit] and [delete] go straight to the repository (roadmap D4).
-class RefuelsViewModel extends ChangeNotifier {
+class RefuelsViewModel extends ChangeNotifier with VehicleFilter {
   /// Creates the ViewModel and starts watching refuels and vehicles.
   RefuelsViewModel({
     required this._refuelRepository,
@@ -32,8 +33,7 @@ class RefuelsViewModel extends ChangeNotifier {
     );
     _vehiclesSubscription = vehicleRepository.watchAll().listen(
       (vehicles) {
-        _allVehicles = List.unmodifiable(vehicles);
-        _dropDeletedVehicleFilter();
+        updateVehicles(vehicles);
         _vehiclesLoading = false;
         _vehiclesError = null;
         notifyListeners();
@@ -64,11 +64,6 @@ class RefuelsViewModel extends ChangeNotifier {
   /// Deletes the refuel with the given id.
   late final Command1<void, String> delete;
 
-  String? _vehicleFilter;
-
-  /// The id of the vehicle whose refuels are listed, `null` for all.
-  String? get vehicleFilter => _vehicleFilter;
-
   /// The refuels loaded so far, newest first.
   List<VehicleRefuel> get refuels => _refuels.items;
 
@@ -81,14 +76,9 @@ class RefuelsViewModel extends ChangeNotifier {
   /// The last error of the refuels stream, if any.
   Object? get error => _refuels.error;
 
-  List<Vehicle> _allVehicles = const [];
-
-  /// Every vehicle, for the filter picker and to show vehicle names.
-  List<Vehicle> get allVehicles => _allVehicles;
-
   bool _vehiclesLoading = true;
 
-  /// Whether the vehicles haven't arrived yet, so an empty [allVehicles]
+  /// Whether the vehicles haven't arrived yet, so an empty `allVehicles`
   /// doesn't mean "no vehicles".
   bool get vehiclesLoading => _vehiclesLoading;
 
@@ -97,21 +87,9 @@ class RefuelsViewModel extends ChangeNotifier {
   /// The last error of the vehicles stream, if any.
   Object? get vehiclesError => _vehiclesError;
 
-  /// Lists the refuels of [vehicleId] (all when `null`), from page one.
-  void setVehicleFilter(String? vehicleId) {
-    if (vehicleId == _vehicleFilter) return;
-    _vehicleFilter = vehicleId;
-    _refuels.watch(_watchFor(vehicleId));
-  }
-
-  /// Goes back to every vehicle's refuels when the filtered vehicle is
-  /// gone (deleted from the Veicoli tab, which keeps this screen alive).
-  void _dropDeletedVehicleFilter() {
-    if (_vehicleFilter case final id?
-        when !_allVehicles.any((vehicle) => vehicle.id == id)) {
-      setVehicleFilter(null);
-    }
-  }
+  @override
+  void onVehicleFilterChanged(String? vehicleId) =>
+      _refuels.watch(_watchFor(vehicleId));
 
   /// Loads the next page of refuels.
   void loadMore() => _refuels.loadMore();

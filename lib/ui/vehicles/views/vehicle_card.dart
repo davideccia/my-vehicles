@@ -86,14 +86,8 @@ class VehicleCard extends StatelessWidget {
               odometer == null ? missingValue : formatters.km(odometer),
               l10n.reminderOdometerCurrent,
             ),
-            (
-              formatters.distance(refuelCount),
-              l10n.settingsBackupStatsLabelRefuels,
-            ),
-            (
-              formatters.distance(serviceCount),
-              l10n.settingsBackupStatsLabelServices,
-            ),
+            (formatters.count(refuelCount), l10n.vehicleStatRefuels),
+            (formatters.count(serviceCount), l10n.vehicleStatServices),
           ],
         ),
       ],
@@ -113,8 +107,8 @@ class _PlateTag extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm - AppSpacing.xxs,
-        vertical: AppSpacing.xxs / 2,
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xxs,
       ),
       decoration: BoxDecoration(
         borderRadius: AppRadius.smAll,

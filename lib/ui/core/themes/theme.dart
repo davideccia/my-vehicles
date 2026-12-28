@@ -97,8 +97,16 @@ abstract final class AppTheme {
     );
     final navigationIcons = WidgetStateProperty.resolveWith<IconThemeData>(
       (states) => states.contains(WidgetState.selected)
-          ? IconThemeData(color: scheme.onTertiaryContainer, fill: 1, size: 24)
-          : IconThemeData(color: scheme.onSurfaceVariant, fill: 0, size: 24),
+          ? IconThemeData(
+              color: scheme.onTertiaryContainer,
+              fill: 1,
+              size: AppIconSize.standard,
+            )
+          : IconThemeData(
+              color: scheme.onSurfaceVariant,
+              fill: 0,
+              size: AppIconSize.standard,
+            ),
     );
     final navigationLabels = WidgetStateProperty.resolveWith<TextStyle>(
       (states) => AppTypography.navigationLabel.copyWith(
@@ -218,7 +226,7 @@ abstract final class AppTheme {
         selectedColor: scheme.secondaryContainer,
         checkmarkColor: scheme.onSecondaryContainer,
         labelStyle: text.labelLarge,
-        iconTheme: const IconThemeData(size: 18),
+        iconTheme: const IconThemeData(size: AppIconSize.chip),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(

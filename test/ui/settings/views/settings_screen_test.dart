@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/domain/models/app_info.dart';
 import 'package:my_vehicles/domain/models/app_settings.dart';
+import 'package:my_vehicles/domain/models/app_theme_mode.dart';
 import 'package:my_vehicles/domain/models/backup_error.dart';
 import 'package:my_vehicles/ui/core/l10n/l10n.dart';
 import 'package:my_vehicles/ui/core/themes/theme.dart';
@@ -23,12 +25,13 @@ void main() {
     WidgetTester tester, {
     AppSettings settings = const AppSettings(),
     Size size = const Size(400, 1600),
+    Result<AppInfo> appInfo = const Result.ok(FakeAppInfoRepository.appInfo),
   }) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = size;
     addTearDown(tester.view.reset);
-    fixture = SettingsFixture(settings: settings);
+    fixture = SettingsFixture(settings: settings, appInfoResult: appInfo);
     final viewModel = fixture.viewModel();
     addTearDown(viewModel.dispose);
     await tester.pumpWidget(
@@ -66,6 +69,36 @@ void main() {
           )
           .onPressed !=
       null;
+
+  testWidgets('the footer keeps the schema when the version is unknown', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      appInfo: Result.error(Exception('no package info')),
+    );
+
+    expect(find.text('Versione – (schema 6)'), findsOneWidget);
+  });
+
+  testWidgets('a setting that cannot be stored shows a snackbar', (
+    tester,
+  ) async {
+    final viewModel = await pumpScreen(tester, settings: _configured);
+    fixture.settings.writeError = Exception('disk full');
+
+    await viewModel.setThemeMode.execute(AppThemeMode.light);
+    await tester.pump();
+
+    expect(find.text("Impossibile salvare l'impostazione"), findsOneWidget);
+    expect(viewModel.saveFailed, isFalse);
+
+    await tester.pumpAndSettle();
+    viewModel.setBackupAgentUrl('http://other.local');
+    await tester.pump();
+    await tester.pump();
+    expect(find.text("Impossibile salvare l'impostazione"), findsOneWidget);
+  });
 
   testWidgets('shows the sections, the version footer and no FAB', (
     tester,
@@ -256,21 +289,16 @@ void main() {
       expect(viewModel.canBackup, isTrue);
     });
 
-    testWidgets('the placeholder repository reports backup unavailable', (
+    testWidgets('a failed ping shows the server error in the dialog', (
       tester,
     ) async {
       await pumpScreen(tester, settings: _configured);
-      fixture.backup.pingResult = const Result.error(BackupUnavailable());
+      fixture.backup.pingResult = const Result.error(BackupServerError(401));
 
       await tester.tap(backupButton);
       await tester.pumpAndSettle();
 
-      expect(
-        find.text(
-          'Backup e ripristino non ancora disponibili in questa versione',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Errore server: 401'), findsOneWidget);
     });
 
     testWidgets('restore needs confirmation: cancel does nothing', (

@@ -17,10 +17,12 @@ typedef CommandAction1<T, A> = Future<Result<T>> Function(A);
 
 /// Wraps a ViewModel action, exposing its running and result state.
 ///
-/// A second execution while the action is running is ignored.
-/// Use [Command0] for actions without arguments and [Command1] for actions
-/// with one argument. Listen for changes to consume the result, then call
-/// [clearResult].
+/// A second execution while the action is running does not start it again:
+/// it waits for the running one. Use [Command0] for actions without
+/// arguments and [Command1] for actions with one argument. Listen for
+/// changes to consume the result, then call [clearResult]; or `await` the
+/// `run` method, which returns the result of the run it joins (e.g. a form's
+/// submit callback, safe against a double tap).
 abstract class Command<T> extends ChangeNotifier {
   Command();
 
@@ -46,17 +48,30 @@ abstract class Command<T> extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _execute(CommandAction0<T> action) async {
-    // Ignore repeated launches, e.g. multiple taps on a button.
-    if (_running) return;
+  Future<Result<T>>? _inFlight;
 
+  Future<Result<T>> _execute(CommandAction0<T> action) async {
+    // A repeated launch (e.g. a double tap) joins the running one.
+    if (_inFlight case final inFlight?) return inFlight;
+
+    final completer = Completer<Result<T>>();
+    // Joiners get the error too; without any, it isn't reported twice.
+    completer.future.ignore();
+    _inFlight = completer.future;
     _running = true;
     _result = null;
     notifyListeners();
 
     try {
-      _result = await action();
+      final result = await action();
+      _result = result;
+      completer.complete(result);
+      return result;
+    } catch (error, stackTrace) {
+      completer.completeError(error, stackTrace);
+      rethrow;
     } finally {
+      _inFlight = null;
       _running = false;
       notifyListeners();
     }
@@ -70,10 +85,15 @@ class Command0<T> extends Command<T> {
 
   final CommandAction0<T> _action;
 
-  /// Runs the action; ignored if it is already running.
+  /// Runs the action; while it is already running, waits for that run
+  /// instead.
   Future<void> execute() async {
-    await _execute(_action);
+    await run();
   }
+
+  /// Runs the action and returns its result; while it is already running,
+  /// returns the result of that run instead of starting another.
+  Future<Result<T>> run() => _execute(_action);
 }
 
 /// A [Command] whose action takes one argument of type [A].
@@ -83,8 +103,14 @@ class Command1<T, A> extends Command<T> {
 
   final CommandAction1<T, A> _action;
 
-  /// Runs the action with [argument]; ignored if it is already running.
+  /// Runs the action with [argument]; while it is already running, waits
+  /// for that run instead ([argument] is dropped).
   Future<void> execute(A argument) async {
-    await _execute(() => _action(argument));
+    await run(argument);
   }
+
+  /// Runs the action with [argument] and returns its result; while it is
+  /// already running, returns the result of that run instead of starting
+  /// another ([argument] is dropped).
+  Future<Result<T>> run(A argument) => _execute(() => _action(argument));
 }

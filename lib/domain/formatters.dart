@@ -68,6 +68,9 @@ final class Formatters {
   /// for messages that place the unit themselves (`Mancano {km} km`).
   String distance(int value) => _grouped.format(value);
 
+  /// A count of things with thousands grouping, e.g. `1.234` refuels.
+  String count(int value) => _grouped.format(value);
+
   /// A distance with its unit, e.g. `48.210 km`.
   String km(int value) => '${distance(value)} km';
 

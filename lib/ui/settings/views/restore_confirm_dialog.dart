@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../app_icons.dart';
-import '../l10n/l10n.dart';
-import 'confirm_dialog.dart';
+import '../../core/app_icons.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/widgets/confirm_dialog.dart';
 
 /// Asks to confirm a restore from the backup server, which deletes and
 /// replaces every local record: title and confirm "Ripristina dati", cancel

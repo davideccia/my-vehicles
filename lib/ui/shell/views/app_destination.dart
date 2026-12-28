@@ -29,13 +29,17 @@ enum AppDestination {
   /// selected (`docs/07-design-system.md` §7).
   final IconData icon;
 
-  /// The localized label, always visible (it names the item for screen
-  /// readers, so the icon is decorative).
+  /// The localized label in the navigation bar and rail, always visible
+  /// (it names the item for screen readers, so the icon is decorative).
+  ///
+  /// Services and Settings use short nav-only strings ("Interventi",
+  /// "Opzioni") that fit the bar's slot on a phone; their screen titles
+  /// keep the long ones (`docs/07-design-system.md` §10.14).
   String label(AppLocalizations l10n) => switch (this) {
     vehicles => l10n.navVehicles,
     refuels => l10n.navRefuels,
-    services => l10n.navServices,
+    services => l10n.navBarServices,
     reports => l10n.navReports,
-    settings => l10n.navSettings,
+    settings => l10n.navBarSettings,
   };
 }

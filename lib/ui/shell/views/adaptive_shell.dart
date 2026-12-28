@@ -197,7 +197,7 @@ class _Rail extends StatelessWidget {
 class _RailHeader extends StatelessWidget {
   const _RailHeader({required this.extended, required this.slot});
 
-  static const double _fabSize = 56;
+  static const double _fabSize = AppComponentSize.fab;
 
   final bool extended;
   final PrimaryActionSlot slot;

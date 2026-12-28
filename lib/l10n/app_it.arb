@@ -61,7 +61,12 @@
   "errorServiceTypeHasServiceReminders": "Impossibile eliminare: la tipologia ha promemoria associati",
   "errorVehicleDuplicatePlate": "Esiste già un veicolo con questa targa",
   "errorUnknown": "Errore sconosciuto",
+  "errorSettingsSave": "Impossibile salvare l'impostazione",
   "navServices": "Manutenzioni",
+  "navBarServices": "Interventi",
+  "@navBarServices": {
+    "description": "Short label of the Manutenzioni destination in the navigation bar and rail; the screen title keeps navServices."
+  },
   "navServiceTypes": "Tipologie",
   "actionAddServiceType": "Aggiungi tipologia",
   "actionEditServiceType": "Modifica tipologia",
@@ -86,6 +91,10 @@
   "cdDeleteServiceType": "Elimina tipologia",
   "cdBack": "Indietro",
   "navSettings": "Impostazioni",
+  "navBarSettings": "Opzioni",
+  "@navBarSettings": {
+    "description": "Short label of the Impostazioni destination in the navigation bar and rail; the screen title keeps navSettings."
+  },
   "settingsLanguageSection": "Lingua",
   "settingsThemeSection": "Tema",
   "themeModeSystem": "Sistema",
@@ -218,6 +227,10 @@
     }
   },
   "settingsBackupStatsLabelVehicles": "Veicoli",
+  "vehicleStatRefuels": "Rifornimenti",
+  "@vehicleStatRefuels": {"description": "Vehicle card stat label: number of refuels."},
+  "vehicleStatServices": "Manutenzioni",
+  "@vehicleStatServices": {"description": "Vehicle card stat label: number of services."},
   "settingsBackupStatsLabelRefuels": "Rifornimenti",
   "settingsBackupStatsLabelServices": "Manutenzioni",
   "settingsBackupStatsLabelServiceTypes": "Tipi serv.",
@@ -311,7 +324,6 @@
   },
   "errorBackupEmptyResponse": "Risposta vuota dal server",
   "errorServerUnreachable": "Server non raggiungibile",
-  "errorBackupUnavailable": "Backup e ripristino non ancora disponibili in questa versione",
   "cdClearBackupUrl": "Cancella URL",
   "cdClearApiKey": "Cancella API key",
   "backupStepRunning": "In corso",

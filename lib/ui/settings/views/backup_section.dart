@@ -8,13 +8,14 @@ import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/themes/status_colors.dart';
 import '../../core/themes/typography.dart';
-import '../../core/widgets/restore_confirm_dialog.dart';
+import '../../core/widgets/inline_spinner.dart';
 import '../../core/widgets/section_title.dart';
 import '../../core/widgets/step_progress_dialog.dart';
 import '../view_models/backup_states.dart';
 import '../view_models/settings_view_model.dart';
 import 'backup_messages.dart';
 import 'clearable_text_field.dart';
+import 'restore_confirm_dialog.dart';
 
 /// The Backup section of Settings (`docs/04-ui.md` §2.7,
 /// `docs/07-design-system.md` §6.11): its title over one card with the
@@ -88,7 +89,7 @@ class BackupSection extends StatelessWidget {
                   initialValue: vm.backupUrl,
                   keyboardType: TextInputType.url,
                   textInputAction: TextInputAction.done,
-                  errorText: vm.backupUrl.trim().isNotEmpty && !vm.urlValid
+                  errorText: vm.showUrlError
                       ? l10n.settingsBackupUrlError
                       : null,
                   onChanged: vm.setBackupAgentUrl,
@@ -103,7 +104,7 @@ class BackupSection extends StatelessWidget {
                   obscureText: true,
                   enabled: vm.urlValid,
                   textInputAction: TextInputAction.done,
-                  errorText: vm.urlValid && !vm.apiKeyValid
+                  errorText: vm.showApiKeyError
                       ? l10n.settingsBackupApiKeyError
                       : null,
                   onChanged: vm.setBackupApiKey,
@@ -111,10 +112,7 @@ class BackupSection extends StatelessWidget {
                 FilledButton.tonalIcon(
                   onPressed: vm.canPing ? vm.ping.execute : null,
                   icon: pinging
-                      ? const SizedBox.square(
-                          dimension: spinnerSize,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const InlineSpinner(size: spinnerSize)
                       : const Icon(AppIcons.testConnection),
                   label: Text(l10n.settingsBackupTestConnection),
                 ),
@@ -131,10 +129,7 @@ class BackupSection extends StatelessWidget {
                           ? vm.reloadStats.execute
                           : null,
                       icon: statsLoading
-                          ? const SizedBox.square(
-                              dimension: spinnerSize,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                          ? const InlineSpinner(size: spinnerSize)
                           : const Icon(AppIcons.reload),
                     ),
                   ],
@@ -202,7 +197,7 @@ class _PingStatusRow extends StatelessWidget {
       child: Row(
         spacing: AppSpacing.sm,
         children: [
-          Icon(icon, size: 20, color: color, fill: 1),
+          Icon(icon, size: AppIconSize.dense, color: color, fill: 1),
           Expanded(
             child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
           ),
@@ -329,7 +324,11 @@ class _StatTile extends StatelessWidget {
           child: Column(
             spacing: AppSpacing.xs,
             children: [
-              Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+              Icon(
+                icon,
+                size: AppIconSize.dense,
+                color: scheme.onSurfaceVariant,
+              ),
               Text(
                 '${value ?? 0}',
                 style: AppTextStyles.figureMedium.copyWith(

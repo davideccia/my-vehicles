@@ -41,7 +41,8 @@ class VehiclesScreen extends StatefulWidget {
   /// The screen's state and commands.
   final VehiclesViewModel viewModel;
 
-  /// The grid's maximum card width on expanded and wider windows.
+  /// The grid's maximum card width on expanded and wider windows
+  /// (`docs/07-design-system.md` §7).
   static const double gridMaxCardWidth = 420;
 
   @override
@@ -55,11 +56,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     await showVehicleForm(context, vehicle: vehicle, onSubmit: _save);
   }
 
-  Future<Result<void>> _save(Vehicle vehicle) async {
-    await _viewModel.save.execute(vehicle);
-    return _viewModel.save.result ??
-        Result.error(Exception('A vehicle save is already running'));
-  }
+  Future<Result<void>> _save(Vehicle vehicle) => _viewModel.save.run(vehicle);
 
   Future<void> _delete(Vehicle vehicle) async {
     final confirmed = await showDeleteConfirmationDialog(context);

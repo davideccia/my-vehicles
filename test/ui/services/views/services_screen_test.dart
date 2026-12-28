@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/routing/routes.dart';
+import 'package:my_vehicles/ui/core/widgets/brand_mark.dart';
 import 'package:my_vehicles/ui/core/widgets/empty_state.dart';
 import 'package:my_vehicles/ui/core/widgets/record_dropdowns.dart';
 import 'package:my_vehicles/ui/core/widgets/vehicle_filter_chips.dart';
@@ -29,7 +30,10 @@ void main() {
   }) async {
     setWindowSize(tester, size);
     final services = fixture.servicesViewModel();
-    final reminders = fixture.remindersViewModel(pageSize: 2);
+    final reminders = fixture.remindersViewModel(
+      pageSize: 2,
+      loadAllPages: true,
+    );
     addTearDown(services.dispose);
     addTearDown(reminders.dispose);
     await tester.pumpWidget(
@@ -52,11 +56,44 @@ void main() {
   );
 
   testWidgets('empty: message with the add action, no FAB', (tester) async {
+    await fixture.addVehicle();
+    await fixture.addType('Tagliando');
     await pumpScreen(tester);
 
     expect(find.text('Nessuna manutenzione aggiunta'), findsOneWidget);
     expect(
       find.widgetWithText(FilledButton, 'Aggiungi manutenzione'),
+      findsOneWidget,
+    );
+    expect(find.byType(FloatingActionButton), findsNothing);
+  });
+
+  testWidgets('no vehicles: brand symbol and Aggiungi veicolo, no FAB', (
+    tester,
+  ) async {
+    await fixture.addType('Tagliando');
+    await pumpScreen(tester);
+
+    expect(find.byType(BrandSymbol), findsOneWidget);
+    expect(find.text('Nessun veicolo aggiunto'), findsOneWidget);
+    expect(find.text('Nessuna manutenzione aggiunta'), findsNothing);
+    expect(
+      find.widgetWithText(FilledButton, 'Aggiungi veicolo'),
+      findsOneWidget,
+    );
+    expect(find.byType(FloatingActionButton), findsNothing);
+  });
+
+  testWidgets('no service types: points to Tipologie, no form, no FAB', (
+    tester,
+  ) async {
+    await fixture.addVehicle();
+    await pumpScreen(tester);
+
+    expect(find.text('Nessuna tipologia aggiunta'), findsOneWidget);
+    expect(find.text('Nessuna manutenzione aggiunta'), findsNothing);
+    expect(
+      find.widgetWithText(FilledButton, 'Aggiungi tipologia'),
       findsOneWidget,
     );
     expect(find.byType(FloatingActionButton), findsNothing);
@@ -339,6 +376,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.state.matchedLocation, Routes.services);
       expect(find.byType(RemindersScreen), findsNothing);
+    });
+
+    testWidgets('with no service types the empty state opens Tipologie', (
+      tester,
+    ) async {
+      await fixture.addVehicle();
+      final router = await pumpRouter(tester);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Aggiungi tipologia'));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.serviceTypes);
+      expect(find.byType(ServiceTypesScreen), findsOneWidget);
     });
 
     testWidgets('system back on Tipologie returns too', (tester) async {

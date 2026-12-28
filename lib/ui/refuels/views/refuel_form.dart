@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/epoch_day.dart';
 import '../../../domain/forms/form_validation.dart';
 import '../../../domain/forms/refuel_form.dart';
 import '../../../domain/models/save_record_error.dart';
@@ -89,16 +90,13 @@ class _RefuelFormState extends State<RefuelForm>
   late RefuelFormInput _input = switch (widget.refuel) {
     final refuel? => RefuelFormInput.fromRefuel(refuel),
     null => RefuelFormInput(
-      date: _today(widget.now()),
+      date: dateOnly(widget.now()),
       vehicleId: initialVehicleId(widget.vehicles, widget.vehicleId),
     ),
   };
 
   // Controlled: the form rewrites the quantity when the prices change.
   late final _litersController = TextEditingController(text: _input.liters);
-
-  static DateTime _today(DateTime now) =>
-      DateTime.utc(now.year, now.month, now.day);
 
   @override
   void dispose() {

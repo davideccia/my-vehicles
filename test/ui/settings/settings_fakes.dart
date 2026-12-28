@@ -29,11 +29,21 @@ class FakeSettingsRepository implements SettingsRepository {
   final _changes = StreamController<AppSettings>.broadcast();
   final writes = <String>[];
 
+  /// When set, every write fails with it (and changes nothing).
+  Exception? writeError;
+
+  /// When set, [watch] returns it instead of the stored value + changes.
+  Stream<AppSettings>? watchOverride;
+
   @override
   AppSettings get current => _current;
 
   @override
   Stream<AppSettings> watch() async* {
+    if (watchOverride case final stream?) {
+      yield* stream;
+      return;
+    }
     yield _current;
     yield* _changes.stream;
   }
@@ -47,6 +57,7 @@ class FakeSettingsRepository implements SettingsRepository {
 
   Future<Result<void>> _write(String what, AppSettings next) async {
     writes.add(what);
+    if (writeError case final error?) return Result.error(error);
     _current = next;
     _changes.add(next);
     return const Result.ok(null);
@@ -114,6 +125,9 @@ class FakeAppInfoRepository implements AppInfoRepository {
   final Result<AppInfo> result;
 
   @override
+  int get backupSchemaVersion => 6;
+
+  @override
   Future<Result<AppInfo>> load() async => result;
 }
 
@@ -129,17 +143,20 @@ class FakeDemoDataRepository implements DemoDataRepository {
 
 /// The fakes of one test and a [SettingsViewModel] over them.
 class SettingsFixture {
-  SettingsFixture({AppSettings settings = const AppSettings()})
-    : settings = FakeSettingsRepository(settings);
+  SettingsFixture({
+    AppSettings settings = const AppSettings(),
+    this.appInfoResult = const Result.ok(FakeAppInfoRepository.appInfo),
+  }) : settings = FakeSettingsRepository(settings);
 
   final FakeSettingsRepository settings;
+  final Result<AppInfo> appInfoResult;
   final backup = FakeBackupRepository();
   final demoData = FakeDemoDataRepository();
 
   SettingsViewModel viewModel() => SettingsViewModel(
     settingsRepository: settings,
     backupRepository: backup,
-    appInfoRepository: FakeAppInfoRepository(),
+    appInfoRepository: FakeAppInfoRepository(appInfoResult),
     demoDataRepository: demoData,
   );
 }

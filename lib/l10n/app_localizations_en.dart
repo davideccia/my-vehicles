@@ -183,7 +183,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
+  String get errorSettingsSave => 'Could not save the setting';
+
+  @override
   String get navServices => 'Services';
+
+  @override
+  String get navBarServices => 'Service';
 
   @override
   String get navServiceTypes => 'Service types';
@@ -256,6 +262,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSettings => 'Settings';
+
+  @override
+  String get navBarSettings => 'Settings';
 
   @override
   String get settingsLanguageSection => 'Language';
@@ -477,6 +486,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBackupStatsLabelVehicles => 'Vehicles';
 
   @override
+  String get vehicleStatRefuels => 'Refuels';
+
+  @override
+  String get vehicleStatServices => 'Services';
+
+  @override
   String get settingsBackupStatsLabelRefuels => 'Refuels';
 
   @override
@@ -614,10 +629,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorServerUnreachable => 'Server unreachable';
-
-  @override
-  String get errorBackupUnavailable =>
-      'Backup and restore are not available in this version yet';
 
   @override
   String get cdClearBackupUrl => 'Clear URL';

@@ -8,13 +8,7 @@ import 'package:my_vehicles/ui/core/widgets/brand_mark.dart';
 import 'package:my_vehicles/ui/core/widgets/primary_action.dart';
 import 'package:my_vehicles/ui/shell/views/adaptive_shell.dart';
 
-const _labels = [
-  'Veicoli',
-  'Rifornimenti',
-  'Manutenzioni',
-  'Report',
-  'Impostazioni',
-];
+const _labels = ['Veicoli', 'Rifornimenti', 'Interventi', 'Report', 'Opzioni'];
 
 /// Sets the window to [width] x 800 logical pixels.
 void _setWidth(WidgetTester tester, double width) {
@@ -201,7 +195,7 @@ void main() {
     ) async {
       _setWidth(tester, 400);
       await _pumpShell(tester);
-      await tester.tap(_inBar('Manutenzioni'));
+      await tester.tap(_inBar('Interventi'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('open sub 2'));
@@ -219,7 +213,7 @@ void main() {
     ) async {
       _setWidth(tester, 400);
       await _pumpShell(tester);
-      await tester.tap(_inBar('Manutenzioni'));
+      await tester.tap(_inBar('Interventi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('open sub 2'));
       await tester.pumpAndSettle();
@@ -227,12 +221,12 @@ void main() {
       // Another tab and back: the sub-route is still there.
       await tester.tap(_inBar('Veicoli'));
       await tester.pumpAndSettle();
-      await tester.tap(_inBar('Manutenzioni'));
+      await tester.tap(_inBar('Interventi'));
       await tester.pumpAndSettle();
       expect(find.text('sub 2'), findsOneWidget);
 
       // The current tab again: back to its root.
-      await tester.tap(_inBar('Manutenzioni'));
+      await tester.tap(_inBar('Interventi'));
       await tester.pumpAndSettle();
       expect(find.text('sub 2'), findsNothing);
       expect(find.text('page 2 count 0'), findsOneWidget);
@@ -303,7 +297,7 @@ void main() {
       _setWidth(tester, 800);
       await _pumpShell(tester);
 
-      await tester.tap(_inRail(find.text('Impostazioni')));
+      await tester.tap(_inRail(find.text('Opzioni')));
       await tester.pumpAndSettle();
 
       expect(find.text('page 4 count 0'), findsOneWidget);
@@ -336,7 +330,7 @@ void main() {
     ) async {
       _setWidth(tester, 800);
       final pressed = await _pumpShell(tester);
-      await tester.tap(_inRail(find.text('Manutenzioni')));
+      await tester.tap(_inRail(find.text('Interventi')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('open sub 2'));

@@ -40,6 +40,7 @@ void main() {
   RemindersViewModel build({
     VehicleServiceReminderRepository? reminderRepository,
     int pageSize = 20,
+    bool loadAllPages = false,
   }) {
     final viewModel = RemindersViewModel(
       reminderRepository: reminderRepository ?? reminders,
@@ -48,6 +49,7 @@ void main() {
       refuelRepository: refuels,
       serviceRepository: services,
       pageSize: pageSize,
+      loadAllPages: loadAllPages,
     );
     addTearDown(viewModel.dispose);
     return viewModel;
@@ -113,6 +115,33 @@ void main() {
     await pumpEventQueue();
     expect(viewModel.reminders, hasLength(3));
     expect(viewModel.hasMore, isFalse);
+  });
+
+  test('loadAllPages loads every page without loadMore', () async {
+    for (var i = 1; i <= 5; i++) {
+      await reminders.add(reminder(fiat, every: i * 1000));
+    }
+    final viewModel = build(pageSize: 2, loadAllPages: true);
+    await pumpEventQueue();
+    expect(viewModel.reminders, hasLength(5));
+    expect(viewModel.hasMore, isFalse);
+
+    await reminders.add(reminder(panda));
+    await pumpEventQueue();
+    expect(viewModel.reminders, hasLength(6), reason: 'keeps up live');
+  });
+
+  test('vehicleById and typeById index the live lists', () async {
+    final viewModel = build();
+    expect(viewModel.vehiclesLoading, isTrue);
+    expect(viewModel.serviceTypesLoading, isTrue);
+    await pumpEventQueue();
+    expect(viewModel.vehiclesLoading, isFalse);
+    expect(viewModel.serviceTypesLoading, isFalse);
+    expect(viewModel.vehicleById.keys, unorderedEquals([fiat, panda]));
+    expect(viewModel.typeById[oil]?.label, 'Olio');
+    final byId = viewModel.vehicleById;
+    expect(viewModel.vehicleById, same(byId), reason: 'cached');
   });
 
   group('vehicle filter', () {
@@ -265,6 +294,18 @@ void main() {
       soon.id,
       overdue.id,
     }, reason: 'the list itself keeps the repository order');
+    expect(
+      viewModel.remindersByUrgency,
+      same(viewModel.remindersByUrgency),
+      reason: 'sorted once per change',
+    );
+
+    final before = viewModel.remindersByUrgency;
+    await refuels.add(testRefuel(vehicleId: fiat, odometer: 11500));
+    await pumpEventQueue();
+    expect(viewModel.overdueCount, 2);
+    expect(viewModel.remindersByUrgency, isNot(same(before)));
+    expect(viewModel.remindersByUrgency.last.id, ok.id);
   });
 
   test('add, edit and delete go through the repository', () async {

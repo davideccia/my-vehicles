@@ -343,7 +343,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(NavigationBar),
-          matching: find.text('Impostazioni'),
+          matching: find.text('Opzioni'),
         ),
       );
       await tester.pumpAndSettle();

@@ -7,8 +7,10 @@ library;
 
 import '../../../domain/models/dashboard_stats.dart';
 
-/// One table's rows as backup JSON objects (`backup_mappers.dart`).
-typedef BackupJsonRows = List<Map<String, Object?>>;
+/// One table's rows as backup JSON objects: the wire format of
+/// `backup/<table>`, produced and read by the database's `BackupStore`
+/// (see `backup_mappers.dart`).
+typedef BackupRows = List<Map<String, Object?>>;
 
 /// The body of `GET /ping`.
 class PingResponse {
@@ -113,5 +115,5 @@ class TableDownload {
       };
 
   /// The table's rows as backup JSON objects.
-  final BackupJsonRows rows;
+  final BackupRows rows;
 }

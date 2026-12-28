@@ -72,7 +72,7 @@ class RefuelCard extends StatelessWidget {
         if (place != null && place.isNotEmpty)
           Row(
             children: [
-              Icon(AppIcons.place, size: TankGauge.iconSize, color: muted),
+              Icon(AppIcons.place, size: AppIconSize.small, color: muted),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

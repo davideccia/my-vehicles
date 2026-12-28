@@ -417,11 +417,23 @@ abstract class AppLocalizations {
   /// **'Errore sconosciuto'**
   String get errorUnknown;
 
+  /// No description provided for @errorSettingsSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile salvare l\'impostazione'**
+  String get errorSettingsSave;
+
   /// No description provided for @navServices.
   ///
   /// In it, this message translates to:
   /// **'Manutenzioni'**
   String get navServices;
+
+  /// Short label of the Manutenzioni destination in the navigation bar and rail; the screen title keeps navServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Interventi'**
+  String get navBarServices;
 
   /// No description provided for @navServiceTypes.
   ///
@@ -566,6 +578,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impostazioni'**
   String get navSettings;
+
+  /// Short label of the Impostazioni destination in the navigation bar and rail; the screen title keeps navSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Opzioni'**
+  String get navBarSettings;
 
   /// No description provided for @settingsLanguageSection.
   ///
@@ -915,6 +933,18 @@ abstract class AppLocalizations {
   /// **'Veicoli'**
   String get settingsBackupStatsLabelVehicles;
 
+  /// Vehicle card stat label: number of refuels.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifornimenti'**
+  String get vehicleStatRefuels;
+
+  /// Vehicle card stat label: number of services.
+  ///
+  /// In it, this message translates to:
+  /// **'Manutenzioni'**
+  String get vehicleStatServices;
+
   /// No description provided for @settingsBackupStatsLabelRefuels.
   ///
   /// In it, this message translates to:
@@ -1160,12 +1190,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Server non raggiungibile'**
   String get errorServerUnreachable;
-
-  /// No description provided for @errorBackupUnavailable.
-  ///
-  /// In it, this message translates to:
-  /// **'Backup e ripristino non ancora disponibili in questa versione'**
-  String get errorBackupUnavailable;
 
   /// No description provided for @cdClearBackupUrl.
   ///

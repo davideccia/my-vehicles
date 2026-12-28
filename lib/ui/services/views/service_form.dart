@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/epoch_day.dart';
 import '../../../domain/forms/form_validation.dart';
 import '../../../domain/forms/service_form.dart';
 import '../../../domain/models/save_record_error.dart';
@@ -89,14 +90,11 @@ class _ServiceFormState extends State<ServiceForm>
   late ServiceFormInput _input = switch (widget.service) {
     final service? => ServiceFormInput.fromService(service),
     null => ServiceFormInput(
-      date: _today(widget.clock()),
+      date: dateOnly(widget.clock()),
       vehicleId: initialVehicleId(widget.vehicles, widget.vehicleId),
       vehicleServiceTypeId: widget.serviceTypes.firstOrNull?.id ?? '',
     ),
   };
-
-  static DateTime _today(DateTime now) =>
-      DateTime.utc(now.year, now.month, now.day);
 
   @override
   FormSubmitCallback<VehicleService>? get onSubmit => widget.onSubmit;

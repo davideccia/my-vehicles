@@ -1,6 +1,6 @@
 import '../../../domain/models/backup_error.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/step_progress.dart';
+import '../../core/widgets/step_progress.dart';
 import '../view_models/backup_states.dart';
 
 /// The localized message of a backup failure
@@ -12,7 +12,6 @@ String backupErrorMessage(AppLocalizations l10n, Exception error) =>
       BackupEmptyResponse() => l10n.errorBackupEmptyResponse,
       BackupUnreachable(:final message?) when message.isNotEmpty => message,
       BackupUnreachable() => l10n.errorServerUnreachable,
-      BackupUnavailable() => l10n.errorBackupUnavailable,
       _ => l10n.errorUnknown,
     };
 

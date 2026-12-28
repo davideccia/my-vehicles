@@ -124,14 +124,20 @@ void main() {
     okValue(await f.services.add(testService(vehicleId: vehicle.id)));
     vm = buildViewModel();
     expect(vm.loading, isTrue);
+    expect(vm.vehiclesLoading, isTrue);
+    expect(vm.serviceTypesLoading, isTrue);
 
     await pumpEventQueue();
 
     expect(vm.loading, isFalse);
+    expect(vm.vehiclesLoading, isFalse);
+    expect(vm.serviceTypesLoading, isFalse);
     expect(vm.vehicleFilter, isNull);
     expect(vm.services, hasLength(1));
     expect(vm.allVehicles, [vehicle]);
     expect(vm.serviceTypes, [type]);
+    expect(vm.vehicleById, {vehicle.id: vehicle});
+    expect(vm.typeById, {type.id: type});
     expect(() => vm.services.clear(), throwsUnsupportedError);
   });
 

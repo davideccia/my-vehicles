@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../backup/backup_api_models.dart';
 import 'app_database.dart';
 import 'backup_mappers.dart';
 
-/// The rows of one table as backup JSON objects (see `backup_mappers.dart`).
-typedef BackupRows = List<Map<String, Object?>>;
+export '../backup/backup_api_models.dart' show BackupRows;
 
 /// The five backed-up tables, in the order the Kotlin app uploads them.
 enum BackupTable {

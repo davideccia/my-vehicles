@@ -29,6 +29,9 @@ import 'backup_states.dart';
 /// (the Kotlin app skips the restore reset on URL edits; resetting it too
 /// is harmless) and discards the answers of calls started before it.
 /// Backup actions are no-ops while [inputsValid] is false.
+///
+/// A failed write of any setting raises [saveFailed] until the view
+/// reports it and calls [clearSaveFailed].
 class SettingsViewModel extends ChangeNotifier {
   /// Creates the ViewModel, subscribes to the settings and reads the app
   /// info.
@@ -37,9 +40,16 @@ class SettingsViewModel extends ChangeNotifier {
     required this._backupRepository,
     required AppInfoRepository appInfoRepository,
     required DemoDataRepository demoDataRepository,
-  }) {
-    setLocale = Command1(_settingsRepository.setLocale);
-    setThemeMode = Command1(_settingsRepository.setThemeMode);
+  }) : _appInfo = AppInfo(
+         version: null,
+         backupSchemaVersion: appInfoRepository.backupSchemaVersion,
+       ) {
+    setLocale = Command1(
+      (locale) => _save(_settingsRepository.setLocale(locale)),
+    );
+    setThemeMode = Command1(
+      (mode) => _save(_settingsRepository.setThemeMode(mode)),
+    );
     ping = Command0(_ping);
     reloadStats = Command0(_loadStats);
     backup = Command0(_backup);
@@ -47,7 +57,10 @@ class SettingsViewModel extends ChangeNotifier {
     seedDemoData = Command0(demoDataRepository.replaceWithDemoData);
     _subscription = _settingsRepository.watch().listen(
       _onSettings,
+      // Show the screen (with empty fields) rather than spin forever; a
+      // value arriving later still fills the fields (see _onSettings).
       onError: (Object _) {
+        if (_loaded) return;
         _loaded = true;
         notifyListeners();
       },
@@ -65,9 +78,19 @@ class SettingsViewModel extends ChangeNotifier {
 
   bool _loaded = false;
 
-  /// Whether the stored settings have been read; the backup fields start
-  /// from them.
+  /// Whether the stored settings have been read (or could not be); the
+  /// backup fields start from them.
   bool get loaded => _loaded;
+
+  /// Whether the backup fields hold the stored values or a user edit, so
+  /// later settings values no longer overwrite them.
+  bool _fieldsSet = false;
+
+  bool _saveFailed = false;
+
+  /// Whether a setting could not be stored; the view shows it once, then
+  /// calls [clearSaveFailed].
+  bool get saveFailed => _saveFailed;
 
   String _locale = '';
 
@@ -90,11 +113,11 @@ class SettingsViewModel extends ChangeNotifier {
   /// The API key as typed.
   String get apiKey => _apiKey;
 
-  AppInfo? _appInfo;
+  AppInfo _appInfo;
 
-  /// The app version and backup schema, or `null` until read (or when the
-  /// platform cannot tell).
-  AppInfo? get appInfo => _appInfo;
+  /// The app version and backup schema. The schema is known at once; the
+  /// version is `null` until read, or when the platform cannot tell.
+  AppInfo get appInfo => _appInfo;
 
   /// Whether the URL is an http(s) URL with a host.
   bool get urlValid => isValidBackupUrl(_backupUrl);
@@ -104,6 +127,14 @@ class SettingsViewModel extends ChangeNotifier {
 
   /// Whether the backup actions can run: valid URL and an API key.
   bool get inputsValid => urlValid && apiKeyValid;
+
+  /// Whether the URL field shows its error: something is typed and it is
+  /// not a valid URL.
+  bool get showUrlError => _backupUrl.trim().isNotEmpty && !urlValid;
+
+  /// Whether the API key field shows its error: the URL is valid (the
+  /// field is enabled) and the key is blank.
+  bool get showApiKeyError => urlValid && !apiKeyValid;
 
   PingState _pingState = const PingIdle();
 
@@ -164,16 +195,35 @@ class SettingsViewModel extends ChangeNotifier {
   void setBackupAgentUrl(String url) {
     if (url == _backupUrl) return;
     _backupUrl = url;
+    _fieldsSet = true;
     _resetBackupStates();
-    unawaited(_settingsRepository.setBackupAgentUrl(url));
+    unawaited(_save(_settingsRepository.setBackupAgentUrl(url)));
   }
 
   /// Updates and stores the API key; resets the backup states.
   void setBackupApiKey(String apiKey) {
     if (apiKey == _apiKey) return;
     _apiKey = apiKey;
+    _fieldsSet = true;
     _resetBackupStates();
-    unawaited(_settingsRepository.setBackupApiKey(apiKey));
+    unawaited(_save(_settingsRepository.setBackupApiKey(apiKey)));
+  }
+
+  /// Clears [saveFailed] once the view has reported it.
+  void clearSaveFailed() {
+    _saveFailed = false;
+  }
+
+  /// Awaits a settings write and raises [saveFailed] if it failed.
+  Future<Result<void>> _save(Future<Result<void>> write) async {
+    final result = await write;
+    switch (result) {
+      case Ok():
+        break;
+      case Error():
+        if (!_disposed) _set(() => _saveFailed = true);
+    }
+    return result;
   }
 
   /// Clears a finished backup (the dialog's OK).
@@ -200,11 +250,12 @@ class SettingsViewModel extends ChangeNotifier {
   void _onSettings(AppSettings settings) {
     _locale = settings.locale;
     _themeMode = settings.themeMode;
-    if (!_loaded) {
+    if (!_fieldsSet) {
       _backupUrl = settings.backupAgentUrl;
       _apiKey = settings.backupApiKey;
-      _loaded = true;
+      _fieldsSet = true;
     }
+    _loaded = true;
     notifyListeners();
   }
 

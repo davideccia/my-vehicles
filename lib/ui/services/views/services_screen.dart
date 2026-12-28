@@ -1,15 +1,13 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/vehicle.dart';
 import '../../../domain/models/vehicle_service.dart';
-import '../../../domain/models/vehicle_service_type.dart';
 import '../../../routing/routes.dart';
-import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/delete_confirmation_dialog.dart';
 import '../../core/widgets/empty_state.dart';
@@ -38,9 +36,12 @@ import 'service_form.dart';
 ///
 /// A new service starts on the filtered vehicle.
 ///
-/// The badge and the pane read [remindersViewModel] (all vehicles); without
-/// one they are left out. The screen loads every page of it, since both
-/// need the full set (reminders are few).
+/// The badge and the pane read [remindersViewModel] (all vehicles, built
+/// with `loadAllPages`, since both need the full set); without one they are
+/// left out.
+///
+/// With no vehicle the list offers to add one (`07` §6.7); with no service
+/// type it points to Tipologie, since a service needs both.
 class ServicesScreen extends StatefulWidget {
   /// Creates the Manutenzioni screen driven by [viewModel], with the
   /// reminder summary from [remindersViewModel] when given.
@@ -56,7 +57,8 @@ class ServicesScreen extends StatefulWidget {
   /// The reminders behind the overdue badge and the supporting pane.
   final RemindersViewModel? remindersViewModel;
 
-  /// The width of the reminders supporting pane.
+  /// The width of the reminders supporting pane
+  /// (`docs/07-design-system.md` §7).
   static const double paneWidth = 360;
 
   @override
@@ -66,34 +68,12 @@ class ServicesScreen extends StatefulWidget {
 class _ServicesScreenState extends State<ServicesScreen> {
   ServicesViewModel get _vm => widget.viewModel;
 
-  @override
-  void initState() {
-    super.initState();
-    widget.remindersViewModel?.addListener(_loadAllReminders);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _loadAllReminders();
-    });
+  /// Opens the add form, or the Tipologie screen while no service type
+  /// exists (the form could not be submitted without one).
+  Future<void> _add() async {
+    if (_vm.serviceTypes.isEmpty) return _openServiceTypes();
+    await _openForm();
   }
-
-  @override
-  void didUpdateWidget(ServicesScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.remindersViewModel != widget.remindersViewModel) {
-      oldWidget.remindersViewModel?.removeListener(_loadAllReminders);
-      widget.remindersViewModel?.addListener(_loadAllReminders);
-      _loadAllReminders();
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.remindersViewModel?.removeListener(_loadAllReminders);
-    super.dispose();
-  }
-
-  /// Asks for the next reminders page after each one, until none are left
-  /// (repeat calls while a page loads are ignored).
-  void _loadAllReminders() => widget.remindersViewModel?.loadMore();
 
   Future<void> _openForm([VehicleService? service]) => showServiceForm(
     context,
@@ -101,18 +81,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
     serviceTypes: _vm.serviceTypes,
     service: service,
     vehicleId: _vm.vehicleFilter,
-    onSubmit: service == null
-        ? (value) => _run(_vm.add, value)
-        : (value) => _run(_vm.edit, value),
+    onSubmit: service == null ? _vm.add.run : _vm.edit.run,
   );
 
-  Future<Result<void>> _run<T>(
-    Command1<T, VehicleService> command,
-    VehicleService value,
-  ) async {
-    await command.execute(value);
-    return command.result!;
-  }
+  void _openServiceTypes() => context.go(Routes.serviceTypes);
 
   Future<void> _delete(VehicleService service) async {
     if (await showDeleteConfirmationDialog(context) != true) return;
@@ -120,12 +92,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
     if (!mounted || _vm.delete.result is! Error) return;
     showMessageSnackBar(context, context.l10n.errorUnknown);
   }
-
-  bool get _showsEmptyAction =>
-      !_vm.loading &&
-      _vm.error == null &&
-      _vm.services.isEmpty &&
-      _vm.vehicleFilter == null;
 
   @override
   Widget build(BuildContext context) {
@@ -135,13 +101,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
     return ListenableBuilder(
       listenable: Listenable.merge([_vm, ?reminders]),
       builder: (context, _) {
-        final list = ContentInset(builder: _list);
+        final state = _ListState.of(_vm);
+        final list = ContentInset(
+          builder: (context, inset) => _list(context, state, inset),
+        );
         return Scaffold(
           floatingActionButton: PrimaryActionFab(
             icon: AppIcons.add,
             label: l10n.actionAddService,
-            onPressed: _openForm,
-            visible: !_showsEmptyAction,
+            onPressed: _add,
+            visible: state.showsFab,
           ),
           body: showPane
               ? Row(
@@ -160,7 +129,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     );
   }
 
-  Widget _list(BuildContext context, double inset) {
+  Widget _list(BuildContext context, _ListState state, double inset) {
     final l10n = context.l10n;
     final overdue = widget.remindersViewModel?.overdueCount ?? 0;
     return CustomScrollView(
@@ -192,7 +161,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
               children: [
                 Expanded(
                   child: FilledButton.tonalIcon(
-                    onPressed: () => context.go(Routes.serviceTypes),
+                    onPressed: _openServiceTypes,
                     icon: const Icon(AppIcons.serviceTypes),
                     label: Text(
                       l10n.navServiceTypes,
@@ -223,34 +192,49 @@ class _ServicesScreenState extends State<ServicesScreen> {
             ),
           ),
         ),
-        ..._content(context, inset),
+        _content(context, state, inset),
       ],
     );
   }
 
-  List<Widget> _content(BuildContext context, double inset) {
+  Widget _content(BuildContext context, _ListState state, double inset) {
     final l10n = context.l10n;
     final services = _vm.services;
-    if (services.isEmpty) {
-      final Widget state;
-      if (_vm.error != null) {
-        state = ErrorState(message: l10n.servicesLoadingError);
-      } else if (_vm.loading) {
-        state = const LoadingState();
-      } else {
-        state = EmptyState(
+    return switch (state) {
+      _ListState.error => StateSliver(
+        child: ErrorState(message: l10n.servicesLoadingError),
+      ),
+      _ListState.loading => const StateSliver(child: LoadingState()),
+      _ListState.noVehicles => StateSliver(
+        child: EmptyState(
+          icon: AppIcons.vehicles,
+          illustration: const BrandSymbol(size: 88),
+          message: l10n.vehiclesEmpty,
+          actionLabel: l10n.actionAddVehicle,
+          onAction: () => context.go(Routes.vehicles),
+          primaryAction: true,
+        ),
+      ),
+      _ListState.noServiceTypes => StateSliver(
+        child: EmptyState(
+          icon: AppIcons.serviceTypes,
+          message: l10n.serviceTypesEmpty,
+          actionLabel: l10n.actionAddServiceType,
+          onAction: _openServiceTypes,
+        ),
+      ),
+      _ListState.empty => StateSliver(
+        child: EmptyState(
           icon: AppIcons.services,
           message: l10n.servicesEmpty,
-          actionLabel: _showsEmptyAction ? l10n.actionAddService : null,
-          onAction: _showsEmptyAction ? _openForm : null,
-        );
-      }
-      return [StateSliver(child: state)];
-    }
-    final vehicles = {for (final v in _vm.allVehicles) v.id: v};
-    final types = {for (final t in _vm.serviceTypes) t.id: t};
-    return [
-      PagedSliverList(
+          actionLabel: l10n.actionAddService,
+          onAction: _openForm,
+        ),
+      ),
+      _ListState.filteredEmpty => StateSliver(
+        child: EmptyState(icon: AppIcons.services, message: l10n.servicesEmpty),
+      ),
+      _ListState.list => PagedSliverList(
         padding: EdgeInsets.fromLTRB(
           inset,
           AppSpacing.md,
@@ -265,15 +249,53 @@ class _ServicesScreenState extends State<ServicesScreen> {
           return ServiceCard(
             key: ValueKey(service.id),
             service: service,
-            vehicle: vehicles[service.vehicleId],
-            serviceType: types[service.vehicleServiceTypeId],
+            vehicle: _vm.vehicleById[service.vehicleId],
+            serviceType: _vm.typeById[service.vehicleServiceTypeId],
             onEdit: () => _openForm(service),
             onDelete: () => _delete(service),
           );
         },
       ),
-    ];
+    };
   }
+}
+
+/// What the screen shows under the entry buttons.
+enum _ListState {
+  error,
+  loading,
+
+  /// No vehicle exists: a service needs one, so offer to add a vehicle.
+  noVehicles,
+
+  /// No service and no service type: a service needs a type, so point to
+  /// Tipologie.
+  noServiceTypes,
+
+  /// No service at all.
+  empty,
+
+  /// The filtered vehicle has no services (no add button: the FAB stays).
+  filteredEmpty,
+  list;
+
+  static _ListState of(ServicesViewModel vm) {
+    if (vm.error != null ||
+        vm.vehiclesError != null ||
+        vm.serviceTypesError != null) {
+      return error;
+    }
+    if (vm.loading || vm.vehiclesLoading || vm.serviceTypesLoading) {
+      return loading;
+    }
+    if (vm.allVehicles.isEmpty) return noVehicles;
+    if (vm.services.isNotEmpty) return list;
+    if (vm.vehicleFilter != null) return filteredEmpty;
+    return vm.serviceTypes.isEmpty ? noServiceTypes : empty;
+  }
+
+  /// The empty states carry their action themselves (`07` §6.5).
+  bool get showsFab => this == list || this == filteredEmpty;
 }
 
 /// The reminders summary beside the services list on expanded windows
@@ -305,13 +327,6 @@ class _RemindersPane extends StatelessWidget {
         style: muted,
       ),
       _ => null,
-    };
-    final vehicles = {
-      for (final v in viewModel?.allVehicles ?? <Vehicle>[]) v.id: v,
-    };
-    final types = {
-      for (final t in viewModel?.serviceTypes ?? <VehicleServiceType>[])
-        t.id: t,
     };
     void openReminders() => context.go(Routes.serviceReminders);
     return DecoratedBox(
@@ -361,8 +376,9 @@ class _RemindersPane extends StatelessWidget {
                 child: ReminderSummaryCard(
                   reminder: reminder,
                   progress: viewModel.progressFor(reminder),
-                  vehicle: vehicles[reminder.vehicleId],
-                  serviceType: types[reminder.vehicleServiceTypeId],
+                  vehicle: viewModel.vehicleById[reminder.vehicleId],
+                  serviceType:
+                      viewModel.typeById[reminder.vehicleServiceTypeId],
                   onTap: openReminders,
                 ),
               ),

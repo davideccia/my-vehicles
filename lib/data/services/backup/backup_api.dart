@@ -65,7 +65,7 @@ class BackupApi {
   Future<Result<TableUploadResult>> postTable(
     BackupEndpoint endpoint,
     String table,
-    BackupJsonRows rows,
+    BackupRows rows,
   ) => _send(
     endpoint,
     'POST',
@@ -75,14 +75,12 @@ class BackupApi {
   );
 
   /// `GET /backup/<table>?version=`: every row of the remote [table].
-  Future<Result<BackupJsonRows>> getTable(
-    BackupEndpoint endpoint,
-    String table,
-  ) => _get(
-    endpoint,
-    'backup/$table',
-    (json) => TableDownload.fromJson(json).rows,
-  );
+  Future<Result<BackupRows>> getTable(BackupEndpoint endpoint, String table) =>
+      _get(
+        endpoint,
+        'backup/$table',
+        (json) => TableDownload.fromJson(json).rows,
+      );
 
   Uri _resolve(BackupEndpoint endpoint, String path) {
     final base = endpoint.url.endsWith('/') ? endpoint.url : '${endpoint.url}/';

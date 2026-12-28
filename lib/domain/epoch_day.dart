@@ -17,6 +17,13 @@ int toEpochDay(DateTime date) =>
     DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
     _msPerDay;
 
+/// The UTC midnight of [date]'s calendar date, how the app holds a date
+/// (e.g. a new record's default date from `DateTime.now()`).
+///
+/// Reads [date]'s own year, month and day, like [toEpochDay].
+DateTime dateOnly(DateTime date) =>
+    DateTime.utc(date.year, date.month, date.day);
+
 /// The UTC midnight of epoch day [epochDay].
 DateTime fromEpochDay(int epochDay) =>
     DateTime.fromMillisecondsSinceEpoch(epochDay * _msPerDay, isUtc: true);

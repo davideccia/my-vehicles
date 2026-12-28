@@ -22,7 +22,7 @@ class TankGauge extends StatelessWidget {
   static const double barHeight = 8;
 
   /// The leading icon size.
-  static const double iconSize = 16;
+  static const double iconSize = AppIconSize.small;
 
   /// The tank level in percent.
   final int level;

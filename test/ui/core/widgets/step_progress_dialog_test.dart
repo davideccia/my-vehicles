@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_vehicles/ui/core/step_progress.dart';
+import 'package:my_vehicles/ui/core/widgets/step_progress.dart';
 import 'package:my_vehicles/ui/core/widgets/step_progress_dialog.dart';
 
 import 'dialog_test_app.dart';

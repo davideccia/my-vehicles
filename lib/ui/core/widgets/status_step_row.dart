@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_icons.dart';
 import '../l10n/l10n.dart';
-import '../step_progress.dart';
 import '../themes/dimens.dart';
 import '../themes/status_colors.dart';
+import 'inline_spinner.dart';
+import 'step_progress.dart';
 
 /// One step of a backup or restore in the step progress dialog
 /// (`docs/07-design-system.md` §6.9, `docs/04-ui.md` §4).
@@ -34,7 +35,7 @@ class StatusStepRow extends StatelessWidget {
       );
 
   /// The side of the status box.
-  static const double boxSize = 20;
+  static const double boxSize = AppIconSize.dense;
 
   /// The spinner's side inside the box.
   static const double spinnerSize = 18;
@@ -56,10 +57,7 @@ class StatusStepRow extends StatelessWidget {
     final small = theme.textTheme.bodySmall;
     final (Widget indicator, String state) = switch (status) {
       StepRunning() => (
-        const SizedBox.square(
-          dimension: spinnerSize,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
+        const InlineSpinner(size: spinnerSize),
         l10n.backupStepRunning,
       ),
       StepSuccess() => (

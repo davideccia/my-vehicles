@@ -104,6 +104,10 @@ abstract final class AppMotion {
   /// Tab switch cross-fade.
   static const tabFade = Duration(milliseconds: 150);
 
+  /// How long a full-screen load stays blank before its spinner appears,
+  /// so near-instant local loads never flash one (§6.7).
+  static const loadingDelay = Duration(milliseconds: 300);
+
   /// M3 standard easing.
   static const standard = Cubic(0.2, 0, 0, 1);
 
@@ -135,4 +139,41 @@ abstract final class AppBreakpoints {
   /// From here up the window is large: extended navigation rail with the
   /// brand lockup.
   static const double large = 1200;
+}
+
+/// Maximum content widths per window size class (§7). Compact windows use
+/// the full width.
+abstract final class AppContentWidth {
+  /// Medium windows: lists and the one-column Settings.
+  static const double medium = 640;
+
+  /// Expanded windows: lists.
+  static const double expanded = 720;
+
+  /// Large windows: lists.
+  static const double large = 840;
+
+  /// Two-column layouts (Settings from expanded).
+  static const double twoColumn = 1080;
+}
+
+/// Icon sizes (§5). Icons default to [standard] through the theme.
+abstract final class AppIconSize {
+  /// Default glyph size.
+  static const double standard = 24;
+
+  /// Inside buttons and dense rows (status lines, stat tiles).
+  static const double dense = 20;
+
+  /// Inside chips.
+  static const double chip = 18;
+
+  /// Detail-row glyphs on cards (place, tank, notes).
+  static const double small = 16;
+}
+
+/// Fixed component sizes.
+abstract final class AppComponentSize {
+  /// The side of a standard FAB.
+  static const double fab = 56;
 }

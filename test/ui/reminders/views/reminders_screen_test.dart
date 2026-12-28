@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/routing/routes.dart';
+import 'package:my_vehicles/ui/core/widgets/brand_mark.dart';
 import 'package:my_vehicles/ui/core/widgets/overdue_banner.dart';
 import 'package:my_vehicles/ui/core/widgets/record_dropdowns.dart';
 import 'package:my_vehicles/ui/core/widgets/vehicle_filter_chips.dart';
@@ -37,6 +40,8 @@ void main() {
   );
 
   testWidgets('empty: message with the add action, no FAB', (tester) async {
+    await fixture.addVehicle();
+    await fixture.addType('Cambio olio');
     await pumpScreen(tester);
 
     expect(find.text('Promemoria'), findsOneWidget);
@@ -47,6 +52,63 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(FloatingActionButton), findsNothing);
+  });
+
+  testWidgets('no vehicles: brand symbol and Aggiungi veicolo, no FAB', (
+    tester,
+  ) async {
+    await fixture.addType('Cambio olio');
+    await pumpScreen(tester);
+
+    expect(find.byType(BrandSymbol), findsOneWidget);
+    expect(find.text('Nessun veicolo aggiunto'), findsOneWidget);
+    expect(find.text('Nessun promemoria aggiunto'), findsNothing);
+    expect(
+      find.widgetWithText(FilledButton, 'Aggiungi veicolo'),
+      findsOneWidget,
+    );
+    expect(find.byType(FloatingActionButton), findsNothing);
+  });
+
+  testWidgets('no service types: the empty state opens Tipologie', (
+    tester,
+  ) async {
+    await fixture.addVehicle();
+    setWindowSize(tester, const Size(400, 800));
+    final viewModel = fixture.remindersViewModel();
+    addTearDown(viewModel.dispose);
+    final router = GoRouter(
+      initialLocation: Routes.serviceReminders,
+      routes: [
+        GoRoute(
+          path: Routes.services,
+          builder: (_, _) => const Text('services tab'),
+          routes: [
+            GoRoute(
+              path: Routes.serviceTypesSegment,
+              builder: (_, _) => const Text('service types'),
+            ),
+            GoRoute(
+              path: Routes.serviceRemindersSegment,
+              builder: (_, _) => RemindersScreen(viewModel: viewModel),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testApp(routerConfig: router));
+    await tester.pumpAndSettle();
+    addTearDown(() => tester.pumpWidget(const SizedBox()));
+
+    expect(find.text('Nessuna tipologia aggiunta'), findsOneWidget);
+    expect(find.text('Nessun promemoria aggiunto'), findsNothing);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Aggiungi tipologia'));
+    await tester.pumpAndSettle();
+    expect(router.state.matchedLocation, Routes.serviceTypes);
+    expect(find.text('service types'), findsOneWidget);
   });
 
   testWidgets('an overdue reminder: banner, chip, distance, last service', (

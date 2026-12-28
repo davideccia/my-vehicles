@@ -7,7 +7,8 @@ import '../../core/app_icons.dart';
 /// `docs/07-design-system.md` §6.11).
 ///
 /// Uncontrolled: it starts from [initialValue] and reports every edit,
-/// clearing included, through [onChanged].
+/// clearing included, through [onChanged]. A new [initialValue] that
+/// differs from the text (a value set from outside) replaces it.
 class ClearableTextField extends StatefulWidget {
   /// Creates a field labelled [label].
   const ClearableTextField({
@@ -64,6 +65,17 @@ class ClearableTextField extends StatefulWidget {
 
 class _ClearableTextFieldState extends State<ClearableTextField> {
   late final _controller = TextEditingController(text: widget.initialValue);
+
+  @override
+  void didUpdateWidget(ClearableTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A value set from outside (e.g. the stored settings arriving late);
+    // the user's own edits come back equal to the text and change nothing.
+    if (widget.initialValue != oldWidget.initialValue &&
+        widget.initialValue != _controller.text) {
+      _controller.text = widget.initialValue;
+    }
+  }
 
   @override
   void dispose() {

@@ -81,8 +81,10 @@ List<SingleChildWidget> providersLocal({
       database: context.read<AppDatabase>(),
     ),
   ),
+  Provider<AppInfoService>(create: (_) => const AppInfoService()),
   Provider<AppInfoRepository>(
-    create: (_) => AppInfoRepositoryLocal(service: const AppInfoService()),
+    create: (context) =>
+        AppInfoRepositoryLocal(service: context.read<AppInfoService>()),
   ),
   Provider<http.Client>(
     create: (_) => httpClient ?? http.Client(),
@@ -94,10 +96,13 @@ List<SingleChildWidget> providersLocal({
       schemaVersion: kBackupSchemaVersion,
     ),
   ),
+  Provider<BackupStore>(
+    create: (context) => BackupStore(context.read<AppDatabase>()),
+  ),
   Provider<BackupRepository>(
     create: (context) => BackupRepositoryRemote(
       api: context.read<BackupApi>(),
-      store: BackupStore(context.read<AppDatabase>()),
+      store: context.read<BackupStore>(),
     ),
   ),
   Provider<DemoDataRepository>(

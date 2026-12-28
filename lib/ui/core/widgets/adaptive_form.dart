@@ -38,10 +38,7 @@
 /// final saved = await showVehicleForm(
 ///   context,
 ///   vehicle: vehicle,
-///   onSubmit: (v) async {
-///     await viewModel.save.execute(v);
-///     return viewModel.save.result ?? const Result.ok(null);
-///   },
+///   onSubmit: viewModel.save.run,
 /// );
 /// ```
 ///
@@ -56,6 +53,7 @@ import '../../../utils/result.dart';
 import '../app_icons.dart';
 import '../l10n/l10n.dart';
 import '../themes/dimens.dart';
+import 'inline_spinner.dart';
 
 /// Saves the entity built by a valid form, completing with `Ok` to close the
 /// form or `Error` to keep it open and show the failure.
@@ -99,7 +97,7 @@ class AdaptiveFormScaffold extends StatelessWidget {
 
   /// The window width from which the form is a dialog instead of a
   /// full-screen page.
-  static const double dialogBreakpoint = 600;
+  static const double dialogBreakpoint = AppBreakpoints.medium;
 
   /// The maximum width of the dialog variant.
   static const double dialogMaxWidth = 560;
@@ -309,15 +307,8 @@ class _FieldColumn extends StatelessWidget {
 class _SubmitProgress extends StatelessWidget {
   const _SubmitProgress();
 
-  static const double _size = 20;
-
   @override
-  Widget build(BuildContext context) => const Center(
-    child: SizedBox.square(
-      dimension: _size,
-      child: CircularProgressIndicator(strokeWidth: 2),
-    ),
-  );
+  Widget build(BuildContext context) => const Center(child: InlineSpinner());
 }
 
 class _FormErrorBanner extends StatelessWidget {

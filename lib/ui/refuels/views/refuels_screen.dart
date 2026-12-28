@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../../domain/models/vehicle_refuel.dart';
 import '../../../routing/routes.dart';
-import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
@@ -52,14 +51,14 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
     context,
     vehicles: _vm.allVehicles,
     vehicleId: _vm.vehicleFilter,
-    onSubmit: (refuel) => _run(_vm.add, refuel),
+    onSubmit: _vm.add.run,
   );
 
   Future<void> _edit(VehicleRefuel refuel) => showRefuelForm(
     context,
     vehicles: _vm.allVehicles,
     refuel: refuel,
-    onSubmit: (updated) => _run(_vm.edit, updated),
+    onSubmit: _vm.edit.run,
   );
 
   Future<void> _delete(VehicleRefuel refuel) async {
@@ -67,18 +66,6 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
     await _vm.delete.execute(refuel.id);
     if (!mounted || _vm.delete.result is! Error) return;
     showMessageSnackBar(context, context.l10n.errorUnknown);
-  }
-
-  /// Runs [command] with [refuel] and hands its outcome to the form.
-  static Future<Result<void>> _run<T>(
-    Command1<T, VehicleRefuel> command,
-    VehicleRefuel refuel,
-  ) async {
-    await command.execute(refuel);
-    return switch (command.result) {
-      Error(:final error) => Result.error(error),
-      _ => const Result.ok(null),
-    };
   }
 
   @override
@@ -160,7 +147,7 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
 
   Widget _list(BuildContext context, double horizontal) {
     final refuels = _vm.refuels;
-    final vehicles = {for (final v in _vm.allVehicles) v.id: v};
+    final vehicles = _vm.vehicleById;
     final labels = VehicleFilterChips.labelsFor(context.l10n, _vm.allVehicles);
     final bottom = ContentLayout.of(context).listBottom(context);
     return PagedSliverList(

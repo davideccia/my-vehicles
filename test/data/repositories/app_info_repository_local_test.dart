@@ -24,4 +24,22 @@ void main() {
       const AppInfo(version: '1.2.3', backupSchemaVersion: 6),
     );
   });
+
+  test('keeps the schema version when the version cannot be read', () async {
+    final repository = AppInfoRepositoryLocal(
+      service: _FailingAppInfoService(),
+    );
+
+    expect(repository.backupSchemaVersion, 6);
+    expect(
+      okValue(await repository.load()),
+      const AppInfo(version: null, backupSchemaVersion: 6),
+    );
+  });
+}
+
+class _FailingAppInfoService implements AppInfoService {
+  @override
+  Future<String> fetchVersion() async =>
+      throw Exception('package info unavailable');
 }

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/ui/core/l10n/l10n.dart';
 import 'package:my_vehicles/ui/core/themes/theme.dart';
 import 'package:my_vehicles/ui/core/widgets/secret_tap_detector.dart';
-import 'package:my_vehicles/ui/core/widgets/seed_confirm_dialog.dart';
+import 'package:my_vehicles/ui/settings/views/seed_confirm_dialog.dart';
 
 void main() {
   late int triggered;

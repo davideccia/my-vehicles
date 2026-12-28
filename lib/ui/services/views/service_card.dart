@@ -7,10 +7,9 @@ import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/themes/typography.dart';
-import '../../core/vehicle_colors.dart';
-import '../../core/widgets/color_dot.dart';
 import '../../core/widgets/record_card.dart';
 import '../../core/widgets/service_type_icon_tile.dart';
+import '../../core/widgets/vehicle_name_line.dart';
 
 /// One service in the Manutenzioni list (`docs/07-design-system.md` §6.2,
 /// `docs/04-ui.md` §2.3).
@@ -50,29 +49,16 @@ class ServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final formatters = context.formatters;
     final l10n = context.l10n;
-    final vehicle = this.vehicle;
-    final vehicleName = vehicle == null
-        ? service.vehicleId
-        : vehicleLabel(l10n, vehicle, withPlate: false);
     final notes = firstLineOf(service.notes);
     final place = service.place?.trim();
     final odometer = service.odometer;
     return RecordCard(
       leading: ServiceTypeIconTile(iconKey: serviceType?.icon),
-      title: Text(serviceType?.label ?? vehicleName),
-      subtitle: Row(
-        spacing: AppSpacing.xs + AppSpacing.xxs,
-        children: [
-          ColorDot(color: parseVehicleColor(vehicle?.color), size: 10),
-          Flexible(
-            child: Text(
-              vehicleName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
+      title: Text(
+        serviceType?.label ??
+            VehicleNameLine.nameOf(l10n, vehicle, service.vehicleId),
       ),
+      subtitle: VehicleNameLine(vehicle: vehicle, vehicleId: service.vehicleId),
       figure: formatters.money(service.amount),
       secondaryFigure: formatters.date(service.date),
       editLabel: l10n.cdEditService,
@@ -109,6 +95,10 @@ class _DetailLine extends StatelessWidget {
     this.tabular = false,
   });
 
+  /// The same size as the other detail icons of record cards (the refuel
+  /// place and tank gauge rows).
+  static const double _iconSize = AppIconSize.small;
+
   final IconData icon;
   final String text;
   final bool tabular;
@@ -121,7 +111,7 @@ class _DetailLine extends StatelessWidget {
     return Row(
       spacing: AppSpacing.sm,
       children: [
-        Icon(icon, size: 16, color: color),
+        Icon(icon, size: _iconSize, color: color),
         Expanded(
           child: Text(
             text,

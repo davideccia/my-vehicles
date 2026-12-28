@@ -11,37 +11,66 @@ import '../../core/widgets/labeled_dropdown.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/secret_tap_detector.dart';
 import '../../core/widgets/section_title.dart';
-import '../../core/widgets/seed_confirm_dialog.dart';
+import '../../core/widgets/snack_bars.dart';
 import '../view_models/settings_view_model.dart';
 import 'backup_section.dart';
+import 'seed_confirm_dialog.dart';
 
 /// The Impostazioni tab (`docs/04-ui.md` §2.7, `docs/07-design-system.md`
 /// §6.11): language, theme, the backup section and the version footer.
 ///
 /// Tapping the title 5 times opens the demo-data dialog (a hidden gesture,
-/// not a control). One column on compact and medium (centred, max 640);
-/// from expanded, two columns: Lingua + Tema + footer | Backup (§7). No
-/// primary action.
-class SettingsScreen extends StatelessWidget {
+/// not a control). One column on compact and medium (centred, max
+/// [AppContentWidth.medium]); from expanded, two columns: Lingua + Tema +
+/// footer | Backup (§7), max [AppContentWidth.twoColumn]. No primary
+/// action. A setting that cannot be stored is reported in a snackbar.
+class SettingsScreen extends StatefulWidget {
   /// Creates the Impostazioni screen over [viewModel].
   const SettingsScreen({required this.viewModel, super.key});
 
   /// The Settings ViewModel.
   final SettingsViewModel viewModel;
 
-  /// The widest single-column content (medium).
-  static const double maxColumnWidth = 640;
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
 
-  /// The widest two-column content (expanded+).
-  static const double maxTwoColumnWidth = 1080;
+class _SettingsScreenState extends State<SettingsScreen> {
+  SettingsViewModel get viewModel => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    viewModel.addListener(_reportSaveFailure);
+  }
+
+  @override
+  void didUpdateWidget(SettingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.viewModel != widget.viewModel) {
+      oldWidget.viewModel.removeListener(_reportSaveFailure);
+      widget.viewModel.addListener(_reportSaveFailure);
+    }
+  }
+
+  @override
+  void dispose() {
+    viewModel.removeListener(_reportSaveFailure);
+    super.dispose();
+  }
+
+  void _reportSaveFailure() {
+    if (!viewModel.saveFailed || !mounted) return;
+    viewModel.clearSaveFailed();
+    showMessageSnackBar(context, context.l10n.errorSettingsSave);
+  }
 
   Future<void> _confirmSeed(BuildContext context) async {
     final confirmed = await showSeedConfirmDialog(context);
     if (confirmed != true) return;
     await viewModel.seedDemoData.execute();
     if (viewModel.seedDemoData.error && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.errorUnknown)));
+      showMessageSnackBar(context, context.l10n.errorUnknown);
       viewModel.seedDemoData.clearResult();
     }
   }
@@ -86,8 +115,8 @@ class SettingsScreen extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: twoColumns
-                            ? maxTwoColumnWidth
-                            : maxColumnWidth,
+                            ? AppContentWidth.twoColumn
+                            : AppContentWidth.medium,
                       ),
                       child: twoColumns
                           ? _TwoColumns(
@@ -232,11 +261,16 @@ class _ThemeSection extends StatelessWidget {
   }
 }
 
-/// The brand lockup and "Versione 1.0.0 (schema 6)".
+/// The brand lockup and "Versione 1.0.0 (schema 6)". The schema is
+/// always shown; a version the platform cannot tell shows as
+/// [unknownVersion].
 class _VersionFooter extends StatelessWidget {
   const _VersionFooter({required this.viewModel});
 
   final SettingsViewModel viewModel;
+
+  /// Shown in place of an unknown version (not a word, so not localized).
+  static const unknownVersion = '–';
 
   @override
   Widget build(BuildContext context) {
@@ -246,16 +280,15 @@ class _VersionFooter extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         const BrandLockup(height: 24),
-        if (info != null)
-          Text(
-            context.l10n.settingsVersion(
-              info.version,
-              info.backupSchemaVersion,
-            ),
-            textAlign: TextAlign.center,
-            style: AppTextStyles.tabular(theme.textTheme.bodySmall!)
-                .copyWith(color: theme.colorScheme.onSurfaceVariant),
+        Text(
+          context.l10n.settingsVersion(
+            info.version ?? unknownVersion,
+            info.backupSchemaVersion,
           ),
+          textAlign: TextAlign.center,
+          style: AppTextStyles.tabular(theme.textTheme.bodySmall!)
+              .copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
       ],
     );
   }

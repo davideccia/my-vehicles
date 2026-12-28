@@ -2,6 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/domain/epoch_day.dart';
 
 void main() {
+  group('dateOnly', () {
+    test('keeps the local calendar date at UTC midnight', () {
+      expect(
+        dateOnly(DateTime(2026, 12, 28, 23, 59)),
+        DateTime.utc(2026, 12, 28),
+      );
+    });
+
+    test('drops the time of a UTC date', () {
+      expect(
+        dateOnly(DateTime.utc(2024, 2, 29, 12)),
+        DateTime.utc(2024, 2, 29),
+      );
+    });
+  });
+
   group('toEpochDay', () {
     test('1970-01-01 is day 0', () {
       expect(toEpochDay(DateTime.utc(1970)), 0);

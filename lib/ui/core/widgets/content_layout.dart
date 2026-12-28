@@ -47,9 +47,9 @@ class ContentLayout {
   /// The widest the content gets.
   double get maxWidth => switch (windowWidth) {
     < AppBreakpoints.medium => double.infinity,
-    < AppBreakpoints.expanded => 640,
-    < AppBreakpoints.large => 720,
-    _ => 840,
+    < AppBreakpoints.expanded => AppContentWidth.medium,
+    < AppBreakpoints.large => AppContentWidth.expanded,
+    _ => AppContentWidth.large,
   };
 
   /// The minimum space at each side of the content, [sideInset]

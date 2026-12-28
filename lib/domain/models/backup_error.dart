@@ -72,19 +72,3 @@ final class BackupUnreachable extends BackupError {
   @override
   String toString() => 'BackupError: unreachable ($message)';
 }
-
-/// Backup and restore are not available in this build. No repository
-/// returns it since the backup client exists (roadmap phase 5); it is kept
-/// for builds or platforms without one.
-final class BackupUnavailable extends BackupError {
-  const BackupUnavailable();
-
-  @override
-  bool operator ==(Object other) => other is BackupUnavailable;
-
-  @override
-  int get hashCode => (BackupUnavailable).hashCode;
-
-  @override
-  String toString() => 'BackupError: not available';
-}
