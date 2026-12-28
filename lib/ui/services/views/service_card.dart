@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/formatters.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../../domain/models/vehicle_service.dart';
 import '../../../domain/models/vehicle_service_type.dart';
@@ -27,7 +26,6 @@ class ServiceCard extends StatelessWidget {
     required this.service,
     required this.vehicle,
     required this.serviceType,
-    required this.formatters,
     required this.onEdit,
     required this.onDelete,
     super.key,
@@ -42,9 +40,6 @@ class ServiceCard extends StatelessWidget {
   /// The service's type, null when it no longer exists.
   final VehicleServiceType? serviceType;
 
-  /// Number and date formats of the app locale.
-  final Formatters formatters;
-
   /// Opens the edit form.
   final VoidCallback onEdit;
 
@@ -53,6 +48,7 @@ class ServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final formatters = context.formatters;
     final l10n = context.l10n;
     final vehicle = this.vehicle;
     final vehicleName = vehicle == null

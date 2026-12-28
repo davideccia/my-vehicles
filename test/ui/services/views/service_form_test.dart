@@ -61,6 +61,7 @@ Future<_Launcher> _open(
   WidgetTester tester, {
   VehicleService? service,
   List<Vehicle> vehicles = const [_vehicle],
+  String? vehicleId,
   List<VehicleServiceType> serviceTypes = const [_serviceType],
   FormSubmitCallback<VehicleService>? onSubmit,
   Locale locale = const Locale('en'),
@@ -73,6 +74,7 @@ Future<_Launcher> _open(
         vehicles: vehicles,
         serviceTypes: serviceTypes,
         service: service,
+        vehicleId: vehicleId,
         onSubmit: onSubmit,
         clock: () => DateTime(2026, 6, 1, 23, 30),
       ),
@@ -235,6 +237,18 @@ void main() {
     await _fillValid(tester);
     await _tapSubmit(tester, 'Add');
     expect((launcher.result()! as VehicleService).vehicleServiceTypeId, 'st2');
+  });
+
+  testWidgets('a new service starts on the given vehicleId', (tester) async {
+    final launcher = await _open(
+      tester,
+      vehicles: const [_vehicle, _vehicle2],
+      vehicleId: 'v2',
+    );
+    expect(find.text('Alfa Romeo Giulia (BB111BB)'), findsOneWidget);
+    await _fillValid(tester);
+    await _tapSubmit(tester, 'Add');
+    expect((launcher.result()! as VehicleService).vehicleId, 'v2');
   });
 
   testWidgets('the vehicle comes from the dropdown', (tester) async {

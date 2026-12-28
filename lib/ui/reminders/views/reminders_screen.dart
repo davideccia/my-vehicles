@@ -9,14 +9,16 @@ import '../../../utils/result.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/delete_confirmation_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/list_slivers.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/overdue_banner.dart';
 import '../../core/widgets/primary_action.dart';
+import '../../core/widgets/snack_bars.dart';
 import '../../core/widgets/vehicle_filter_chips.dart';
-import '../../services/views/list_layout.dart';
 import '../view_models/reminders_view_model.dart';
 import 'reminder_card.dart';
 import 'reminder_form.dart';
@@ -28,7 +30,7 @@ import 'reminder_form.dart';
 /// services one); the overdue banner when a listed reminder is overdue;
 /// the reminders a page at a time, loading the next page when the list end
 /// is reached. The FAB is hidden while the empty state carries the add
-/// action.
+/// action. A new reminder starts on the filtered vehicle.
 class RemindersScreen extends StatefulWidget {
   /// Creates the Promemoria screen driven by [viewModel].
   const RemindersScreen({required this.viewModel, super.key});
@@ -43,16 +45,13 @@ class RemindersScreen extends StatefulWidget {
 class _RemindersScreenState extends State<RemindersScreen> {
   RemindersViewModel get _vm => widget.viewModel;
 
-  /// The list length at the last [RemindersViewModel.loadMore] request, so
-  /// each page is asked for once.
-  int? _loadMoreRequestedAt;
-
   Future<void> _openForm([VehicleServiceReminder? reminder]) =>
       showReminderForm(
         context,
         vehicles: _vm.allVehicles,
         serviceTypes: _vm.serviceTypes,
         reminder: reminder,
+        vehicleId: _vm.vehicleFilter,
         onSubmit: reminder == null
             ? (value) => _run(_vm.add, value)
             : (value) => _run(_vm.edit, value),
@@ -70,18 +69,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     if (await showDeleteConfirmationDialog(context) != true) return;
     await _vm.delete.execute(reminder.id);
     if (!mounted || _vm.delete.result is! Error) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(context.l10n.errorUnknown)));
-  }
-
-  void _requestMore() {
-    final length = _vm.reminders.length;
-    if (_loadMoreRequestedAt == length) return;
-    _loadMoreRequestedAt = length;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _vm.loadMore();
-    });
+    showMessageSnackBar(context, context.l10n.errorUnknown);
   }
 
   bool get _showsEmptyAction =>
@@ -93,7 +81,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final layout = ListLayout.of(context);
     return ListenableBuilder(
       listenable: _vm,
       builder: (context, _) => Scaffold(
@@ -103,9 +90,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
           onPressed: _openForm,
           visible: !_showsEmptyAction,
         ),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final inset = layout.insetFor(constraints.maxWidth);
+        body: ContentInset(
+          builder: (context, inset) {
             return CustomScrollView(
               slivers: [
                 SliverAppBar(
@@ -131,10 +117,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       child: VehicleFilterChips(
                         vehicles: _vm.allVehicles,
                         selectedVehicleId: _vm.vehicleFilter,
-                        onSelected: (id) {
-                          _loadMoreRequestedAt = null;
-                          _vm.setVehicleFilter(id);
-                        },
+                        onSelected: _vm.setVehicleFilter,
                       ),
                     ),
                   ),
@@ -163,44 +146,29 @@ class _RemindersScreenState extends State<RemindersScreen> {
           onAction: _showsEmptyAction ? _openForm : null,
         );
       }
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Center(child: state),
-          ),
-        ),
-      ];
+      return [StateSliver(child: state)];
     }
     final reminders = _vm.reminders;
     final vehicles = {for (final v in _vm.allVehicles) v.id: v};
     final types = {for (final t in _vm.serviceTypes) t.id: t};
-    final hasMore = _vm.hasMore;
     return [
       if (_vm.anyOverdue)
         SliverPadding(
           padding: EdgeInsets.fromLTRB(inset, AppSpacing.sm, inset, 0),
           sliver: const SliverToBoxAdapter(child: OverdueBanner()),
         ),
-      SliverPadding(
+      PagedSliverList(
         padding: EdgeInsets.fromLTRB(
           inset,
           AppSpacing.md,
           inset,
-          MediaQuery.paddingOf(context).bottom + AppSpacing.fabClearance,
+          ContentLayout.of(context).listBottom(context),
         ),
-        sliver: SliverList.separated(
-          itemCount: reminders.length + (hasMore ? 1 : 0),
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-          itemBuilder: (context, index) {
-            if (index == reminders.length) {
-              _requestMore();
-              return const LoadingState.footer();
-            }
-            return _card(reminders[index], vehicles, types);
-          },
-        ),
+        itemCount: reminders.length,
+        hasMore: _vm.hasMore,
+        onLoadMore: _vm.loadMore,
+        itemBuilder: (context, index) =>
+            _card(reminders[index], vehicles, types),
       ),
     ];
   }

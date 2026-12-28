@@ -1,9 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/formatters.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../../domain/models/vehicle_refuel.dart';
 import '../../../routing/routes.dart';
@@ -13,11 +10,14 @@ import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/widgets/brand_mark.dart';
+import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/delete_confirmation_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/list_slivers.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/primary_action.dart';
+import '../../core/widgets/snack_bars.dart';
 import '../../core/widgets/vehicle_filter_chips.dart';
 import '../view_models/refuels_view_model.dart';
 import 'refuel_card.dart';
@@ -29,7 +29,8 @@ import 'refuel_form.dart';
 /// Adding goes through `RefuelsViewModel.add`: the form stays open and shows
 /// the error under the odometer when it is below the vehicle's highest
 /// reading, and closes on success. Edits save without the odometer check.
-/// Delete failures show the generic error in a snackbar.
+/// A new refuel starts on the filtered vehicle. Delete failures show the
+/// generic error in a snackbar.
 ///
 /// The list is centred with the content width of the window class (`07`
 /// §7); the next page loads when the paging footer comes into view.
@@ -40,32 +41,17 @@ class RefuelsScreen extends StatefulWidget {
   /// The screen's state and commands.
   final RefuelsViewModel viewModel;
 
-  /// The room left under the last card for the floating FAB (56dp + its
-  /// 16dp margin + 16dp gap) on compact windows.
-  static const double fabRoom = 88;
-
   @override
   State<RefuelsScreen> createState() => _RefuelsScreenState();
 }
 
 class _RefuelsScreenState extends State<RefuelsScreen> {
-  late Formatters _formatters;
-
-  /// The list length a next page was last requested for, so the footer
-  /// asks only once per page.
-  int? _loadMoreRequestedAt;
-
   RefuelsViewModel get _vm => widget.viewModel;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _formatters = Formatters(Localizations.localeOf(context).toLanguageTag());
-  }
 
   Future<void> _add() => showRefuelForm(
     context,
     vehicles: _vm.allVehicles,
+    vehicleId: _vm.vehicleFilter,
     onSubmit: (refuel) => _run(_vm.add, refuel),
   );
 
@@ -80,9 +66,7 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
     if (await showDeleteConfirmationDialog(context) != true) return;
     await _vm.delete.execute(refuel.id);
     if (!mounted || _vm.delete.result is! Error) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(context.l10n.errorUnknown)));
+    showMessageSnackBar(context, context.l10n.errorUnknown);
   }
 
   /// Runs [command] with [refuel] and hands its outcome to the form.
@@ -95,16 +79,6 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
       Error(:final error) => Result.error(error),
       _ => const Result.ok(null),
     };
-  }
-
-  void _requestMore() {
-    final length = _vm.refuels.length;
-    if (_loadMoreRequestedAt == length) return;
-    _loadMoreRequestedAt = length;
-    // Not during build: loading notifies the listeners synchronously.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _vm.loadMore();
-    });
   }
 
   @override
@@ -121,7 +95,7 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
             onPressed: _add,
             visible: state.showsFab,
           ),
-          body: _ContentWidth(
+          body: ContentInset(
             builder: (context, horizontal) => CustomScrollView(
               slivers: [
                 SliverAppBar.medium(
@@ -143,7 +117,7 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
                       ),
                     ),
                   ),
-                ..._body(context, state, horizontal),
+                _body(context, state, horizontal),
               ],
             ),
           ),
@@ -152,80 +126,60 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
     );
   }
 
-  List<Widget> _body(BuildContext context, _ListState state, double h) {
+  Widget _body(BuildContext context, _ListState state, double h) {
     final l10n = context.l10n;
-    Widget fill(Widget child) =>
-        SliverFillRemaining(hasScrollBody: false, child: child);
-    switch (state) {
-      case _ListState.error:
-        return [fill(ErrorState(message: l10n.refuelsLoadingError))];
-      case _ListState.loading:
-        return [fill(const LoadingState())];
-      case _ListState.noVehicles:
-        return [
-          fill(
-            EmptyState(
-              icon: AppIcons.vehicles,
-              illustration: const BrandSymbol(size: 88),
-              message: l10n.vehiclesEmpty,
-              actionLabel: l10n.actionAddVehicle,
-              onAction: () => context.go(Routes.vehicles),
-              primaryAction: true,
-            ),
-          ),
-        ];
-      case _ListState.empty:
-        return [
-          fill(
-            EmptyState(
-              icon: AppIcons.refuels,
-              message: l10n.refuelsEmpty,
-              actionLabel: l10n.actionAddRefuel,
-              onAction: _add,
-            ),
-          ),
-        ];
-      case _ListState.filteredEmpty:
-        return [
-          fill(EmptyState(icon: AppIcons.refuels, message: l10n.refuelsEmpty)),
-        ];
-      case _ListState.list:
-        return [_list(context, h)];
-    }
+    return switch (state) {
+      _ListState.list => _list(context, h),
+      _ListState.error => StateSliver(
+        child: ErrorState(message: l10n.refuelsLoadingError),
+      ),
+      _ListState.loading => const StateSliver(child: LoadingState()),
+      _ListState.noVehicles => StateSliver(
+        child: EmptyState(
+          icon: AppIcons.vehicles,
+          illustration: const BrandSymbol(size: 88),
+          message: l10n.vehiclesEmpty,
+          actionLabel: l10n.actionAddVehicle,
+          onAction: () => context.go(Routes.vehicles),
+          primaryAction: true,
+        ),
+      ),
+      _ListState.empty => StateSliver(
+        child: EmptyState(
+          icon: AppIcons.refuels,
+          message: l10n.refuelsEmpty,
+          actionLabel: l10n.actionAddRefuel,
+          onAction: _add,
+        ),
+      ),
+      _ListState.filteredEmpty => StateSliver(
+        child: EmptyState(icon: AppIcons.refuels, message: l10n.refuelsEmpty),
+      ),
+    };
   }
 
   Widget _list(BuildContext context, double horizontal) {
     final refuels = _vm.refuels;
-    final hasMore = _vm.hasMore;
     final vehicles = {for (final v in _vm.allVehicles) v.id: v};
     final labels = VehicleFilterChips.labelsFor(context.l10n, _vm.allVehicles);
-    final compact = MediaQuery.sizeOf(context).width < AppBreakpoints.medium;
-    final bottom =
-        MediaQuery.paddingOf(context).bottom +
-        (compact ? RefuelsScreen.fabRoom : AppSpacing.lg);
-    return SliverPadding(
+    final bottom = ContentLayout.of(context).listBottom(context);
+    return PagedSliverList(
       padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, bottom),
-      sliver: SliverList.separated(
-        itemCount: refuels.length + (hasMore ? 1 : 0),
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-        itemBuilder: (context, index) {
-          if (index == refuels.length) {
-            _requestMore();
-            return const LoadingState.footer();
-          }
-          final refuel = refuels[index];
-          final Vehicle? vehicle = vehicles[refuel.vehicleId];
-          return RefuelCard(
-            key: ValueKey(refuel.id),
-            refuel: refuel,
-            vehicle: vehicle,
-            vehicleLabel: labels[refuel.vehicleId],
-            formatters: _formatters,
-            onEdit: () => _edit(refuel),
-            onDelete: () => _delete(refuel),
-          );
-        },
-      ),
+      itemCount: refuels.length,
+      hasMore: _vm.hasMore,
+      onLoadMore: _vm.loadMore,
+      itemBuilder: (context, index) {
+        final refuel = refuels[index];
+        final Vehicle? vehicle = vehicles[refuel.vehicleId];
+        return RefuelCard(
+          key: ValueKey(refuel.id),
+          refuel: refuel,
+          vehicle: vehicle,
+          vehicleLabel: labels[refuel.vehicleId],
+          onEdit: () => _edit(refuel),
+          onDelete: () => _delete(refuel),
+        );
+      },
     );
   }
 }
@@ -258,34 +212,4 @@ enum _ListState {
 
   /// The filter is hidden only where it can't filter anything.
   bool get showsFilter => this != noVehicles && this != empty;
-}
-
-/// Gives its [builder] the horizontal list padding that centres the content
-/// at the width of the window class (`docs/07-design-system.md` §7):
-/// margin 16 on compact; 640 max and margin 24 on medium; 720 max on
-/// expanded; 840 max and gutters 32 from large.
-class _ContentWidth extends StatelessWidget {
-  const _ContentWidth({required this.builder});
-
-  final Widget Function(BuildContext context, double horizontal) builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final window = MediaQuery.sizeOf(context).width;
-    final (double? maxWidth, double margin) = switch (window) {
-      < AppBreakpoints.medium => (null, AppSpacing.lg),
-      < AppBreakpoints.expanded => (640, AppSpacing.xl),
-      < AppBreakpoints.large => (720, AppSpacing.xl),
-      _ => (840, AppSpacing.xxl),
-    };
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final horizontal = maxWidth == null
-            ? margin
-            : math.max(margin, (width - maxWidth) / 2);
-        return builder(context, horizontal);
-      },
-    );
-  }
 }

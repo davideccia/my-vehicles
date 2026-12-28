@@ -1,7 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/formatters.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../../domain/models/vehicle_service.dart';
 import '../../../domain/models/vehicle_service_type.dart';
@@ -11,17 +10,19 @@ import '../../../utils/result.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/delete_confirmation_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/list_slivers.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/overdue_banner.dart';
 import '../../core/widgets/primary_action.dart';
+import '../../core/widgets/snack_bars.dart';
 import '../../core/widgets/vehicle_filter_chips.dart';
 import '../../reminders/view_models/reminders_view_model.dart';
 import '../../reminders/views/reminder_card.dart';
 import '../view_models/services_view_model.dart';
-import 'list_layout.dart';
 import 'service_card.dart';
 import 'service_form.dart';
 
@@ -34,6 +35,8 @@ import 'service_form.dart';
 /// a time. From [AppBreakpoints.expanded] a 360dp supporting pane on the
 /// right summarises the reminders, overdue first, with links to Promemoria
 /// and Tipologie.
+///
+/// A new service starts on the filtered vehicle.
 ///
 /// The badge and the pane read [remindersViewModel] (all vehicles); without
 /// one they are left out. The screen loads every page of it, since both
@@ -63,12 +66,6 @@ class ServicesScreen extends StatefulWidget {
 class _ServicesScreenState extends State<ServicesScreen> {
   ServicesViewModel get _vm => widget.viewModel;
 
-  /// The list length at the last [ServicesViewModel.loadMore] request.
-  int? _loadMoreRequestedAt;
-
-  /// The reminders length at the last load-all request.
-  int? _remindersRequestedAt;
-
   @override
   void initState() {
     super.initState();
@@ -84,7 +81,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
     if (oldWidget.remindersViewModel != widget.remindersViewModel) {
       oldWidget.remindersViewModel?.removeListener(_loadAllReminders);
       widget.remindersViewModel?.addListener(_loadAllReminders);
-      _remindersRequestedAt = null;
       _loadAllReminders();
     }
   }
@@ -95,21 +91,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
     super.dispose();
   }
 
-  /// Asks for the next reminders page until none are left, once per page.
-  void _loadAllReminders() {
-    final reminders = widget.remindersViewModel;
-    if (reminders == null || reminders.loading || !reminders.hasMore) return;
-    final length = reminders.reminders.length;
-    if (_remindersRequestedAt == length) return;
-    _remindersRequestedAt = length;
-    reminders.loadMore();
-  }
+  /// Asks for the next reminders page after each one, until none are left
+  /// (repeat calls while a page loads are ignored).
+  void _loadAllReminders() => widget.remindersViewModel?.loadMore();
 
   Future<void> _openForm([VehicleService? service]) => showServiceForm(
     context,
     vehicles: _vm.allVehicles,
     serviceTypes: _vm.serviceTypes,
     service: service,
+    vehicleId: _vm.vehicleFilter,
     onSubmit: service == null
         ? (value) => _run(_vm.add, value)
         : (value) => _run(_vm.edit, value),
@@ -127,18 +118,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     if (await showDeleteConfirmationDialog(context) != true) return;
     await _vm.delete.execute(service.id);
     if (!mounted || _vm.delete.result is! Error) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(context.l10n.errorUnknown)));
-  }
-
-  void _requestMore() {
-    final length = _vm.services.length;
-    if (_loadMoreRequestedAt == length) return;
-    _loadMoreRequestedAt = length;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _vm.loadMore();
-    });
+    showMessageSnackBar(context, context.l10n.errorUnknown);
   }
 
   bool get _showsEmptyAction =>
@@ -150,17 +130,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final windowWidth = MediaQuery.sizeOf(context).width;
-    final layout = ListLayout.forWindow(windowWidth);
     final reminders = widget.remindersViewModel;
-    final showPane = windowWidth >= AppBreakpoints.expanded;
+    final showPane = ContentLayout.of(context).expanded;
     return ListenableBuilder(
       listenable: Listenable.merge([_vm, ?reminders]),
       builder: (context, _) {
-        final list = LayoutBuilder(
-          builder: (context, constraints) =>
-              _list(context, layout.insetFor(constraints.maxWidth)),
-        );
+        final list = ContentInset(builder: _list);
         return Scaffold(
           floatingActionButton: PrimaryActionFab(
             icon: AppIcons.add,
@@ -200,10 +175,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
               child: VehicleFilterChips(
                 vehicles: _vm.allVehicles,
                 selectedVehicleId: _vm.vehicleFilter,
-                onSelected: (id) {
-                  _loadMoreRequestedAt = null;
-                  _vm.setVehicleFilter(id);
-                },
+                onSelected: _vm.setVehicleFilter,
               ),
             ),
           ),
@@ -273,57 +245,35 @@ class _ServicesScreenState extends State<ServicesScreen> {
           onAction: _showsEmptyAction ? _openForm : null,
         );
       }
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Center(child: state),
-          ),
-        ),
-      ];
+      return [StateSliver(child: state)];
     }
-    final formatters = Formatters(Localizations.localeOf(context).toString());
     final vehicles = {for (final v in _vm.allVehicles) v.id: v};
     final types = {for (final t in _vm.serviceTypes) t.id: t};
-    final hasMore = _vm.hasMore;
     return [
-      SliverPadding(
+      PagedSliverList(
         padding: EdgeInsets.fromLTRB(
           inset,
           AppSpacing.md,
           inset,
-          MediaQuery.paddingOf(context).bottom + AppSpacing.fabClearance,
+          ContentLayout.of(context).listBottom(context),
         ),
-        sliver: SliverList.separated(
-          itemCount: services.length + (hasMore ? 1 : 0),
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-          itemBuilder: (context, index) {
-            if (index == services.length) {
-              _requestMore();
-              return const LoadingState.footer();
-            }
-            return _card(services[index], vehicles, types, formatters);
-          },
-        ),
+        itemCount: services.length,
+        hasMore: _vm.hasMore,
+        onLoadMore: _vm.loadMore,
+        itemBuilder: (context, index) {
+          final service = services[index];
+          return ServiceCard(
+            key: ValueKey(service.id),
+            service: service,
+            vehicle: vehicles[service.vehicleId],
+            serviceType: types[service.vehicleServiceTypeId],
+            onEdit: () => _openForm(service),
+            onDelete: () => _delete(service),
+          );
+        },
       ),
     ];
   }
-
-  Widget _card(
-    VehicleService service,
-    Map<String, Vehicle> vehicles,
-    Map<String, VehicleServiceType> types,
-    Formatters formatters,
-  ) => ServiceCard(
-    key: ValueKey(service.id),
-    service: service,
-    vehicle: vehicles[service.vehicleId],
-    serviceType: types[service.vehicleServiceTypeId],
-    formatters: formatters,
-    onEdit: () => _openForm(service),
-    onDelete: () => _delete(service),
-  );
 }
 
 /// The reminders summary beside the services list on expanded windows

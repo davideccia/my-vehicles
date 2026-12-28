@@ -104,4 +104,37 @@ void main() {
     expect(size.width, greaterThanOrEqualTo(48));
     expect(size.height, greaterThanOrEqualTo(48));
   });
+
+  testWidgets('no overflow on a 320dp phone at 2x text', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pumpInApp(
+      tester,
+      RecordCard(
+        leading: const SizedBox.square(dimension: 40),
+        title: const Text('Fiat Panda'),
+        subtitle: const Text('21/12/2026 · 48.210 km'),
+        figure: '€12345,67',
+        secondaryFigure: '132,40 L',
+        editLabel: 'Modifica rifornimento',
+        onEdit: () {},
+        onDelete: () {},
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final header = tester.getSize(find.byType(LayoutBuilder).first).width;
+    for (final figure in tester.widgetList(find.byType(FittedBox))) {
+      expect(
+        tester.getSize(find.byWidget(figure)).width,
+        lessThanOrEqualTo(header * RecordCard.maxFigureFraction),
+      );
+    }
+    expect(tester.getSize(find.text('Fiat Panda')).width, greaterThan(0));
+  });
 }

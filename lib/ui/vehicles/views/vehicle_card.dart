@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/formatters.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
@@ -24,7 +23,6 @@ class VehicleCard extends StatelessWidget {
     required this.currentOdometer,
     required this.refuelCount,
     required this.serviceCount,
-    required this.formatters,
     required this.onEdit,
     required this.onDelete,
     super.key,
@@ -42,9 +40,6 @@ class VehicleCard extends StatelessWidget {
   /// The number of services of [vehicle].
   final int serviceCount;
 
-  /// The display formats of the app locale.
-  final Formatters formatters;
-
   /// Called when the card or the menu's Modifica is tapped.
   final VoidCallback onEdit;
 
@@ -56,6 +51,7 @@ class VehicleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final formatters = context.formatters;
     final l10n = context.l10n;
     final odometer = currentOdometer;
     return RecordCard(

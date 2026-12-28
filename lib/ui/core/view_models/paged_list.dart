@@ -39,6 +39,13 @@ class PagedList<T> {
   /// Whether the first page of the current query hasn't arrived yet.
   bool get loading => _loading;
 
+  bool _loadingMore = false;
+
+  /// Whether a [loadMore] page hasn't arrived yet; further [loadMore] calls
+  /// are ignored until it does. A failure ends it too, and clears [hasMore]
+  /// until the next emission or [watch].
+  bool get loadingMore => _loadingMore;
+
   bool _hasMore = false;
 
   /// Whether the last emission filled the limit, so more rows may exist.
@@ -54,15 +61,18 @@ class PagedList<T> {
     _watch = watch;
     _items = const [];
     _loading = true;
+    _loadingMore = false;
     _hasMore = false;
     _error = null;
     _subscribe(pageSize);
   }
 
-  /// Extends the limit by one page; ignored while loading or when no more
-  /// rows exist.
+  /// Extends the limit by one page; ignored while the first page or a
+  /// previous [loadMore] page is loading, or when no more rows exist, so
+  /// views may call it on every scroll or footer build.
   void loadMore() {
-    if (_disposed || _loading || !_hasMore) return;
+    if (_disposed || _loading || _loadingMore || !_hasMore) return;
+    _loadingMore = true;
     _subscribe(_limit + pageSize);
   }
 
@@ -81,12 +91,17 @@ class PagedList<T> {
       (rows) {
         _items = List.unmodifiable(rows);
         _loading = false;
+        _loadingMore = false;
         _hasMore = rows.length >= limit;
         _error = null;
         _onChanged();
       },
       onError: (Object error) {
         _loading = false;
+        _loadingMore = false;
+        // Stop paging: views call loadMore from the paging footer, so a
+        // query that keeps failing would otherwise be retried forever.
+        _hasMore = false;
         _error = error;
         _onChanged();
       },

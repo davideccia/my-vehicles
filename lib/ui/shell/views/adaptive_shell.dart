@@ -23,7 +23,10 @@ import 'app_destination.dart';
 /// an [IndexedStack] (inactive ones offstage, tickers off) so every tab
 /// keeps its state. Each branch gets its own [PrimaryActionSlot] through a
 /// [PrimaryActionScope]: screens publish their action with
-/// [PrimaryActionFab] and never talk to the shell directly.
+/// [PrimaryActionFab] and never talk to the shell directly. Each branch
+/// also gets its own [ScaffoldMessenger], so `ScaffoldMessenger.of(context)`
+/// in a screen shows the snackbar in the screen's own [Scaffold], above its
+/// FAB, instead of in the shell's.
 ///
 /// Tapping the current tab again returns that branch to its initial
 /// location (e.g. from Tipologie back to Manutenzioni).
@@ -81,7 +84,13 @@ class _AdaptiveShellState extends State<AdaptiveShell> {
               offstage: index != _currentIndex,
               child: TickerMode(
                 enabled: index == _currentIndex,
-                child: PrimaryActionScope(slot: _slots[index], child: child),
+                child: PrimaryActionScope(
+                  slot: _slots[index],
+                  // Snackbars of a branch's screens float in that screen's
+                  // Scaffold (moving its FAB up, `07` §6.10), not in the
+                  // shell's.
+                  child: ScaffoldMessenger(child: child),
+                ),
               ),
             ),
         ],

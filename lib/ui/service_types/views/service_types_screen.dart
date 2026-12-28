@@ -8,14 +8,16 @@ import '../../../utils/result.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/delete_confirmation_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/list_slivers.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/primary_action.dart';
 import '../../core/widgets/record_card.dart';
 import '../../core/widgets/service_type_icon_tile.dart';
-import '../../services/views/list_layout.dart';
+import '../../core/widgets/snack_bars.dart';
 import '../view_models/service_types_view_model.dart';
 import 'service_type_form.dart';
 
@@ -67,16 +69,14 @@ class ServiceTypesScreen extends StatelessWidget {
           l10n.errorServiceTypeHasServiceReminders,
         _ => l10n.errorUnknown,
       };
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
+      showMessageSnackBar(context, message);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final layout = ListLayout.of(context);
+    final layout = ContentLayout.of(context);
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
@@ -90,9 +90,8 @@ class ServiceTypesScreen extends StatelessWidget {
             onPressed: () => _openForm(context),
             visible: !isEmpty,
           ),
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              final inset = layout.insetFor(constraints.maxWidth);
+          body: ContentInset(
+            builder: (context, inset) {
               return CustomScrollView(
                 slivers: [
                   SliverAppBar(
@@ -108,49 +107,39 @@ class ServiceTypesScreen extends StatelessWidget {
                     ),
                   ),
                   if (types.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Center(
-                          child: viewModel.error != null
-                              ? ErrorState(message: l10n.errorUnknown)
-                              : viewModel.loading
-                              ? const LoadingState()
-                              : EmptyState(
-                                  icon: AppIcons.serviceTypes,
-                                  message: l10n.serviceTypesEmpty,
-                                  actionLabel: l10n.actionAddServiceType,
-                                  onAction: () => _openForm(context),
-                                ),
-                        ),
-                      ),
+                    StateSliver(
+                      child: viewModel.error != null
+                          ? ErrorState(message: l10n.errorUnknown)
+                          : viewModel.loading
+                          ? const LoadingState()
+                          : EmptyState(
+                              icon: AppIcons.serviceTypes,
+                              message: l10n.serviceTypesEmpty,
+                              actionLabel: l10n.actionAddServiceType,
+                              onAction: () => _openForm(context),
+                            ),
                     )
                   else
-                    SliverPadding(
+                    PagedSliverList(
                       padding: EdgeInsets.fromLTRB(
                         inset,
                         AppSpacing.sm,
                         inset,
-                        MediaQuery.paddingOf(context).bottom +
-                            AppSpacing.fabClearance,
+                        layout.listBottom(context),
                       ),
-                      sliver: SliverList.separated(
-                        itemCount: types.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.sm),
-                        itemBuilder: (context, index) {
-                          final type = types[index];
-                          return RecordCard(
-                            key: ValueKey(type.id),
-                            leading: ServiceTypeIconTile(iconKey: type.icon),
-                            title: Text(type.label),
-                            editLabel: l10n.cdEditServiceType,
-                            onEdit: () => _openForm(context, type),
-                            onDelete: () => _delete(context, type),
-                          );
-                        },
-                      ),
+                      spacing: AppSpacing.sm,
+                      itemCount: types.length,
+                      itemBuilder: (context, index) {
+                        final type = types[index];
+                        return RecordCard(
+                          key: ValueKey(type.id),
+                          leading: ServiceTypeIconTile(iconKey: type.icon),
+                          title: Text(type.label),
+                          editLabel: l10n.cdEditServiceType,
+                          onEdit: () => _openForm(context, type),
+                          onDelete: () => _delete(context, type),
+                        );
+                      },
                     ),
                 ],
               );

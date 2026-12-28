@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/domain/formatters.dart';
 import 'package:my_vehicles/ui/core/l10n/l10n.dart';
 
 /// Pumps an app in [locale] and returns the strings seen by a descendant.
@@ -65,5 +66,30 @@ void main() {
       'Fiat Panda (AB123CD)',
     );
     expect(find.text('Tank level: 50%'), findsOneWidget);
+  });
+
+  testWidgets('context.formatters follows the app locale', (tester) async {
+    Future<Formatters> formattersIn(Locale locale) async {
+      late Formatters formatters;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Builder(
+            builder: (context) {
+              formatters = context.formatters;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      return formatters;
+    }
+
+    final it = await formattersIn(const Locale('it'));
+    expect(it.money(1.5), '€1,50');
+    expect(await formattersIn(const Locale('it')), same(it));
+    expect((await formattersIn(const Locale('en'))).money(1.5), '€1.50');
   });
 }

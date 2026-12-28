@@ -4,6 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/routing/routes.dart';
 import 'package:my_vehicles/ui/core/widgets/empty_state.dart';
+import 'package:my_vehicles/ui/core/widgets/record_dropdowns.dart';
 import 'package:my_vehicles/ui/core/widgets/vehicle_filter_chips.dart';
 import 'package:my_vehicles/ui/reminders/view_models/reminders_view_model.dart';
 import 'package:my_vehicles/ui/reminders/views/reminder_card.dart';
@@ -142,6 +143,29 @@ void main() {
       findsNothing,
     );
     expect(find.byType(FloatingActionButton), findsOneWidget);
+  });
+
+  testWidgets('a new service starts on the filtered vehicle', (tester) async {
+    await fixture.addVehicle();
+    final golf = await fixture.addVehicle(
+      plate: 'BB111BB',
+      brand: 'Volkswagen',
+      model: 'Golf',
+    );
+    await fixture.addType('Tagliando');
+    await pumpScreen(tester);
+
+    await tester.ensureVisible(inFilter('Volkswagen Golf'));
+    await tester.pumpAndSettle();
+    await tester.tap(inFilter('Volkswagen Golf'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<VehicleDropdown>(find.byType(VehicleDropdown)).selectedId,
+      golf.id,
+    );
   });
 
   testWidgets('the services filter leaves the reminders filter alone', (

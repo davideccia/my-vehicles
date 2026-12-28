@@ -12,6 +12,14 @@ import '../vehicle_colors.dart';
 import 'color_dot.dart';
 import 'labeled_dropdown.dart';
 
+/// The vehicle a new record's form starts on: [preferred] (e.g. the
+/// screen's vehicle filter) when it is one of [vehicles], else the first
+/// vehicle, else `''`.
+String initialVehicleId(List<Vehicle> vehicles, String? preferred) =>
+    vehicles.any((v) => v.id == preferred)
+    ? preferred!
+    : vehicles.firstOrNull?.id ?? '';
+
 /// The vehicle select of the record forms: `Brand Model
 /// (PLATE)` entries led by the vehicle's 12dp colour dot.
 class VehicleDropdown extends StatelessWidget {

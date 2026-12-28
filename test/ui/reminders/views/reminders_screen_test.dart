@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/ui/core/widgets/overdue_banner.dart';
+import 'package:my_vehicles/ui/core/widgets/record_dropdowns.dart';
 import 'package:my_vehicles/ui/core/widgets/vehicle_filter_chips.dart';
 import 'package:my_vehicles/ui/reminders/view_models/reminders_view_model.dart';
 import 'package:my_vehicles/ui/reminders/views/reminder_card.dart';
@@ -105,6 +106,29 @@ void main() {
     expect(
       find.descendant(of: card, matching: find.byIcon(Symbols.build_rounded)),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('a new reminder starts on the filtered vehicle', (tester) async {
+    await fixture.addVehicle();
+    final golf = await fixture.addVehicle(
+      plate: 'BB111BB',
+      brand: 'Volkswagen',
+      model: 'Golf',
+    );
+    await fixture.addType('Cambio olio');
+    await pumpScreen(tester);
+
+    await tester.ensureVisible(inFilter('Volkswagen Golf'));
+    await tester.pumpAndSettle();
+    await tester.tap(inFilter('Volkswagen Golf'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<VehicleDropdown>(find.byType(VehicleDropdown)).selectedId,
+      golf.id,
     );
   });
 

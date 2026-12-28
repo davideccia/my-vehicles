@@ -66,6 +66,10 @@ class RecordCard extends StatelessWidget {
   /// The card outline colour, or null for the theme's `outlineVariant`.
   final Color? borderColor;
 
+  /// The largest share of the header width the figures take; beyond it
+  /// they scale down.
+  static const double maxFigureFraction = 0.4;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -96,55 +100,64 @@ class RecordCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    if (leading case final leading?) ...[
-                      leading,
-                      const SizedBox(width: AppSpacing.md),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          DefaultTextStyle.merge(
-                            style: text.titleMedium,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            child: title,
-                          ),
-                          if (subtitle case final subtitle?)
+                LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    children: [
+                      if (leading case final leading?) ...[
+                        leading,
+                        const SizedBox(width: AppSpacing.md),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             DefaultTextStyle.merge(
-                              style: text.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
+                              style: text.titleMedium,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              child: title,
+                            ),
+                            if (subtitle case final subtitle?)
+                              DefaultTextStyle.merge(
+                                style: text.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                                child: subtitle,
                               ),
-                              child: subtitle,
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    if (figureText != null || secondary != null) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          if (figureText != null)
-                            Text(
-                              figureText,
-                              style: AppTextStyles.figureMedium,
-                              textAlign: TextAlign.end,
-                            ),
-                          if (secondary != null)
-                            Text(
-                              secondary,
-                              style: AppTextStyles.tabular(text.bodySmall!)
-                                  .copyWith(color: scheme.onSurfaceVariant),
-                              textAlign: TextAlign.end,
-                            ),
-                        ],
-                      ),
+                      if (figureText != null || secondary != null) ...[
+                        const SizedBox(width: AppSpacing.sm),
+                        // The title keeps priority: the figures get at most
+                        // [maxFigureFraction] of the header and scale down
+                        // to fit it (large text on narrow phones), so
+                        // amounts never break mid-number.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth * maxFigureFraction,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              if (figureText != null)
+                                _Figure(
+                                  figureText,
+                                  style: AppTextStyles.figureMedium,
+                                ),
+                              if (secondary != null)
+                                _Figure(
+                                  secondary,
+                                  style: AppTextStyles.tabular(text.bodySmall!)
+                                      .copyWith(color: scheme.onSurfaceVariant),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      _RecordMenu(onEdit: onEdit, onDelete: onDelete),
                     ],
-                    _RecordMenu(onEdit: onEdit, onDelete: onDelete),
-                  ],
+                  ),
                 ),
                 if (children.isNotEmpty)
                   Padding(
@@ -165,6 +178,21 @@ class RecordCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One end-aligned figure line, scaled down when it does not fit.
+class _Figure extends StatelessWidget {
+  const _Figure(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerEnd,
+    child: Text(text, style: style, maxLines: 1, textAlign: TextAlign.end),
+  );
 }
 
 /// The `⋮` button and its Modifica / Elimina menu.

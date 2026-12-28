@@ -10,18 +10,19 @@ import '../../core/widgets/adaptive_form.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/record_dropdowns.dart';
 
-/// Shows the add/edit service reminder form; completes with the saved
-/// reminder, or null when cancelled.
+/// Shows the add/edit service reminder form; completes with the saved reminder,
+/// or null when cancelled.
 ///
-/// [reminder] null adds (the result has an empty id), otherwise edits it
-/// (the result keeps its id). [vehicles] and [serviceTypes] are the
-/// dropdown choices. See [ReminderForm.onSubmit] for saving inside the
-/// form.
+/// [reminder] null adds (the result has an empty id), otherwise edits it (the
+/// result keeps its id); a new one starts on [vehicleId] when given. [vehicles]
+/// and [serviceTypes] are the dropdown choices. See [ReminderForm.onSubmit] for
+/// saving inside the form.
 Future<VehicleServiceReminder?> showReminderForm(
   BuildContext context, {
   required List<Vehicle> vehicles,
   required List<VehicleServiceType> serviceTypes,
   VehicleServiceReminder? reminder,
+  String? vehicleId,
   FormSubmitCallback<VehicleServiceReminder>? onSubmit,
 }) => showAdaptiveForm<VehicleServiceReminder>(
   context,
@@ -29,6 +30,7 @@ Future<VehicleServiceReminder?> showReminderForm(
     vehicles: vehicles,
     serviceTypes: serviceTypes,
     reminder: reminder,
+    vehicleId: vehicleId,
     onSubmit: onSubmit,
   ),
 );
@@ -46,6 +48,7 @@ class ReminderForm extends StatefulWidget {
     required this.vehicles,
     required this.serviceTypes,
     this.reminder,
+    this.vehicleId,
     this.onSubmit,
     this.validator = const ReminderFormValidator(),
     super.key,
@@ -59,6 +62,10 @@ class ReminderForm extends StatefulWidget {
 
   /// The edited reminder, or null to add one.
   final VehicleServiceReminder? reminder;
+
+  /// The vehicle a new reminder starts on (e.g. the screen's vehicle filter);
+  /// ignored when editing or when not among [vehicles].
+  final String? vehicleId;
 
   /// Saves the reminder with the form still open; null to close with it
   /// right away and let the caller save.
@@ -76,7 +83,7 @@ class _ReminderFormState extends State<ReminderForm>
   late ReminderFormInput _input = switch (widget.reminder) {
     final reminder? => ReminderFormInput.fromReminder(reminder),
     null => ReminderFormInput(
-      vehicleId: widget.vehicles.firstOrNull?.id ?? '',
+      vehicleId: initialVehicleId(widget.vehicles, widget.vehicleId),
       vehicleServiceTypeId: widget.serviceTypes.firstOrNull?.id ?? '',
     ),
   };

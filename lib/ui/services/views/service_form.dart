@@ -11,17 +11,19 @@ import '../../core/widgets/adaptive_form.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/record_dropdowns.dart';
 
-/// Shows the add/edit service form; completes with the saved service, or
-/// null when cancelled.
+/// Shows the add/edit service form; completes with the saved service, or null
+/// when cancelled.
 ///
-/// [service] null adds (the result has an empty id), otherwise edits it
-/// (the result keeps its id). [vehicles] and [serviceTypes] are the
-/// dropdown choices. See [ServiceForm.onSubmit] for saving inside the form.
+/// [service] null adds (the result has an empty id), otherwise edits it (the
+/// result keeps its id); a new one starts on [vehicleId] when given. [vehicles]
+/// and [serviceTypes] are the dropdown choices. See [ServiceForm.onSubmit] for
+/// saving inside the form.
 Future<VehicleService?> showServiceForm(
   BuildContext context, {
   required List<Vehicle> vehicles,
   required List<VehicleServiceType> serviceTypes,
   VehicleService? service,
+  String? vehicleId,
   FormSubmitCallback<VehicleService>? onSubmit,
 }) => showAdaptiveForm<VehicleService>(
   context,
@@ -29,6 +31,7 @@ Future<VehicleService?> showServiceForm(
     vehicles: vehicles,
     serviceTypes: serviceTypes,
     service: service,
+    vehicleId: vehicleId,
     onSubmit: onSubmit,
   ),
 );
@@ -47,6 +50,7 @@ class ServiceForm extends StatefulWidget {
     required this.vehicles,
     required this.serviceTypes,
     this.service,
+    this.vehicleId,
     this.onSubmit,
     this.validator = const ServiceFormValidator(),
     this.clock = DateTime.now,
@@ -61,6 +65,10 @@ class ServiceForm extends StatefulWidget {
 
   /// The edited service, or null to add one.
   final VehicleService? service;
+
+  /// The vehicle a new service starts on (e.g. the screen's vehicle filter);
+  /// ignored when editing or when not among [vehicles].
+  final String? vehicleId;
 
   /// Saves the service with the form still open; null to close with it
   /// right away and let the caller save.
@@ -82,7 +90,7 @@ class _ServiceFormState extends State<ServiceForm>
     final service? => ServiceFormInput.fromService(service),
     null => ServiceFormInput(
       date: _today(widget.clock()),
-      vehicleId: widget.vehicles.firstOrNull?.id ?? '',
+      vehicleId: initialVehicleId(widget.vehicles, widget.vehicleId),
       vehicleServiceTypeId: widget.serviceTypes.firstOrNull?.id ?? '',
     ),
   };

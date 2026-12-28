@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/formatters.dart';
 import '../../../domain/models/fuel_unit.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../../domain/models/vehicle_refuel.dart';
@@ -25,7 +24,6 @@ class RefuelCard extends StatelessWidget {
     required this.refuel,
     required this.vehicle,
     required this.vehicleLabel,
-    required this.formatters,
     required this.onEdit,
     required this.onDelete,
     super.key,
@@ -40,9 +38,6 @@ class RefuelCard extends StatelessWidget {
   /// The vehicle's short label; null falls back to the raw vehicle id.
   final String? vehicleLabel;
 
-  /// The display formats of the app locale.
-  final Formatters formatters;
-
   /// Opens the edit form.
   final VoidCallback onEdit;
 
@@ -51,6 +46,7 @@ class RefuelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final formatters = context.formatters;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final unit = (vehicle?.fuelUnit ?? FuelUnit.liters).physicalUnit;

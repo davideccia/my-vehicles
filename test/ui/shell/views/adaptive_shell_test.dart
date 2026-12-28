@@ -63,6 +63,11 @@ class _TabPageState extends State<_TabPage> {
           onPressed: () => context.go('/tab${widget.index}/sub'),
           child: Text('open sub ${widget.index}'),
         ),
+        TextButton(
+          onPressed: () => ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('snack ${widget.index}'))),
+          child: Text('snack ${widget.index}'),
+        ),
       ],
     ),
   );
@@ -245,6 +250,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(FloatingActionButton), findsNothing);
     });
+
+    testWidgets(
+      'a screen\'s snackbar floats in its Scaffold, clear of its FAB',
+      (tester) async {
+        _setWidth(tester, 400);
+        await _pumpShell(tester);
+        final fab = find.byType(FloatingActionButton);
+
+        await tester.tap(find.widgetWithText(TextButton, 'snack 0'));
+        await tester.pumpAndSettle();
+
+        final snackBar = find.byType(SnackBar);
+        expect(snackBar, findsOneWidget);
+        // Inside the tab page's Scaffold, not the shell's.
+        expect(
+          find.ancestor(of: snackBar, matching: find.byType(_TabPage)),
+          findsOneWidget,
+        );
+        // The Scaffold keeps them apart (the floating snackbar sits above
+        // the FAB); in the shell's Scaffold it would cover the FAB.
+        expect(tester.getRect(fab).overlaps(tester.getRect(snackBar)), isFalse);
+        // Above the navigation bar.
+        expect(
+          tester.getBottomLeft(snackBar).dy,
+          lessThanOrEqualTo(tester.getTopLeft(find.byType(NavigationBar)).dy),
+        );
+      },
+    );
   });
 
   group('medium (800dp)', () {

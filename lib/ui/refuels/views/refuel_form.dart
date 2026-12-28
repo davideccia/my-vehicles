@@ -17,17 +17,23 @@ import '../../core/widgets/toggle_row.dart';
 /// when cancelled.
 ///
 /// [refuel] null adds (the result has an empty id), otherwise edits it (the
-/// result keeps its id). [vehicles] are the choices of the vehicle field.
-/// See [RefuelForm.onSubmit] for saving inside the form.
+/// result keeps its id); a new one starts on [vehicleId] when given. [vehicles]
+/// are the choices of the vehicle field. See [RefuelForm.onSubmit] for saving
+/// inside the form.
 Future<VehicleRefuel?> showRefuelForm(
   BuildContext context, {
   required List<Vehicle> vehicles,
   VehicleRefuel? refuel,
+  String? vehicleId,
   FormSubmitCallback<VehicleRefuel>? onSubmit,
 }) => showAdaptiveForm<VehicleRefuel>(
   context,
-  builder: (_) =>
-      RefuelForm(vehicles: vehicles, refuel: refuel, onSubmit: onSubmit),
+  builder: (_) => RefuelForm(
+    vehicles: vehicles,
+    refuel: refuel,
+    vehicleId: vehicleId,
+    onSubmit: onSubmit,
+  ),
 );
 
 /// The refuel form (`docs/04-ui.md` §3.2): vehicle, date, unit and total
@@ -44,6 +50,7 @@ class RefuelForm extends StatefulWidget {
   const RefuelForm({
     required this.vehicles,
     this.refuel,
+    this.vehicleId,
     this.onSubmit,
     this.validator = const RefuelFormValidator(),
     this.now = DateTime.now,
@@ -55,6 +62,10 @@ class RefuelForm extends StatefulWidget {
 
   /// The edited refuel, or null to add one.
   final VehicleRefuel? refuel;
+
+  /// The vehicle a new refuel starts on (e.g. the screen's vehicle filter);
+  /// ignored when editing or when not among [vehicles].
+  final String? vehicleId;
 
   /// Saves the refuel with the form still open; null to close with it
   /// right away and let the caller save.
@@ -79,7 +90,7 @@ class _RefuelFormState extends State<RefuelForm>
     final refuel? => RefuelFormInput.fromRefuel(refuel),
     null => RefuelFormInput(
       date: _today(widget.now()),
-      vehicleId: widget.vehicles.firstOrNull?.id ?? '',
+      vehicleId: initialVehicleId(widget.vehicles, widget.vehicleId),
     ),
   };
 

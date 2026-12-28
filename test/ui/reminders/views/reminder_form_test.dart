@@ -57,6 +57,7 @@ Future<_Launcher> _open(
   WidgetTester tester, {
   VehicleServiceReminder? reminder,
   List<Vehicle> vehicles = const [_vehicle],
+  String? vehicleId,
   List<VehicleServiceType> serviceTypes = const [_serviceType],
   FormSubmitCallback<VehicleServiceReminder>? onSubmit,
   Locale locale = const Locale('en'),
@@ -68,6 +69,7 @@ Future<_Launcher> _open(
       vehicles: vehicles,
       serviceTypes: serviceTypes,
       reminder: reminder,
+      vehicleId: vehicleId,
       onSubmit: onSubmit,
     ),
     locale: locale,
@@ -86,6 +88,18 @@ Future<void> _tapSubmit(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('a new reminder starts on the given vehicleId', (tester) async {
+    final launcher = await _open(
+      tester,
+      vehicles: const [_vehicle, _vehicle2],
+      vehicleId: 'v2',
+    );
+    expect(find.text('Alfa Romeo Giulia (BB111BB)'), findsOneWidget);
+    await tester.enterText(_every, '10000');
+    await _tapSubmit(tester, 'Add');
+    expect((launcher.result()! as VehicleServiceReminder).vehicleId, 'v2');
+  });
+
   group('port of Kotlin VehicleServiceReminderFormDialogTest', () {
     testWidgets('add mode shows the add title', (tester) async {
       await _open(tester);

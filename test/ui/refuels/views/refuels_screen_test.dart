@@ -18,6 +18,7 @@ import 'package:my_vehicles/ui/core/vehicle_colors.dart';
 import 'package:my_vehicles/ui/core/widgets/color_dot.dart';
 import 'package:my_vehicles/ui/core/widgets/loading_state.dart';
 import 'package:my_vehicles/ui/core/widgets/record_card.dart';
+import 'package:my_vehicles/ui/core/widgets/record_dropdowns.dart';
 import 'package:my_vehicles/ui/core/widgets/tank_gauge.dart';
 import 'package:my_vehicles/ui/core/widgets/vehicle_avatar.dart';
 import 'package:my_vehicles/ui/refuels/view_models/refuels_view_model.dart';
@@ -337,6 +338,18 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Add refuel'), findsNothing);
       expect(fab(), findsOneWidget);
       expect(chip('All vehicles'), findsOneWidget);
+    });
+
+    testWidgets('a new refuel starts on the filtered vehicle', (tester) async {
+      await pumpScreen(tester, rows: [_refuel('r1')]);
+      await tapAndSettle(tester, chip('Volkswagen Golf'));
+
+      await tapAndSettle(tester, fab());
+
+      expect(
+        tester.widget<VehicleDropdown>(find.byType(VehicleDropdown)).selectedId,
+        'v2',
+      );
     });
   });
 

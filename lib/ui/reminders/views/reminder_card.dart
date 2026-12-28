@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/formatters.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../../domain/models/vehicle_service_reminder.dart';
 import '../../../domain/models/vehicle_service_type.dart';
@@ -78,7 +77,7 @@ class ReminderCard extends StatelessWidget {
         ReminderProgressBar(progress: progress, everyKm: reminder.every),
         if (lastDate != null)
           Text(
-            '${l10n.reminderLastServicePrefix} ${formatDate(lastDate)}',
+            '${l10n.reminderLastServicePrefix} ${context.formatters.date(lastDate)}',
             style: theme.textTheme.bodySmall,
           ),
       ],

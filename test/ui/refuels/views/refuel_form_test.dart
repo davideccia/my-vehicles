@@ -49,6 +49,7 @@ Future<_Launcher> _open(
   WidgetTester tester, {
   VehicleRefuel? refuel,
   List<Vehicle> vehicles = const [_vehicle],
+  String? vehicleId,
   FormSubmitCallback<VehicleRefuel>? onSubmit,
   Locale locale = const Locale('en'),
 }) async {
@@ -59,6 +60,7 @@ Future<_Launcher> _open(
       builder: (_) => RefuelForm(
         vehicles: vehicles,
         refuel: refuel,
+        vehicleId: vehicleId,
         onSubmit: onSubmit,
         now: () => DateTime(2026, 6, 1, 15, 30),
       ),
@@ -267,6 +269,31 @@ void main() {
     await _fillValid(tester);
     await _tapSubmit(tester, 'Add');
     expect((launcher.result()! as VehicleRefuel).vehicleId, 'v2');
+  });
+
+  testWidgets('a new refuel starts on the given vehicleId', (tester) async {
+    final launcher = await _open(
+      tester,
+      vehicles: const [_vehicle, _other],
+      vehicleId: 'v2',
+    );
+    expect(find.text('Alfa Romeo Giulia (BB111BB)'), findsOneWidget);
+    await _fillValid(tester);
+    await _tapSubmit(tester, 'Add');
+    expect((launcher.result()! as VehicleRefuel).vehicleId, 'v2');
+  });
+
+  testWidgets('an unknown vehicleId falls back to the first vehicle', (
+    tester,
+  ) async {
+    final launcher = await _open(
+      tester,
+      vehicles: const [_vehicle, _other],
+      vehicleId: 'gone',
+    );
+    await _fillValid(tester);
+    await _tapSubmit(tester, 'Add');
+    expect((launcher.result()! as VehicleRefuel).vehicleId, 'v1');
   });
 
   testWidgets('no vehicles: the vehicle field is required', (tester) async {
