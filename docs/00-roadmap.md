@@ -89,7 +89,7 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 | 4.7 | Confirm/progress dialogs (owns `03` Step 3.15). **Done**. | `ui-ux-pro-max`, `flutter-add-widget-test` |
 | 4.8–4.10 | Form dialogs (vehicle, refuel, service, service type, reminder) + ported dialog tests. **Done**. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-fix-layout-issues` |
 | 4.11 | Adaptive shell: NavigationBar < 600dp, NavigationRail ≥ 600dp; `StatefulShellRoute` with 5 tabs. **Done**. | `ui-ux-pro-max`, `flutter-setup-declarative-routing`, `flutter-build-responsive-layout` |
-| 4.12–4.14 | Vehicles, Refuels, Services (+ service types and reminders sub-routes) screens. | `ui-ux-pro-max`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
+| 4.12–4.14 | Vehicles, Refuels, Services (+ service types and reminders sub-routes) screens. 4.12 **Done**. 4.13 **Done**. 4.14 **Done**. | `ui-ux-pro-max`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
 | 4.16 | Settings screen + backup section UI (owns `03` Step 3.14). | `ui-ux-pro-max`, `flutter-add-widget-test` |
 | 4.17 | Wire real data (= `02` Step 2.19). | `ui-ux-pro-max`, `flutter-add-integration-test`, `run` |
 | 4.18 | Accessibility and polish. | `ui-ux-pro-max`, `flutter-fix-layout-issues` |

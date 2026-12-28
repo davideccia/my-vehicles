@@ -228,6 +228,30 @@ void main() {
     });
   });
 
+  test('overdueCount and remindersByUrgency rank overdue first', () async {
+    final ok = _value(await reminders.add(reminder(fiat, every: 50000)));
+    final soon = _value(await reminders.add(reminder(fiat, every: 11000)));
+    final overdue = _value(await reminders.add(reminder(panda, every: 5000)));
+    final viewModel = build();
+    await pumpEventQueue();
+    expect(viewModel.overdueCount, 0);
+
+    await refuels.add(testRefuel(vehicleId: fiat, odometer: 10000));
+    await refuels.add(testRefuel(vehicleId: panda, odometer: 6000));
+    await pumpEventQueue();
+    expect(viewModel.overdueCount, 1);
+    expect(viewModel.remindersByUrgency.map((r) => r.id), [
+      overdue.id,
+      soon.id,
+      ok.id,
+    ]);
+    expect(viewModel.reminders.map((r) => r.id).toSet(), {
+      ok.id,
+      soon.id,
+      overdue.id,
+    }, reason: 'the list itself keeps the repository order');
+  });
+
   test('add, edit and delete go through the repository', () async {
     final viewModel = build();
 

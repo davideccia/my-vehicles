@@ -130,7 +130,7 @@ class _VehicleFormState extends State<VehicleForm>
             selected: _input.fuelType,
             options: [
               for (final type in FuelType.values)
-                DropdownOption(value: type, label: _fuelTypeLabel(l10n, type)),
+                DropdownOption(value: type, label: fuelTypeLabel(l10n, type)),
             ],
             onSelected: (type) => _edit((i) => i.copyWith(fuelType: type)),
           ),
@@ -171,7 +171,8 @@ class _VehicleFormState extends State<VehicleForm>
   }
 }
 
-String _fuelTypeLabel(AppLocalizations l10n, FuelType type) => switch (type) {
+/// The localized name of [type], e.g. "Benzina".
+String fuelTypeLabel(AppLocalizations l10n, FuelType type) => switch (type) {
   FuelType.petrol => l10n.fuelTypePetrol,
   FuelType.diesel => l10n.fuelTypeDiesel,
 };

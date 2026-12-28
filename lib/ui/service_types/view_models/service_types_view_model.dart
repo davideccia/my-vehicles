@@ -23,10 +23,12 @@ class ServiceTypesViewModel extends ChangeNotifier {
     _subscription = _repository.watchAll().listen(
       (types) {
         _serviceTypes = List.unmodifiable(types);
+        _loading = false;
         _error = null;
         notifyListeners();
       },
       onError: (Object error) {
+        _loading = false;
         _error = error;
         notifyListeners();
       },
@@ -41,6 +43,12 @@ class ServiceTypesViewModel extends ChangeNotifier {
   /// Every service type ordered by label, live; empty until the first
   /// emission.
   List<VehicleServiceType> get serviceTypes => _serviceTypes;
+
+  bool _loading = true;
+
+  /// Whether the first emission (or error) of the service types hasn't
+  /// arrived yet.
+  bool get loading => _loading;
 
   Object? _error;
 

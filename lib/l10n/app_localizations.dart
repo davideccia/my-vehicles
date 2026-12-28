@@ -393,6 +393,18 @@ abstract class AppLocalizations {
   /// **'Impossibile eliminare: il veicolo ha promemoria associati'**
   String get errorVehicleHasServiceReminders;
 
+  /// No description provided for @errorServiceTypeHasServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile eliminare: la tipologia ha manutenzioni associate'**
+  String get errorServiceTypeHasServices;
+
+  /// No description provided for @errorServiceTypeHasServiceReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile eliminare: la tipologia ha promemoria associati'**
+  String get errorServiceTypeHasServiceReminders;
+
   /// No description provided for @errorVehicleDuplicatePlate.
   ///
   /// In it, this message translates to:

@@ -168,6 +168,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot delete: the vehicle has associated reminders';
 
   @override
+  String get errorServiceTypeHasServices =>
+      'Cannot delete: the service type has associated services';
+
+  @override
+  String get errorServiceTypeHasServiceReminders =>
+      'Cannot delete: the service type has associated reminders';
+
+  @override
   String get errorVehicleDuplicatePlate =>
       'A vehicle with this plate already exists';
 

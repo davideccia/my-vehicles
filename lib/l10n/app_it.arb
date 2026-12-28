@@ -57,6 +57,8 @@
   "errorVehicleHasRefuels": "Impossibile eliminare: il veicolo ha rifornimenti associati",
   "errorVehicleHasServices": "Impossibile eliminare: il veicolo ha manutenzioni associate",
   "errorVehicleHasServiceReminders": "Impossibile eliminare: il veicolo ha promemoria associati",
+  "errorServiceTypeHasServices": "Impossibile eliminare: la tipologia ha manutenzioni associate",
+  "errorServiceTypeHasServiceReminders": "Impossibile eliminare: la tipologia ha promemoria associati",
   "errorVehicleDuplicatePlate": "Esiste già un veicolo con questa targa",
   "errorUnknown": "Errore sconosciuto",
   "navServices": "Manutenzioni",

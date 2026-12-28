@@ -104,10 +104,12 @@ void main() {
     okValue(await f.refuels.add(testRefuel(vehicleId: vehicle.id)));
     vm = buildViewModel();
     expect(vm.loading, isTrue);
+    expect(vm.vehiclesLoading, isTrue);
 
     await pumpEventQueue();
 
     expect(vm.loading, isFalse);
+    expect(vm.vehiclesLoading, isFalse);
     expect(vm.vehicleFilter, isNull);
     expect(vm.refuels, hasLength(1));
     expect(vm.allVehicles, [vehicle]);
@@ -226,6 +228,7 @@ void main() {
       expect(vm.loading, isFalse);
       expect(vm.error, isA<Exception>());
       expect(vm.vehiclesError, isA<Exception>());
+      expect(vm.vehiclesLoading, isFalse);
       expect(vm.allVehicles, isEmpty);
     });
 

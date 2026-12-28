@@ -78,7 +78,16 @@ GoRouter buildRouter() => GoRouter(
                   serviceTypeRepository: context.read(),
                   addServiceUseCase: context.read(),
                 ),
-                builder: (viewModel) => ServicesScreen(viewModel: viewModel),
+                builder: (viewModel) => _withViewModel(
+                  // All-vehicles reminders for the Promemoria badge and the
+                  // expanded supporting pane; the Promemoria sub-route keeps
+                  // its own instance with its own vehicle filter.
+                  create: _remindersViewModel,
+                  builder: (reminders) => ServicesScreen(
+                    viewModel: viewModel,
+                    remindersViewModel: reminders,
+                  ),
+                ),
               ),
               routes: [
                 GoRoute(
@@ -94,13 +103,7 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: Routes.serviceRemindersSegment,
                   builder: (context, state) => _withViewModel(
-                    create: (context) => RemindersViewModel(
-                      reminderRepository: context.read(),
-                      vehicleRepository: context.read(),
-                      serviceTypeRepository: context.read(),
-                      refuelRepository: context.read(),
-                      serviceRepository: context.read(),
-                    ),
+                    create: _remindersViewModel,
                     builder: (viewModel) =>
                         RemindersScreen(viewModel: viewModel),
                   ),
@@ -129,6 +132,16 @@ GoRouter buildRouter() => GoRouter(
     ),
   ],
 );
+
+/// A reminders ViewModel over every vehicle.
+RemindersViewModel _remindersViewModel(BuildContext context) =>
+    RemindersViewModel(
+      reminderRepository: context.read(),
+      vehicleRepository: context.read(),
+      serviceTypeRepository: context.read(),
+      refuelRepository: context.read(),
+      serviceRepository: context.read(),
+    );
 
 /// Creates a [T] with [create] the first time the route is built, hands it
 /// to [builder], and disposes it when the route is removed.

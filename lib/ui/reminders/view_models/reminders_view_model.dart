@@ -131,6 +131,30 @@ class RemindersViewModel extends ChangeNotifier {
   /// Whether any loaded reminder is overdue.
   bool get anyOverdue => _odometers.anyOverdue(reminders);
 
+  /// The latest service of [reminder]'s kind on its vehicle, if any (the
+  /// "last service" date).
+  ServiceTypeLastService? lastServiceFor(VehicleServiceReminder reminder) =>
+      _odometers.lastServiceFor(reminder);
+
+  /// How many loaded reminders are overdue (the Promemoria badge).
+  int get overdueCount =>
+      reminders.where((r) => progressFor(r).isOverdue).length;
+
+  /// The loaded reminders, most urgent first: overdue ones, then by
+  /// [ReminderProgress.progress] descending; ties keep the list order (the
+  /// Services supporting pane).
+  List<VehicleServiceReminder> get remindersByUrgency {
+    final ranked = [
+      for (final (i, r) in reminders.indexed) (i, r, progressFor(r)),
+    ];
+    ranked.sort((a, b) {
+      if (a.$3.isOverdue != b.$3.isOverdue) return a.$3.isOverdue ? -1 : 1;
+      final byProgress = b.$3.progress.compareTo(a.$3.progress);
+      return byProgress != 0 ? byProgress : a.$1.compareTo(b.$1);
+    });
+    return List.unmodifiable([for (final (_, r, _) in ranked) r]);
+  }
+
   WatchPage<VehicleServiceReminder> _watchReminders(String? vehicleId) =>
       (limit) =>
           _reminderRepository.watchPage(vehicleId: vehicleId, limit: limit);

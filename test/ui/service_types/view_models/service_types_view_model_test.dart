@@ -47,8 +47,10 @@ void main() {
 
   test('starts empty, then lists the stored service types', () async {
     expect(viewModel.serviceTypes, isEmpty);
+    expect(viewModel.loading, isTrue);
     await types.add(_oil);
     await pumpEventQueue();
+    expect(viewModel.loading, isFalse);
 
     expect(viewModel.serviceTypes.map((t) => t.label), ['Olio']);
     expect(
@@ -144,6 +146,7 @@ void main() {
     controller.addError(Exception('broken stream'));
     await pumpEventQueue();
     expect(failing.error, isA<Exception>());
+    expect(failing.loading, isFalse, reason: 'an error ends the first load');
     controller.add(const [_oil]);
     await pumpEventQueue();
     expect(failing.error, isNull);

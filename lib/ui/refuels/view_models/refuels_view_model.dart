@@ -33,10 +33,12 @@ class RefuelsViewModel extends ChangeNotifier {
     _vehiclesSubscription = vehicleRepository.watchAll().listen(
       (vehicles) {
         _allVehicles = List.unmodifiable(vehicles);
+        _vehiclesLoading = false;
         _vehiclesError = null;
         notifyListeners();
       },
       onError: (Object error) {
+        _vehiclesLoading = false;
         _vehiclesError = error;
         notifyListeners();
       },
@@ -82,6 +84,12 @@ class RefuelsViewModel extends ChangeNotifier {
 
   /// Every vehicle, for the filter picker and to show vehicle names.
   List<Vehicle> get allVehicles => _allVehicles;
+
+  bool _vehiclesLoading = true;
+
+  /// Whether the vehicles haven't arrived yet, so an empty [allVehicles]
+  /// doesn't mean "no vehicles".
+  bool get vehiclesLoading => _vehiclesLoading;
 
   Object? _vehiclesError;
 

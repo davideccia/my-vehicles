@@ -49,6 +49,8 @@
   "errorVehicleHasRefuels": "Cannot delete: the vehicle has associated refuels",
   "errorVehicleHasServices": "Cannot delete: the vehicle has associated services",
   "errorVehicleHasServiceReminders": "Cannot delete: the vehicle has associated reminders",
+  "errorServiceTypeHasServices": "Cannot delete: the service type has associated services",
+  "errorServiceTypeHasServiceReminders": "Cannot delete: the service type has associated reminders",
   "errorVehicleDuplicatePlate": "A vehicle with this plate already exists",
   "errorUnknown": "Unknown error",
   "navServices": "Services",

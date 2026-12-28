@@ -168,6 +168,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile eliminare: il veicolo ha promemoria associati';
 
   @override
+  String get errorServiceTypeHasServices =>
+      'Impossibile eliminare: la tipologia ha manutenzioni associate';
+
+  @override
+  String get errorServiceTypeHasServiceReminders =>
+      'Impossibile eliminare: la tipologia ha promemoria associati';
+
+  @override
   String get errorVehicleDuplicatePlate =>
       'Esiste già un veicolo con questa targa';
 
