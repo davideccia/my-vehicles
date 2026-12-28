@@ -10,17 +10,31 @@ import '../themes/dimens.dart';
 /// Compact: full width, margin 16. Medium: max 640, margin 24. Expanded:
 /// max 720, margin 24. Large: max 840, gutters 32. Grids (Vehicles from
 /// expanded) use only [margin].
+///
+/// Edge to edge (`07` §7), the margin grows by [sideInset], so content
+/// never sits under a display cutout or a side navigation bar (landscape
+/// phones).
 @immutable
 class ContentLayout {
-  /// The layout for a window [windowWidth] dp wide.
-  const ContentLayout.forWindow(this.windowWidth);
+  /// The layout for a window [windowWidth] dp wide whose content area has
+  /// a system inset of [sideInset] on its widest side.
+  const ContentLayout.forWindow(this.windowWidth, {this.sideInset = 0});
 
-  /// The layout of [context]'s window.
-  factory ContentLayout.of(BuildContext context) =>
-      ContentLayout.forWindow(MediaQuery.sizeOf(context).width);
+  /// The layout of [context]'s window and system insets.
+  factory ContentLayout.of(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    return ContentLayout.forWindow(
+      MediaQuery.sizeOf(context).width,
+      sideInset: math.max(padding.left, padding.right),
+    );
+  }
 
   /// The window width the layout is for.
   final double windowWidth;
+
+  /// The larger of the left and right system insets, applied to both sides
+  /// so centred content stays centred.
+  final double sideInset;
 
   /// Whether the window is compact: the FAB floats over the content
   /// instead of sitting in the navigation rail.
@@ -38,12 +52,15 @@ class ContentLayout {
     _ => 840,
   };
 
-  /// The minimum space at each side of the content.
-  double get margin => switch (windowWidth) {
-    < AppBreakpoints.medium => AppSpacing.lg,
-    < AppBreakpoints.large => AppSpacing.xl,
-    _ => AppSpacing.xxl,
-  };
+  /// The minimum space at each side of the content, [sideInset]
+  /// included.
+  double get margin =>
+      sideInset +
+      switch (windowWidth) {
+        < AppBreakpoints.medium => AppSpacing.lg,
+        < AppBreakpoints.large => AppSpacing.xl,
+        _ => AppSpacing.xxl,
+      };
 
   /// The horizontal inset that centres content of at most [maxWidth] in an
   /// area [availableWidth] wide, never less than [margin].

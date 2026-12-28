@@ -71,6 +71,7 @@ class ReminderCard extends StatelessWidget {
           ? theme.colorScheme.error
           : null,
       editLabel: l10n.cdEditServiceReminder,
+      deleteLabel: l10n.cdDeleteServiceReminder,
       onEdit: onEdit,
       onDelete: onDelete,
       children: [
@@ -193,7 +194,15 @@ class _ReminderTitle extends StatelessWidget {
       Expanded(
         child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
       ),
-      ReminderStatusChip(status: status),
+      // Large text on a narrow card: the chip gets at most half the line
+      // and scales down rather than overflowing.
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerEnd,
+          child: ReminderStatusChip(status: status),
+        ),
+      ),
     ],
   );
 }

@@ -188,7 +188,7 @@ class _FullScreenForm extends StatelessWidget {
             tooltip: context.l10n.actionCancel,
             onPressed: onCancel,
           ),
-          title: Text(title),
+          title: Semantics(header: true, child: Text(title)),
           actions: [
             if (submitting) const _SubmitProgress(),
             TextButton(onPressed: onSubmit, child: Text(submitLabel)),

@@ -26,6 +26,7 @@ class RecordCard extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.editLabel,
+    this.deleteLabel,
     this.leading,
     this.subtitle,
     this.figure,
@@ -63,12 +64,39 @@ class RecordCard extends StatelessWidget {
   /// rifornimento".
   final String editLabel;
 
+  /// The accessible name of the menu's Elimina item, e.g. "Elimina
+  /// rifornimento", or null to read the visible "Elimina".
+  final String? deleteLabel;
+
   /// The card outline colour, or null for the theme's `outlineVariant`.
   final Color? borderColor;
 
   /// The largest share of the header width the figures take; beyond it
   /// they scale down.
   static const double maxFigureFraction = 0.4;
+
+  /// The narrowest the title may get beside the figures, before text
+  /// scaling; below it the figures move under the title.
+  static const double minTitleWidth = 64;
+
+  /// The leading visual's width (`VehicleAvatar`, `ServiceTypeIconTile`).
+  static const double _leadingSize = 40;
+
+  /// Whether the figures go under the title instead of beside it: when the
+  /// title would get less than [minTitleWidth] (scaled) in a header [width]
+  /// wide, as with large text or narrow panes.
+  static bool _stackFigures(
+    TextScaler scaler,
+    double width, {
+    required bool hasLeading,
+  }) {
+    final titleWidth =
+        width * (1 - maxFigureFraction) -
+        (hasLeading ? _leadingSize + AppSpacing.md : 0) -
+        AppSpacing.sm -
+        AppSpacing.minTouchTarget;
+    return titleWidth < scaler.scale(minTitleWidth);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,63 +129,91 @@ class RecordCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 LayoutBuilder(
-                  builder: (context, constraints) => Row(
-                    children: [
-                      if (leading case final leading?) ...[
-                        leading,
-                        const SizedBox(width: AppSpacing.md),
-                      ],
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            DefaultTextStyle.merge(
-                              style: text.titleMedium,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              child: title,
-                            ),
-                            if (subtitle case final subtitle?)
-                              DefaultTextStyle.merge(
-                                style: text.bodySmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                                child: subtitle,
-                              ),
-                          ],
+                  builder: (context, constraints) {
+                    final hasFigures = figureText != null || secondary != null;
+                    final stackFigures =
+                        hasFigures &&
+                        _stackFigures(
+                          MediaQuery.textScalerOf(context),
+                          constraints.maxWidth,
+                          hasLeading: leading != null,
+                        );
+                    final figures = [
+                      if (figureText != null)
+                        _Figure(figureText, style: AppTextStyles.figureMedium),
+                      if (secondary != null)
+                        _Figure(
+                          secondary,
+                          style: AppTextStyles.tabular(text.bodySmall!)
+                              .copyWith(color: scheme.onSurfaceVariant),
                         ),
-                      ),
-                      if (figureText != null || secondary != null) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        // The title keeps priority: the figures get at most
-                        // [maxFigureFraction] of the header and scale down
-                        // to fit it (large text on narrow phones), so
-                        // amounts never break mid-number.
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: constraints.maxWidth * maxFigureFraction,
-                          ),
+                    ];
+                    return Row(
+                      children: [
+                        if (leading case final leading?) ...[
+                          leading,
+                          const SizedBox(width: AppSpacing.md),
+                        ],
+                        Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (figureText != null)
-                                _Figure(
-                                  figureText,
-                                  style: AppTextStyles.figureMedium,
+                              DefaultTextStyle.merge(
+                                style: text.titleMedium,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                child: title,
+                              ),
+                              if (subtitle case final subtitle?)
+                                DefaultTextStyle.merge(
+                                  style: text.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  child: subtitle,
                                 ),
-                              if (secondary != null)
-                                _Figure(
-                                  secondary,
-                                  style: AppTextStyles.tabular(text.bodySmall!)
-                                      .copyWith(color: scheme.onSurfaceVariant),
+                              // Large text or a narrow card: the figures
+                              // move under the title, which keeps the
+                              // whole width.
+                              if (stackFigures)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.xs,
+                                  ),
+                                  child: Wrap(
+                                    spacing: AppSpacing.sm,
+                                    crossAxisAlignment: WrapCrossAlignment.end,
+                                    children: figures,
+                                  ),
                                 ),
                             ],
                           ),
                         ),
+                        if (hasFigures && !stackFigures) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          // The title keeps priority: the figures get at
+                          // most [maxFigureFraction] of the header and
+                          // scale down to fit it, so amounts never break
+                          // mid-number.
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth:
+                                  constraints.maxWidth * maxFigureFraction,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: figures,
+                            ),
+                          ),
+                        ],
+                        _RecordMenu(
+                          onEdit: onEdit,
+                          onDelete: onDelete,
+                          editLabel: editLabel,
+                          deleteLabel: deleteLabel,
+                        ),
                       ],
-                      _RecordMenu(onEdit: onEdit, onDelete: onDelete),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 if (children.isNotEmpty)
                   Padding(
@@ -197,10 +253,17 @@ class _Figure extends StatelessWidget {
 
 /// The `⋮` button and its Modifica / Elimina menu.
 class _RecordMenu extends StatelessWidget {
-  const _RecordMenu({required this.onEdit, required this.onDelete});
+  const _RecordMenu({
+    required this.onEdit,
+    required this.onDelete,
+    required this.editLabel,
+    required this.deleteLabel,
+  });
 
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final String editLabel;
+  final String? deleteLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -211,12 +274,16 @@ class _RecordMenu extends StatelessWidget {
         MenuItemButton(
           leadingIcon: const Icon(AppIcons.edit),
           onPressed: onEdit,
-          child: Text(l10n.actionEdit),
+          child: Text(l10n.actionEdit, semanticsLabel: editLabel),
         ),
         MenuItemButton(
           leadingIcon: Icon(AppIcons.delete, color: error),
           onPressed: onDelete,
-          child: Text(l10n.actionDelete, style: TextStyle(color: error)),
+          child: Text(
+            l10n.actionDelete,
+            semanticsLabel: deleteLabel,
+            style: TextStyle(color: error),
+          ),
         ),
       ],
       builder: (context, controller, _) => IconButton(

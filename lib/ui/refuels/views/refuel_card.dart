@@ -65,6 +65,7 @@ class RefuelCard extends StatelessWidget {
       figure: formatters.money(refuel.totalPrice),
       secondaryFigure: '${formatters.decimal2(refuel.liters)} $unit',
       editLabel: context.l10n.cdEditRefuel,
+      deleteLabel: context.l10n.cdDeleteRefuel,
       onEdit: onEdit,
       onDelete: onDelete,
       children: [

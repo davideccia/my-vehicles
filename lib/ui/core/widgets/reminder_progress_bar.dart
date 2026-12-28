@@ -55,17 +55,17 @@ class ReminderProgressBar extends StatelessWidget {
             semanticsValue: '${(progress.progress * 100).round()}%',
           ),
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
+        // The interval moves under the distance when both do not fit
+        // (large text).
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: AppSpacing.sm,
           children: [
-            Expanded(
-              child: Text(
-                distance,
-                style: AppTextStyles.figureSmall.copyWith(color: colors.accent),
-              ),
+            Text(
+              distance,
+              style: AppTextStyles.figureSmall.copyWith(color: colors.accent),
             ),
-            const SizedBox(width: AppSpacing.sm),
             Text(
               l10n.reminderEveryKm(everyKm),
               style: AppTextStyles.tabular(theme.textTheme.labelMedium!)

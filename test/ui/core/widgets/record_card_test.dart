@@ -128,6 +128,27 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+    // The figures move under the title, which keeps the header width.
+    final title = tester.getRect(find.text('Fiat Panda'));
+    expect(tester.getRect(find.text('€12345,67')).top, greaterThan(title.top));
+    expect(
+      tester.getRect(find.text('€12345,67')).left,
+      moreOrLessEquals(title.left),
+    );
+    expect(title.width, greaterThan(0));
+  });
+
+  testWidgets('at 1x the figures sit beside the title, at most 40% wide', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpInApp(tester, card());
+
+    expect(tester.takeException(), isNull);
     final header = tester.getSize(find.byType(LayoutBuilder).first).width;
     for (final figure in tester.widgetList(find.byType(FittedBox))) {
       expect(
@@ -135,6 +156,27 @@ void main() {
         lessThanOrEqualTo(header * RecordCard.maxFigureFraction),
       );
     }
-    expect(tester.getSize(find.text('Fiat Panda')).width, greaterThan(0));
+    final title = tester.getRect(find.text('Fiat Panda'));
+    expect(tester.getRect(find.text('€58,02')).left, greaterThan(title.right));
+  });
+
+  testWidgets('menu items announce what they edit and delete', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpInApp(
+      tester,
+      RecordCard(
+        title: const Text('Fiat Panda'),
+        editLabel: 'Modifica rifornimento',
+        deleteLabel: 'Elimina rifornimento',
+        onEdit: () {},
+        onDelete: () {},
+      ),
+    );
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('Elimina rifornimento'), findsOneWidget);
+    expect(find.text('Elimina'), findsOneWidget);
+    handle.dispose();
   });
 }

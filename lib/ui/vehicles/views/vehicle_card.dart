@@ -59,21 +59,24 @@ class VehicleCard extends StatelessWidget {
       title: Text(vehicleLabel(l10n, vehicle, withPlate: false)),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.xs),
-        child: Row(
+        // Year and fuel type move under the plate when both do not fit
+        // (large text, narrow grid columns).
+        child: Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             _PlateTag(plate: vehicle.plateNumber),
-            const SizedBox(width: AppSpacing.sm),
-            Flexible(
-              child: Text(
-                '${vehicle.year} · ${fuelTypeLabel(l10n, vehicle.fuelType)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            Text(
+              '${vehicle.year} · ${fuelTypeLabel(l10n, vehicle.fuelType)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
       ),
       editLabel: l10n.cdEditVehicle,
+      deleteLabel: l10n.cdDeleteVehicle,
       onEdit: onEdit,
       onDelete: onDelete,
       children: [
@@ -119,6 +122,8 @@ class _PlateTag extends StatelessWidget {
       ),
       child: Text(
         plate,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: theme.textTheme.labelMedium?.copyWith(
           letterSpacing: 1,
           color: scheme.onSurfaceVariant,

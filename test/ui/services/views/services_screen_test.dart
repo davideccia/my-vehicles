@@ -207,8 +207,6 @@ void main() {
     );
   });
 
-  // Only the header: at 2x text on 320dp the shared RecordCard header
-  // overflows (its figure column does not shrink), a lib/ui/core issue.
   testWidgets('large text on a narrow phone: entry buttons fit', (
     tester,
   ) async {

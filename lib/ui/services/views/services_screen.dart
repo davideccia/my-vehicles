@@ -322,22 +322,23 @@ class _RemindersPane extends StatelessWidget {
         ),
       ),
       child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          MediaQuery.paddingOf(context).top + AppSpacing.xl,
-          AppSpacing.xl,
-          MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
-        ),
+        // The pane sits at the window's end edge: keep it off the system
+        // bars and cutouts on every side.
+        padding:
+            MediaQuery.paddingOf(context) + const EdgeInsets.all(AppSpacing.xl),
         children: [
-          Row(
+          // The link moves under the title when both do not fit (large
+          // text).
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.navServiceReminders,
-                    style: theme.textTheme.titleLarge,
-                  ),
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.navServiceReminders,
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
               TextButton(

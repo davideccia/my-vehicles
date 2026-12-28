@@ -29,6 +29,12 @@ void main() {
       expect(const ContentLayout.forWindow(650).insetFor(650), 24);
       expect(const ContentLayout.forWindow(1400).insetFor(1000), 80);
     });
+
+    test('a side system inset widens the margin on both sides', () {
+      const layout = ContentLayout.forWindow(900, sideInset: 48);
+      expect(layout.margin, 24 + 48);
+      expect(layout.insetFor(771), 72);
+    });
   });
 
   testWidgets('listBottom leaves FAB room only on compact windows', (
@@ -56,6 +62,29 @@ void main() {
     expect(await bottomAt(400), 10 + 96);
     expect(await bottomAt(700), 10 + 24);
     expect(await bottomAt(1300), 10 + 32);
+  });
+
+  testWidgets('of reads the larger side inset (landscape cutout)', (
+    tester,
+  ) async {
+    late ContentLayout layout;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(900, 420),
+          padding: EdgeInsets.only(left: 12, right: 48),
+        ),
+        child: Builder(
+          builder: (context) {
+            layout = ContentLayout.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+
+    expect(layout.sideInset, 48);
+    expect(layout.margin, 24 + 48);
   });
 
   testWidgets('ContentInset measures the space it gets', (tester) async {

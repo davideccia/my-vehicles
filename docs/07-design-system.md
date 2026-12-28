@@ -66,7 +66,7 @@ Why not `fromSeed(#F2A93B)`: an amber seed makes `primary` a brown (tone 40 `#83
 | onTertiaryContainer | `#1E2A30` | Ink on amber 7.4:1 (brand pair) |
 | tertiaryFixed / tertiaryFixedDim | `#FFDDB5` / `#FFB956` | T90 / T80 |
 | onTertiaryFixed / onTertiaryFixedVariant | `#2A1800` / `#633F00` | |
-| error | `#B3402F` | brand "errore/scaduto" |
+| error | `#AB3A29` | brand "errore/scaduto" `#B3402F` one step darker (Step 4.18): the brand value is 4.39:1 on dialogs and menus (`surfaceContainerHigh`) |
 | onError | `#FFFFFF` | |
 | errorContainer | `#FFDAD4` | E90 |
 | onErrorContainer | `#731308` | E24 |
@@ -145,8 +145,9 @@ Text pairs need ≥ 4.5:1 (body) / 3:1 (≥ 18.66px bold-ish or 24px); meaningfu
 | onSecondaryContainer on secondaryContainer | 13.28 | | onSecondaryContainer on secondaryContainer | 7.19 |
 | tertiary on card | 6.12 | | tertiary on card | 9.43 |
 | onTertiaryContainer (Ink) on Amber | 7.36 | | same | 7.36 |
-| error on surface / on card | 4.91 / 5.36 | | error on surface / on card | 10.39 / 9.44 |
-| onError on error | 5.69 | | onError on error | 7.71 |
+| error on surface / on card | 5.38 / 5.88 | | error on surface / on card | 10.39 / 9.44 |
+| error on dialog / menu (surfaceContainerHigh) | 4.82 | | error on surfaceContainerHigh | 7.73 |
+| onError on error | 6.23 | | onError on error | 7.71 |
 | onErrorContainer on errorContainer | 8.89 | | onErrorContainer on errorContainer | 7.24 |
 | onInverseSurface on inverseSurface (snackbar) | 12.69 | | same | 12.69 |
 | inversePrimary (snackbar action) on inverseSurface | 7.36 | | inversePrimary on inverseSurface | 5.61 |

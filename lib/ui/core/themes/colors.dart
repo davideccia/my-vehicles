@@ -44,7 +44,9 @@ abstract final class AppColors {
     tertiaryFixedDim: Color(0xFFFFB956),
     onTertiaryFixed: Color(0xFF2A1800),
     onTertiaryFixedVariant: Color(0xFF633F00),
-    error: Color(0xFFB3402F),
+    // Brand error #B3402F one step darker, for 4.5:1 also on dialogs and
+    // menus (surfaceContainerHigh: 4.39 -> 4.82).
+    error: Color(0xFFAB3A29),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFFDAD4),
     onErrorContainer: Color(0xFF731308),

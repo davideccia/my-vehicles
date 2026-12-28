@@ -76,6 +76,7 @@ class ServiceCard extends StatelessWidget {
       figure: formatters.money(service.amount),
       secondaryFigure: formatters.date(service.date),
       editLabel: l10n.cdEditService,
+      deleteLabel: l10n.cdDeleteService,
       onEdit: onEdit,
       onDelete: onDelete,
       children: [

@@ -136,6 +136,7 @@ class ServiceTypesScreen extends StatelessWidget {
                           leading: ServiceTypeIconTile(iconKey: type.icon),
                           title: Text(type.label),
                           editLabel: l10n.cdEditServiceType,
+                          deleteLabel: l10n.cdDeleteServiceType,
                           onEdit: () => _openForm(context, type),
                           onDelete: () => _delete(context, type),
                         );

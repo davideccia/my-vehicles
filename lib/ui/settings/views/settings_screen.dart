@@ -6,6 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/themes/typography.dart';
 import '../../core/widgets/brand_mark.dart';
+import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/labeled_dropdown.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/secret_tap_detector.dart';
@@ -47,14 +48,11 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
+    final layout = ContentLayout.of(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final margin = switch (width) {
-      < AppBreakpoints.medium => AppSpacing.lg,
-      < AppBreakpoints.large => AppSpacing.xl,
-      _ => AppSpacing.xxl,
-    };
-    final twoColumns = width >= AppBreakpoints.expanded;
+    // The window margin plus any side system inset (landscape cutouts).
+    final margin = layout.margin;
+    final twoColumns = layout.expanded;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -92,7 +90,10 @@ class SettingsScreen extends StatelessWidget {
                             : maxColumnWidth,
                       ),
                       child: twoColumns
-                          ? _TwoColumns(viewModel: viewModel, gutter: margin)
+                          ? _TwoColumns(
+                              viewModel: viewModel,
+                              gutter: margin - layout.sideInset,
+                            )
                           : _OneColumn(viewModel: viewModel),
                     ),
                   ),
