@@ -80,13 +80,30 @@ void main() {
     test('lib/domain is pure Dart and imports no data/ui layer', () {
       _expectNone(
         'lib/domain must not import package:flutter/, dart:io, lib/data or '
-        'lib/ui.',
+        'lib/ui; only lib/domain/use_cases may import repository interfaces '
+        '(lib/data/repositories, not their *_local.dart implementations).',
         inScope: (f) => _under('lib/domain', f),
         forbidden: (t) =>
             t.startsWith('package:flutter/') ||
             t == 'dart:io' ||
-            _under('lib/data', t) ||
             _under('lib/ui', t),
+      );
+      _expectNone(
+        'Only lib/domain/use_cases may import lib/data.',
+        inScope: (f) =>
+            _under('lib/domain', f) && !_under('lib/domain/use_cases', f),
+        forbidden: (t) => _under('lib/data', t),
+      );
+    });
+
+    test('use cases import only repository interfaces from lib/data', () {
+      _expectNone(
+        'lib/domain/use_cases may import lib/data/repositories interfaces '
+        'only: never *_local.dart implementations or lib/data/services.',
+        inScope: (f) => _under('lib/domain/use_cases', f),
+        forbidden: (t) =>
+            _under('lib/data', t) &&
+            (!_under('lib/data/repositories', t) || t.endsWith('_local.dart')),
       );
     });
 

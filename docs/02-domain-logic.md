@@ -340,30 +340,37 @@ Add `intl` + `flutter_localizations` (i18n doc). Provide `Formatters(Locale)` wi
 Prerequisite: the DB agent's Dart data-source interfaces (DAOs) exist (Step 1.x in the DB doc). Domain code depends only on abstract DAO interfaces so it is testable with in-memory fakes.
 
 - [ ] Step 2.1 Create `lib/domain/models/`: `Vehicle`, `VehicleRefuel`, `VehicleService`, `VehicleServiceType`, `VehicleServiceReminder`, `FuelType`, `FuelUnit` (+`physicalUnit` 'L'), projections `VehicleCount`, `VehicleMaxOdometer`, `ServiceTypeLastService`; report rows `CostPerKmRow`, `ConsumptionRow`, `AveragePriceByFuelUnitRow`, `AverageIntervalRow`, `VehicleSpendRow`, `VehicleServiceSpendRow`, `ServiceTypeSpendRow`, `MostExpensiveRefuelRow`, `MostExpensiveServiceRow`, `ReportFilters`. Immutable, `copyWith`, value equality. Verify: `dart analyze` clean; equality tests.
-- [ ] Step 2.2 `lib/domain/decimal_input.dart` (`formatDecimal`, `parseDecimal`) + test (Step 2.20). Verify: round-trip under comma locale.
-- [ ] Step 2.3 `lib/domain/formatters.dart` (`currencySymbol`, `formatDate`, `Formatters(Locale)` per 7.4). Verify with `initializeDateFormatting`.
+- [x] Step 2.2 `lib/domain/decimal_input.dart` (`formatDecimal`, `parseDecimal`) + test (Step 2.20). Verify: round-trip under comma locale.
+- [x] Step 2.3 `lib/domain/formatters.dart` (`currencySymbol`, `formatDate`, `Formatters(Locale)` per 7.4). Verify with `initializeDateFormatting`.
 - [ ] Step 2.4 `lib/domain/report_range.dart`: `toEpochDayRange(year, month)` (+ `ReportFilters.toEpochDayRange`), epoch-day helpers, `inRange(date, year, month)`. Verify: Feb leap year, Dec, year-only, null year with month.
 - [ ] Step 2.5 Define abstract DAO/data-source interfaces consumed by repositories (coordinate names with DB agent): vehicle, refuel (incl. `getRefuelsWithOdometer`, `getRefuelDates`, avg price, total spend, most expensive), service, serviceType, reminder, counts/max-odometer/last-service streams.
 - [ ] Step 2.6 Repositories (`Vehicle`, `VehicleRefuel`, `VehicleService`, `VehicleServiceType`, `VehicleServiceReminder`) - pass-through per section 2 incl. `watchAll(vehicleId?, limit)` replacing paging; add repository wrappers for the count / max-odometer / last-service streams. Verify: repository tests (Step 2.21).
 - [ ] Step 2.7 `RefuelReportsRepository` (5.1-5.6) as pure Dart over the DAO methods; keep `groupBy` on sorted input + deterministic tie-break. Verify with Step 2.22 tests.
 - [ ] Step 2.8 `ServiceReportsRepository` (5.7-5.9, `lastServicePerType` in-memory vehicle filter).
-- [ ] Step 2.9 Domain functions: `OdometerGuard.maxFor(vehicle, maxRefuel, maxService)` (4.7), `ReminderProgress.compute(...)` + `ReminderOdometers` index (5.10), `RefuelCalculator.litersFromTotal(total, unitPrice)` = `ceil(tp/up*100)/100` (4.3), tank gauge `segmentFill(status, i)`. Verify with Step 2.23 tests.
+- [x] Step 2.9 Domain functions: `OdometerGuard.maxFor(vehicle, maxRefuel, maxService)` (4.7), `ReminderProgress.compute(...)` + `ReminderOdometers` index (5.10), `RefuelCalculator.litersFromTotal(total, unitPrice)` = `ceil(tp/up*100)/100` (4.3), tank gauge `segmentFill(status, i)`. Verify with Step 2.23 tests.
 - [ ] Step 2.10 Sealed types: `SaveRecordResult`, `DeleteVehicleError`, `SaveVehicleError`, `ReportSection<T>`.
+  - Done: `SaveRecordResult` as `Result<T>` + sealed `SaveRecordError` (`OdometerTooLowError(maxOdometer)`) in `lib/domain/models/save_record_error.dart`; `DeleteVehicleError`, `SaveVehicleError` exist. Open: `ReportSection<T>` (phase R).
 - [ ] Step 2.11 `VehicleViewModel` (ChangeNotifier): streams `allVehicles`, counts; paged vehicles; `saveVehicle` (maps constraint exception to DuplicatePlate/Unknown), `deleteVehicle` (guard order). Verify tests 2.24.
 - [ ] Step 2.12 `VehicleRefuelViewModel` and `VehicleServiceViewModel`: filter, limit-based list, `addX` with odometer guard returning `SaveRecordResult`, `editX`, `deleteX`. Verify tests 2.25/2.26.
 - [ ] Step 2.13 `VehicleServiceTypeViewModel`, `VehicleServiceReminderViewModel` (filter + three odometer streams + `progressFor(reminder)` using 2.9).
 - [ ] Step 2.14 `ReportsViewModel` with generation-token reload, 10 sections, Idle/Loading/Ready/Empty/Error mapping, filter setters. Verify tests 2.27.
-- [ ] Step 2.15 Form validators (pure): `VehicleFormValidator`, `RefuelFormValidator` (incl. auto-liters state machine class `RefuelFormState` with `userEditedLiters`), `ServiceFormValidator`, `ServiceTypeFormValidator`, `ReminderFormValidator` returning field-error enums + the built entity. Verify tests 2.28.
+- [x] Step 2.15 Form validators (pure): `VehicleFormValidator`, `RefuelFormValidator` (incl. auto-liters state machine class `RefuelFormState` with `userEditedLiters`), `ServiceFormValidator`, `ServiceTypeFormValidator`, `ReminderFormValidator` returning field-error enums + the built entity. Verify tests 2.28.
 - [ ] Step 2.16 *(removed: Android Auto out of scope)*
 - [ ] Step 2.17 Manual wiring: `AppDependencies` (db -> daos -> repositories -> view models) built in `main()`, ViewModels disposed with the app; expose through constructors (or `provider`). Document in AGENTS.md.
-- [ ] Step 2.18 Decide and document deliberate deviations (positive-number validation, year range, month reset when year cleared, service-type delete guard, edit odometer validation). Default = keep original behaviour; each deviation needs its own test.
+- [x] Step 2.18 Decide and document deliberate deviations (positive-number validation, year range, month reset when year cleared, service-type delete guard, edit odometer validation). Default = keep original behaviour; each deviation needs its own test.
+  - D4(2) service-type delete guard: implemented in `VehicleServiceTypeRepository.delete` (`DeleteServiceTypeError`: `ServiceTypeHasServicesError`, then `ServiceTypeHasServiceRemindersError`); tests named `D4 deviation: ...` in `test/data/repositories/vehicle_service_type_repository_local_test.dart` and `test/domain/models/delete_service_type_error_test.dart`.
+  - D4(3) positive numbers and year range: implemented in the pure form validators `lib/domain/forms/` (`FieldError.notPositive` for refuel unit price, total price, liters and service amount <= 0; `FieldError.invalidYear` for a vehicle year outside 1886..current year + 1, clock injectable via `VehicleFormValidator(now:)`); tests named `D4 deviation: ...` in `test/domain/forms/{refuel,service,vehicle}_form_test.dart`.
+  - D4(1) edit odometer validation: kept as in Kotlin (only add is guarded, `lib/domain/use_cases/add_*_use_case.dart`).
+  - `parseDecimal` rejects NaN/Infinity (Kotlin accepts them); test in `test/domain/decimal_input_test.dart`.
+  - `litersFromTotal` returns null on a non-finite result, leaving the liters field unchanged (Kotlin writes "NaN"/"Infinity"); test in `test/domain/refuel_calculator_test.dart`.
+  - Month reset when year cleared: belongs to phase R (reports). Backup URL/API key state resets: phase 5 (D4, still open).
 - [ ] Step 2.19 Wire ViewModels into the UI agent's screens (cross-agent checkpoint): verify filter change swaps list, odometer error shows, snackbar errors show.
 
 ### Unit tests to port (and new ones)
 
 Port of existing Kotlin tests (JUnit4 + fakes -> `package:test`/`flutter_test` + in-memory fake DAOs; the Kotlin repository tests only exercise the fake DAO, port them anyway as repository contract tests - they should run against BOTH the fake and the real in-memory DB implementation):
 
-- [ ] Step 2.20 `decimal_input_test.dart` (from `DecimalInputTest`):
+- [x] Step 2.20 `decimal_input_test.dart` (from `DecimalInputTest`):
   - `formatted value round-trips under a comma-decimal locale`: with an `it` default locale active, `formatDecimal(1.234*10, 2) == "12.34"` and `parseDecimal("12.34") == 12.34`.
   - `parseDecimal accepts both separators and rejects junk`: `"12,34"`,`"12.34"`,`" 12.34 "` -> 12.34; `""`,`"abc"` -> null.
   - `formatters_test.dart` (from `FormattersTest`): `formatDate(2026-04-07) == "07/04/2026"` (zero-pads day and month); `currencySymbol == "€"`.
@@ -373,14 +380,15 @@ Port of existing Kotlin tests (JUnit4 + fakes -> `package:test`/`flutter_test` +
   - `VehicleServiceRepositoryTest`: `create_insertsService`; `read_countReturnsInsertedService`; `update_changesService`; `delete_removesService` (same shape; plus max odometer pass-through if present in the Kotlin file).
   - `VehicleServiceTypeRepositoryTest`: `create_insertsServiceType`; `read_returnsInsertedServiceType`; `update_changesServiceType`; `delete_removesServiceType`.
   - `VehicleServiceReminderRepositoryTest`: `create_insertsReminder`; `read_countReturnsInsertedReminder`; `update_changesReminder`; `delete_removesReminder`.
-- [ ] Step 2.25 `VehicleRefuelViewModelOdometerTest` (Kotlin instrumented -> plain Dart unit test, no emulator needed); fixture refuel `date 2024-01-15, unitPrice 1.85, liters 40, total 74`, vehicle Fiat 500 AA000AA PETROL LITERS:
+- [x] Step 2.25 `VehicleRefuelViewModelOdometerTest` (Kotlin instrumented -> plain Dart unit test, no emulator needed); fixture refuel `date 2024-01-15, unitPrice 1.85, liters 40, total 74`, vehicle Fiat 500 AA000AA PETROL LITERS:
   - `addRefuel_blocksWhenOdometerBelowMax`: existing refuel odo 15000, add odo 10000 -> `OdometerTooLow(15000)`; item count stays 1.
   - `addRefuel_savesWhenOdometerEqualToMax`: existing 15000, add 15000 -> `Success`, 2 items.
   - `addRefuel_savesWhenOdometerAboveMax`: add 20000 -> `Success`, 2 items.
   - `addRefuel_considersVehiclePurchaseOdometer`: vehicle purchaseOdometer 50000, add 30000 -> `OdometerTooLow(50000)`.
   - `addRefuel_considersServiceOdometer`: service max odometer 25000, add 10000 -> `OdometerTooLow(25000)`.
   - `addRefuel_savesFirstRecordWithNoMax`: nothing existing, add 5000 -> `Success`, 1 item.
-- [ ] Step 2.26 `VehicleServiceViewModelOdometerTest` (mirror): `addService_blocksWhenOdometerBelowMax`, `addService_savesWhenOdometerEqualToMax`, `addService_savesWhenOdometerAboveMax`, `addService_considersVehiclePurchaseOdometer`, `addService_considersRefuelOdometer`, `addService_savesFirstRecordWithNoMax` - same assertions with roles of refuel/service swapped.
+- [x] Step 2.26 `VehicleServiceViewModelOdometerTest` (mirror): `addService_blocksWhenOdometerBelowMax`, `addService_savesWhenOdometerEqualToMax`, `addService_savesWhenOdometerAboveMax`, `addService_considersVehiclePurchaseOdometer`, `addService_considersRefuelOdometer`, `addService_savesFirstRecordWithNoMax` - same assertions with roles of refuel/service swapped.
+  - Done as use-case tests (in-memory drift): `test/domain/use_cases/add_{refuel,service}_use_case_test.dart` over `AddRefuelUseCase`/`AddServiceUseCase` (`lib/domain/use_cases/`); `Success` = `Ok`, `OdometerTooLow` = `Error(OdometerTooLowError(max))`.
   - (`ExampleUnitTest`: not ported - template. `MainDispatcherRule`: not needed in Dart.)
 
 New tests (the Kotlin project has NONE for these; they are mandatory because this is where the logic is most intricate):
@@ -397,15 +405,17 @@ New tests (the Kotlin project has NONE for these; they are mandatory because thi
   - `averageRefuelInterval`: dates Jan 10, Feb 10, Feb 20 -> deltas 31, 10 -> avg 20.5, sample 2; single refuel omitted; same-day refuels produce delta 0; vehicle filter; ignores year/month.
   - `toEpochDayRange`: `(2024,2)` -> 2024-02-01..2024-02-29; `(2025,2)` -> ..28; `(2026,12)` -> Dec 1..Dec 31; `(2026,null)` -> Jan 1..Dec 31; `(null,3)` -> null.
   - avg price per fuel unit weighted: refuels (40 L, 60) and (20 L, 45) -> 105/60 = 1.75 (not mean of unit prices); zero-liters group excluded; most expensive refuel picks max `unitPrice`; spend sums honour date range inclusive on both bounds (refuel on 1st and last day included).
-- [ ] Step 2.23 `reminder_progress_test.dart`: every 10000, last 20000: current 25000 -> recommended 30000, not overdue, progress 0.5, remaining 5000; current 30000 -> overdue (inclusive), "overdue by 0", progress 1.0; current 31000 -> overdue by 1000, progress 1.0 (clamped); no service of that type -> last 0 (recommended = every); no refuel/service for vehicle -> current 0; current = max(refuel max, service max) and purchase odometer NOT included; current < last -> progress 0.0; every = 0 -> progress 1.0; last-service lookup keyed by (vehicle,type); `any overdue` banner.
+- [x] Step 2.23 `reminder_progress_test.dart`: every 10000, last 20000: current 25000 -> recommended 30000, not overdue, progress 0.5, remaining 5000; current 30000 -> overdue (inclusive), "overdue by 0", progress 1.0; current 31000 -> overdue by 1000, progress 1.0 (clamped); no service of that type -> last 0 (recommended = every); no refuel/service for vehicle -> current 0; current = max(refuel max, service max) and purchase odometer NOT included; current < last -> progress 0.0; every = 0 -> progress 1.0; last-service lookup keyed by (vehicle,type); `any overdue` banner.
   - `last service per (vehicle,type)`: picks latest date; null odometer -> 0; tie on date deterministic (highest odometer).
   - `odometer_guard_test`: max of nulls = null; mix of purchase/refuel/service picks the maximum; equal allowed; null new odometer skips check.
   - `refuel_calculator_test`: `(tp 74, up 1.85) -> 40.0` (pin the double result), `(50, 1.999) -> 25.02`, `up = 0` -> unchanged, unparsable -> unchanged, `userEditedLiters` locks liters, comma input `"1,85"` accepted.
   - tank gauge: status 60 -> segments `[1,1,0.4,0]`; 0 -> all 0; 100 -> all 1; 25 -> `[1,0,0,0]`.
+  - Done in `test/domain/{reminder_progress,odometer_guard,refuel_calculator,tank_gauge}_test.dart`; last-service-per-(vehicle,type) SQL is covered by `vehicle_service_dao_test.dart`. The `userEditedLiters` lock and comma input belong to `RefuelFormState` (Step 2.15/2.28).
 - [ ] Step 2.24 `vehicle_view_model_test.dart`: delete guard order (refuel+service+reminder -> HasRefuels; service+reminder -> HasServices; reminder only -> HasServiceReminders; none -> vehicle deleted); duplicate plate insert -> `DuplicatePlate` (fake DAO throwing the constraint exception) and generic exception -> `Unknown`; edit own plate OK; filter swap on refuel/service/reminder VMs cancels previous subscription and resets to the first page.
 - [ ] Step 2.27 `reports_view_model_test.dart`: initial `reload()` goes Idle->Loading->Ready/Empty/Error per section; empty list -> `Empty`, null single -> `Empty`, thrown exception -> `Error` for that section only (others unaffected); rapid filter changes: results of the earlier load are discarded (generation token); `setVehicleFilter/Year/Month` combine (AND) and each triggers a reload; `refresh()` reloads with the same filters.
-- [ ] Step 2.28 `form_validation_test.dart`: refuel/service/vehicle/reminder required-field matrix (each missing field -> its error, nothing saved), `every` 0/-1/"abc" invalid, plate uppercased and trimmed, blank place -> null, odometer digits-only, `submitAttempted` gating (errors hidden before first submit).
-- [ ] Step 2.29 `formatters_locale_test.dart`: `money(1234.5)` in `en` = `€1234.50` (no grouping) and in `it` = `€1234,50`; `n3(0.0855)` etc.; month names in `it` ("gennaio"); date `dd/MM/yyyy` for single-digit day/month.
+- [x] Step 2.28 `form_validation_test.dart`: refuel/service/vehicle/reminder required-field matrix (each missing field -> its error, nothing saved), `every` 0/-1/"abc" invalid, plate uppercased and trimmed, blank place -> null, odometer digits-only, `submitAttempted` gating (errors hidden before first submit).
+  - Done in `test/domain/forms/{form_validation,vehicle_form,refuel_form,service_form,service_type_form,reminder_form}_test.dart`.
+- [x] Step 2.29 `formatters_locale_test.dart`: `money(1234.5)` in `en` = `€1234.50` (no grouping) and in `it` = `€1234,50`; `n3(0.0855)` etc.; month names in `it` ("gennaio"); date `dd/MM/yyyy` for single-digit day/month.
 
 ### Done criteria for this module
 `flutter test test/domain test/data test/ui/view_models` green; `dart analyze` clean; no `BuildContext`/Flutter imports in `lib/domain` and `lib/data/repositories`; every rule in sections 4-5 is covered by at least one test whose name quotes the rule.

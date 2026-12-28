@@ -121,6 +121,20 @@ void main() {
       expect(await dao.countByVehicleId('none'), 0);
     });
 
+    test('countByServiceTypeId counts only that type', () async {
+      await dao.insert(
+        const VehicleServiceReminderRow(
+          id: 'r4',
+          vehicleId: 'v1',
+          vehicleServiceTypeId: 'st2',
+          every: 5000,
+        ),
+      );
+      expect(await dao.countByServiceTypeId('st1'), 3);
+      expect(await dao.countByServiceTypeId('st2'), 1);
+      expect(await dao.countByServiceTypeId('none'), 0);
+    });
+
     test('watchPage emits again after an insert', () async {
       final emissions = dao
           .watchPage(vehicleId: 'v2', limit: 10)

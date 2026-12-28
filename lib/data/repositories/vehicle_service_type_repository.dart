@@ -1,3 +1,4 @@
+import '../../domain/models/delete_service_type_error.dart';
 import '../../domain/models/vehicle_service_type.dart';
 import '../../utils/result.dart';
 
@@ -14,9 +15,12 @@ abstract class VehicleServiceTypeRepository {
   /// no-op.
   Future<Result<void>> update(VehicleServiceType type);
 
-  /// Deletes the service type with [id].
+  /// Deletes the service type with [id] unless records still use it.
   ///
-  /// Unguarded, as in the Kotlin app (roadmap D4): services and reminders of
-  /// this type are left pointing at a missing type.
+  /// A deliberate deviation from the Kotlin app, which deletes unguarded
+  /// (roadmap D4). Checks run in order and the first hit is returned as a
+  /// [DeleteServiceTypeError]: services ([ServiceTypeHasServicesError]),
+  /// reminders ([ServiceTypeHasServiceRemindersError]). Other failures are
+  /// returned as the original exception.
   Future<Result<void>> delete(String id);
 }

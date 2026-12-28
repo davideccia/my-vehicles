@@ -51,6 +51,16 @@ class VehicleServiceReminderDao extends DatabaseAccessor<AppDatabase>
     return query.map((row) => row.read(count)!).getSingle();
   }
 
+  /// The number of reminders of service type [typeId] (guards service-type
+  /// deletion, roadmap D4).
+  Future<int> countByServiceTypeId(String typeId) {
+    final count = vehicleServiceReminders.id.count();
+    final query = selectOnly(vehicleServiceReminders)
+      ..addColumns([count])
+      ..where(vehicleServiceReminders.vehicleServiceTypeId.equals(typeId));
+    return query.map((row) => row.read(count)!).getSingle();
+  }
+
   /// Inserts [reminder], failing on a conflict (Room's `ABORT`).
   ///
   /// Throws a `SqliteException` when the id is taken.

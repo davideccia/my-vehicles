@@ -179,6 +179,15 @@ void main() {
       expect(await dao.countByVehicleId('v3'), 0);
     });
 
+    test('countByServiceTypeId counts only that type', () async {
+      await dao.insert(service(id: 's1'));
+      await dao.insert(service(id: 's2'));
+      await dao.insert(service(id: 's3', typeId: 'st2'));
+      expect(await dao.countByServiceTypeId('st1'), 2);
+      expect(await dao.countByServiceTypeId('st2'), 1);
+      expect(await dao.countByServiceTypeId('none'), 0);
+    });
+
     test('watchCountByVehicle groups by vehicle', () async {
       await dao.insert(service(id: 's1'));
       await dao.insert(service(id: 's2'));

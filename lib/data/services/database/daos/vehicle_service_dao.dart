@@ -76,6 +76,16 @@ class VehicleServiceDao extends DatabaseAccessor<AppDatabase>
     readsFrom: {vehicleServices},
   ).map((row) => row.read<int>('count')).getSingle();
 
+  /// The number of services of service type [typeId] (guards service-type
+  /// deletion, roadmap D4).
+  Future<int> countByServiceTypeId(String typeId) {
+    final count = vehicleServices.id.count();
+    final query = selectOnly(vehicleServices)
+      ..addColumns([count])
+      ..where(vehicleServices.vehicleServiceTypeId.equals(typeId));
+    return query.map((row) => row.read(count)!).getSingle();
+  }
+
   /// The number of services per vehicle; vehicles with none are absent.
   Stream<List<VehicleCount>> watchCountByVehicle() =>
       customSelect(

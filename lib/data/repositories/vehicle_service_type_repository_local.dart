@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import '../../domain/models/delete_service_type_error.dart';
 import '../../domain/models/vehicle_service_type.dart';
 import '../../utils/result.dart';
 import '../services/database/app_database.dart';
@@ -39,8 +40,33 @@ class VehicleServiceTypeRepositoryLocal
       guarded(() => _db.vehicleServiceTypeDao.replace(_toRow(type)));
 
   @override
-  Future<Result<void>> delete(String id) =>
-      guarded(() => _db.vehicleServiceTypeDao.deleteById(id));
+  Future<Result<void>> delete(String id) async {
+    // One transaction, so no record can sneak in between check and delete.
+    final result = await guarded(
+      () => _db.transaction(() async {
+        final blocker = await _deleteBlocker(id);
+        if (blocker == null) await _db.vehicleServiceTypeDao.deleteById(id);
+        return blocker;
+      }),
+    );
+    return switch (result) {
+      Ok(value: final DeleteServiceTypeError blocker) => Result.error(blocker),
+      Ok() => const Result.ok(null),
+      Error(:final error) => Result.error(error),
+    };
+  }
+
+  /// The first record kind still using service type [id], or `null` when
+  /// it can be deleted (roadmap D4).
+  Future<DeleteServiceTypeError?> _deleteBlocker(String id) async {
+    if (await _db.vehicleServiceDao.countByServiceTypeId(id) > 0) {
+      return const ServiceTypeHasServicesError();
+    }
+    if (await _db.vehicleServiceReminderDao.countByServiceTypeId(id) > 0) {
+      return const ServiceTypeHasServiceRemindersError();
+    }
+    return null;
+  }
 }
 
 VehicleServiceType _toModel(VehicleServiceTypeRow row) =>
