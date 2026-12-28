@@ -134,6 +134,20 @@ void main() {
       );
     });
 
+    test('only main.dart imports the router; data/domain skip routing', () {
+      _expectNone(
+        'lib/routing/router.dart is imported only by lib/main.dart; views '
+        'navigate with the lib/routing/routes.dart constants.',
+        inScope: (f) => f != 'lib/main.dart',
+        forbidden: (t) => t == 'lib/routing/router.dart',
+      );
+      _expectNone(
+        'lib/data and lib/domain must not import lib/routing.',
+        inScope: (f) => _under('lib/data', f) || _under('lib/domain', f),
+        forbidden: (t) => _under('lib/routing', t),
+      );
+    });
+
     test('lib/utils imports nothing from data, domain or ui', () {
       _expectNone(
         'lib/utils must not import lib/data, lib/domain or lib/ui.',

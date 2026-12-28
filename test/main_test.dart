@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/data/repositories/settings_repository_local.dart';
 import 'package:my_vehicles/data/services/settings/settings_service.dart';
 import 'package:my_vehicles/domain/models/app_theme_mode.dart';
 import 'package:my_vehicles/main.dart';
+import 'package:my_vehicles/ui/core/l10n/l10n.dart';
 import 'package:my_vehicles/ui/core/view_models/app_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -23,11 +25,25 @@ void main() {
       settingsRepository: repository,
       systemLanguageCode: system,
     );
+    // A one-page router: these tests cover locale and theme, the real
+    // routes are covered in test/routing/router_test.dart.
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) =>
+              Scaffold(body: Text(context.l10n.navVehicles)),
+        ),
+      ],
+    );
     addTearDown(() {
+      router.dispose();
       viewModel.dispose();
       repository.dispose();
     });
-    await tester.pumpWidget(MyVehiclesApp(viewModel: viewModel));
+    await tester.pumpWidget(
+      MyVehiclesApp(viewModel: viewModel, router: router),
+    );
     await tester.pumpAndSettle();
   }
 

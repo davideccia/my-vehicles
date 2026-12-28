@@ -48,6 +48,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   material_symbols_icons: ^4.2960.0
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:
@@ -80,6 +81,10 @@ flutter:
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/SpaceGrotesk-var.ttf
+
+  # Brand marks, copied unchanged from brand/kit (docs/07-design-system.md §8).
+  assets:
+    - assets/brand/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -120,3 +120,19 @@ abstract final class AppMotion {
   static Duration durationOf(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 }
+
+/// Window-width breakpoints, the M3 window size classes
+/// (`docs/07-design-system.md` §7). Measure the window with
+/// `MediaQuery.sizeOf(context).width`, never the device type or orientation.
+abstract final class AppBreakpoints {
+  /// From here up the window is medium: navigation rail, dialog forms, the
+  /// primary action in the rail instead of a floating FAB.
+  static const double medium = 600;
+
+  /// From here up the window is expanded: supporting panes and grids.
+  static const double expanded = 840;
+
+  /// From here up the window is large: extended navigation rail with the
+  /// brand lockup.
+  static const double large = 1200;
+}
