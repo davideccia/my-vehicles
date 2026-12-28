@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="840" viewBox="0 0 1600 840"><defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="1600" height="840" fill="#f7f7f4"/><text x="60" y="78" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#161616">My Vehicles — concept logo</text><text x="60" y="116" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#6b6b6b">Concepts for review — pick a direction (or tell me what you like in each).</text><rect x="60" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="90" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — strada-spunta</title>
+  <path fill="#000000" fill-rule="evenodd" d="M35.27,144.73 L100,209.46 L220.73,88.73 A18,18 0 0 0 195.27,63.27 L100,158.54 L60.73,119.27 A18,18 0 0 0 35.27,144.73 Z
+    M141.72,149.36 L134.64,142.28 L114.84,162.08 L121.92,169.16 Z
+    M167.18,123.90 L160.10,116.82 L140.30,136.62 L147.38,143.70 Z"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="90" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — strada-spunta</title>
+  <path fill="#000000" fill-rule="evenodd" d="M35.27,144.73 L100,209.46 L220.73,88.73 A18,18 0 0 0 195.27,63.27 L100,158.54 L60.73,119.27 A18,18 0 0 0 35.27,144.73 Z
+    M141.72,149.36 L134.64,142.28 L114.84,162.08 L121.92,169.16 Z
+    M167.18,123.90 L160.10,116.82 L140.30,136.62 L147.38,143.70 Z"/>
+</svg>
+</g><text x="122" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="180" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — strada-spunta</title>
+  <path fill="#000000" fill-rule="evenodd" d="M35.27,144.73 L100,209.46 L220.73,88.73 A18,18 0 0 0 195.27,63.27 L100,158.54 L60.73,119.27 A18,18 0 0 0 35.27,144.73 Z
+    M141.72,149.36 L134.64,142.28 L114.84,162.08 L121.92,169.16 Z
+    M167.18,123.90 L160.10,116.82 L140.30,136.62 L147.38,143.70 Z"/>
+</svg>
+</g><text x="196" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="238" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — strada-spunta</title>
+  <path fill="#000000" fill-rule="evenodd" d="M35.27,144.73 L100,209.46 L220.73,88.73 A18,18 0 0 0 195.27,63.27 L100,158.54 L60.73,119.27 A18,18 0 0 0 35.27,144.73 Z
+    M141.72,149.36 L134.64,142.28 L114.84,162.08 L121.92,169.16 Z
+    M167.18,123.90 L160.10,116.82 L140.30,136.62 L147.38,143.70 Z"/>
+</svg>
+</g><text x="246" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="90.0" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">A · Strada-spunta</text><text x="90.0" y="670" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">La spunta della manutenzione fatta è una</text><text x="90.0" y="696" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">strada con la mezzeria.</text><rect x="562.667" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#161616" stroke-width="2"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="592.667" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — M-tornante</title>
+  <path d="M60,196 L60,72 L128,148 L196,72 L196,196" fill="none" stroke="#000000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60,196 L60,72 L128,148 L196,72 L196,196" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="24 27" stroke-dashoffset="10"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="592.667" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — M-tornante</title>
+  <path d="M60,196 L60,72 L128,148 L196,72 L196,196" fill="none" stroke="#000000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60,196 L60,72 L128,148 L196,72 L196,196" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="24 27" stroke-dashoffset="10"/>
+</svg>
+</g><text x="624.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="682.667" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — M-tornante</title>
+  <path d="M60,196 L60,72 L128,148 L196,72 L196,196" fill="none" stroke="#000000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60,196 L60,72 L128,148 L196,72 L196,196" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="24 27" stroke-dashoffset="10"/>
+</svg>
+</g><text x="698.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="740.667" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — M-tornante</title>
+  <path d="M60,196 L60,72 L128,148 L196,72 L196,196" fill="none" stroke="#000000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60,196 L60,72 L128,148 L196,72 L196,196" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="24 27" stroke-dashoffset="10"/>
+</svg>
+</g><text x="748.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="592.6666666666667" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">B · M-tornante</text><text x="592.6666666666667" y="664" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#161616" letter-spacing="1.5">RECOMMENDED</text><text x="592.6666666666667" y="698" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">La M di My Vehicles è una strada a</text><text x="592.6666666666667" y="724" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">tornanti: la tua storia di guida.</text><rect x="1065.33" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="1095.33" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — quadrante-ok</title>
+  <path d="M68.6,195.4 A84,84 0 1 1 187.4,195.4" fill="none" stroke="#000000" stroke-width="22" stroke-linecap="round"/>
+  <path d="M128,58 L128,74 M60.5,97.5 L74.3,105.5 M195.5,97.5 L181.7,105.5" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <path fill="#000000" fill-rule="evenodd" d="M83.64,129.36 L118,163.72 L180.36,101.36 A12,12 0 0 0 163.64,84.64 L118,130.28 L100.36,112.64 A12,12 0 0 0 83.64,129.36 Z"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="1095.33" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — quadrante-ok</title>
+  <path d="M68.6,195.4 A84,84 0 1 1 187.4,195.4" fill="none" stroke="#000000" stroke-width="22" stroke-linecap="round"/>
+  <path d="M128,58 L128,74 M60.5,97.5 L74.3,105.5 M195.5,97.5 L181.7,105.5" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <path fill="#000000" fill-rule="evenodd" d="M83.64,129.36 L118,163.72 L180.36,101.36 A12,12 0 0 0 163.64,84.64 L118,130.28 L100.36,112.64 A12,12 0 0 0 83.64,129.36 Z"/>
+</svg>
+</g><text x="1127.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="1185.33" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — quadrante-ok</title>
+  <path d="M68.6,195.4 A84,84 0 1 1 187.4,195.4" fill="none" stroke="#000000" stroke-width="22" stroke-linecap="round"/>
+  <path d="M128,58 L128,74 M60.5,97.5 L74.3,105.5 M195.5,97.5 L181.7,105.5" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <path fill="#000000" fill-rule="evenodd" d="M83.64,129.36 L118,163.72 L180.36,101.36 A12,12 0 0 0 163.64,84.64 L118,130.28 L100.36,112.64 A12,12 0 0 0 83.64,129.36 Z"/>
+</svg>
+</g><text x="1201.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" x="1243.33" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>My Vehicles — quadrante-ok</title>
+  <path d="M68.6,195.4 A84,84 0 1 1 187.4,195.4" fill="none" stroke="#000000" stroke-width="22" stroke-linecap="round"/>
+  <path d="M128,58 L128,74 M60.5,97.5 L74.3,105.5 M195.5,97.5 L181.7,105.5" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <path fill="#000000" fill-rule="evenodd" d="M83.64,129.36 L118,163.72 L180.36,101.36 A12,12 0 0 0 163.64,84.64 L118,130.28 L100.36,112.64 A12,12 0 0 0 83.64,129.36 Z"/>
+</svg>
+</g><text x="1251.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="1095.3333333333335" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">C · Quadrante-ok</text><text x="1095.3333333333335" y="670" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">Il quadrante dei km il cui ago è una</text><text x="1095.3333333333335" y="696" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">spunta: tutto in regola.</text></svg>

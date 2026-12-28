@@ -1,0 +1,6 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <title>My Vehicles — quadrante-ok</title>
+  <path d="M68.6,195.4 A84,84 0 1 1 187.4,195.4" fill="none" stroke="#000000" stroke-width="22" stroke-linecap="round"/>
+  <path d="M128,58 L128,74 M60.5,97.5 L74.3,105.5 M195.5,97.5 L181.7,105.5" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <path fill="#000000" fill-rule="evenodd" d="M83.64,129.36 L118,163.72 L180.36,101.36 A12,12 0 0 0 163.64,84.64 L118,130.28 L100.36,112.64 A12,12 0 0 0 83.64,129.36 Z"/>
+</svg>
