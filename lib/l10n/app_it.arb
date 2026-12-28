@@ -292,27 +292,6 @@
       }
     }
   },
-  "attachmentCollectionVehicleServicesReceipt": "Ricevuta",
-  "attachmentCollectionVehicleServicesAttachments": "Generici",
-  "attachmentCollectionVehiclesGeneric": "Generici",
-  "attachmentsTitle": "Allegati · {section}",
-  "@attachmentsTitle": {
-    "placeholders": {
-      "section": {
-        "type": "String"
-      }
-    }
-  },
-  "cdAddAttachment": "Aggiungi allegato",
-  "cdRemoveAttachment": "Rimuovi allegato",
-  "cdAttachmentMore": "Altre azioni allegato",
-  "attachmentActionOpen": "Apri",
-  "attachmentActionSave": "Salva sul dispositivo",
-  "attachmentActionRemove": "Rimuovi",
-  "attachmentActionShare": "Condividi",
-  "attachmentsCollectionEmpty": "Nessun allegato",
-  "attachmentsErrorOpen": "Impossibile aprire il file",
-  "cdAttachments": "Allegati",
   "settingsBackupPingNotExecuted": "Ping non ancora eseguito",
   "errorBackupVersionMismatch": "Versione payload non compatibile con il server",
   "errorBackupServer": "Errore server: {code}",

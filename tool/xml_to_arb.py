@@ -18,8 +18,14 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-# Prefixes of keys that are out of scope for v1 (Android Auto).
-SKIPPED_PREFIXES = ("car_",)
+# Prefixes of keys that are out of scope for v1 (Android Auto, attachments).
+SKIPPED_PREFIXES = (
+    "car_",
+    "attachment",
+    "cd_add_attachment",
+    "cd_remove_attachment",
+    "cd_attachment",
+)
 
 # Semantic placeholder names per key, in positional order (%1$, %2$, ...).
 # Keys not listed here get arg1, arg2, ...

@@ -566,50 +566,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get attachmentCollectionVehicleServicesReceipt => 'Receipt';
-
-  @override
-  String get attachmentCollectionVehicleServicesAttachments => 'Generic';
-
-  @override
-  String get attachmentCollectionVehiclesGeneric => 'Generic';
-
-  @override
-  String attachmentsTitle(String section) {
-    return 'Attachments · $section';
-  }
-
-  @override
-  String get cdAddAttachment => 'Add attachment';
-
-  @override
-  String get cdRemoveAttachment => 'Remove attachment';
-
-  @override
-  String get cdAttachmentMore => 'More attachment actions';
-
-  @override
-  String get attachmentActionOpen => 'Open';
-
-  @override
-  String get attachmentActionSave => 'Save to device';
-
-  @override
-  String get attachmentActionRemove => 'Remove';
-
-  @override
-  String get attachmentActionShare => 'Share';
-
-  @override
-  String get attachmentsCollectionEmpty => 'No attachments';
-
-  @override
-  String get attachmentsErrorOpen => 'Cannot open file';
-
-  @override
-  String get cdAttachments => 'Attachments';
-
-  @override
   String get settingsBackupPingNotExecuted => 'Ping not executed yet';
 
   @override
