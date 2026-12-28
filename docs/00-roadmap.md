@@ -22,6 +22,7 @@ Where two docs describe the same work, the step below names the one that owns it
 | D4 | Kotlin quirks: keep or fix — edits skip the odometer check; service types have no delete guard; URL/API key edits reset different backup states | Phases 2, 3 | **Decided** (domain): (1) edits keep skipping the odometer check (Kotlin parity); (2) **fix**: service-type delete is blocked while services or reminders reference it (`HasServices`/`HasReminders`, like the vehicle guard); (3) **fix**: prices, liters and amount must be > 0, vehicle year within 1886..current year + 1. Still open for phase 5: URL/API key edits resetting backup states (default keep). Each deviation gets its own test (`02` Step 2.18). |
 | D5 | Platform scope | — | **Decided:** all platforms, mobile first; Android ships first, then iOS, desktop, web (`05` §1.7). |
 | D6 | Architecture, state management, DI, routing | Step 0.1 | **Decided:** official Flutter architecture guide: MVVM with `ChangeNotifier` ViewModels + `Command`/`Result`, DI with `provider`, `go_router` ^18 (first `material_ui` release) with `StatefulShellRoute`. Details and folder layout: `AGENTS.md` § Architecture. |
+| D7 | Dynamic colour (Android 12+ wallpaper) | Step 4.3 | **Decided: brand palette always** (no dynamic colour, `dynamic_color` dropped). Other Step 4.0 choices: `07-design-system.md` §10. |
 
 ## Phase 0 — Foundations
 
@@ -80,7 +81,7 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 
 | Step | What | Skills |
 |---|---|---|
-| 4.0 | Define the new visual design: style, colour scheme (light/dark, dynamic-colour policy), typography, spacing tokens, component patterns, navigation look; mobile first, adaptive up to desktop/web. Prototype the main screens, write the result to `docs/07-design-system.md`. Done when the user approves it. | `ui-ux-pro-max`, `design-system`, `prototype`, `flutter-build-responsive-layout` |
+| 4.0 | Define the new visual design: style, colour scheme (light/dark, dynamic-colour policy), typography, spacing tokens, component patterns, navigation look; mobile first, adaptive up to desktop/web. Prototype the main screens, write the result to `docs/07-design-system.md`. Done when the user approves it. **Done** (approved 2026-12-28; prototype in `docs/design/prototype/`). | `ui-ux-pro-max`, `design-system`, `prototype`, `flutter-build-responsive-layout` |
 | 4.3 | Theme and design tokens from `07-design-system.md`, theme mode. | `ui-ux-pro-max`, `design-system` |
 | 4.4 | Vehicle colour helpers + palette (hex values stay compatible with stored data). | `ui-ux-pro-max`, `dart-add-unit-test` |
 | 4.5 | Service-type icon registry: all 65 stored keys resolve to an icon of the new icon set. | `ui-ux-pro-max`, `dart-add-unit-test` |
