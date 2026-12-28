@@ -1304,6 +1304,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'In scadenza'**
   String get reminderDueSoon;
+
+  /// Form field error when a price, quantity or amount is zero or negative (decision D4).
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un valore maggiore di zero'**
+  String get errorNotPositive;
+
+  /// Tooltip of the calendar button of a form date field.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli data'**
+  String get cdPickDate;
+
+  /// Tooltip of the clear button of an optional form date field.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella data'**
+  String get cdClearDate;
 }
 
 class _AppLocalizationsDelegate

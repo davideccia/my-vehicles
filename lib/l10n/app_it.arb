@@ -436,5 +436,17 @@
   "reminderDueSoon": "In scadenza",
   "@reminderDueSoon": {
     "description": "Reminder status chip when at least 90% of the interval has been driven (design decision 5)."
+  },
+  "errorNotPositive": "Inserisci un valore maggiore di zero",
+  "@errorNotPositive": {
+    "description": "Form field error when a price, quantity or amount is zero or negative (decision D4)."
+  },
+  "cdPickDate": "Scegli data",
+  "@cdPickDate": {
+    "description": "Tooltip of the calendar button of a form date field."
+  },
+  "cdClearDate": "Cancella data",
+  "@cdClearDate": {
+    "description": "Tooltip of the clear button of an optional form date field."
   }
 }

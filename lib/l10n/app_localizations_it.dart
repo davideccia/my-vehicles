@@ -702,4 +702,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get reminderDueSoon => 'In scadenza';
+
+  @override
+  String get errorNotPositive => 'Inserisci un valore maggiore di zero';
+
+  @override
+  String get cdPickDate => 'Scegli data';
+
+  @override
+  String get cdClearDate => 'Cancella data';
 }

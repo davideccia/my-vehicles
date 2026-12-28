@@ -200,5 +200,8 @@
   "unitPricePerFuel": "{value} {currency}/{fuelUnit}",
   "actionEdit": "Edit",
   "cdMoreActions": "More actions",
-  "reminderDueSoon": "Due soon"
+  "reminderDueSoon": "Due soon",
+  "errorNotPositive": "Enter a value greater than zero",
+  "cdPickDate": "Pick date",
+  "cdClearDate": "Clear date"
 }

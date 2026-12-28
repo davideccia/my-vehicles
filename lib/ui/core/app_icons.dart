@@ -81,4 +81,13 @@ abstract final class AppIcons {
 
   /// A destructive, irreversible action (the demo-data reset dialog).
   static const IconData warning = Symbols.warning_rounded;
+
+  /// Closes a full-screen form without saving (Annulla).
+  static const IconData close = Symbols.close_rounded;
+
+  /// Clears the value of an optional field (the purchase date).
+  static const IconData clear = Symbols.cancel_rounded;
+
+  /// The check mark on the selected colour swatch.
+  static const IconData check = Symbols.check_rounded;
 }

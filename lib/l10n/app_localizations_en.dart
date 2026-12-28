@@ -700,4 +700,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderDueSoon => 'Due soon';
+
+  @override
+  String get errorNotPositive => 'Enter a value greater than zero';
+
+  @override
+  String get cdPickDate => 'Pick date';
+
+  @override
+  String get cdClearDate => 'Clear date';
 }
