@@ -10,12 +10,8 @@ import '../../utils/result.dart';
 /// time and fails with a [BackupError] (or another `Exception` for
 /// unexpected failures, shown as "Errore sconosciuto").
 ///
-/// Today the app provides `BackupRepositoryUnavailable` (in
-/// `backup_repository_unavailable.dart`), which fails every call with
-/// [BackupUnavailable]. Roadmap phase 5 (`03` Steps 3.8-3.12) implements
-/// this interface for real and swaps the provider in
-/// `lib/config/dependencies.dart`; the ViewModel and the screen stay as
-/// they are:
+/// The app provides `BackupRepositoryRemote`, over the `BackupApi` HTTP
+/// service and the local `BackupStore`:
 ///
 /// - [ping]: `GET /ping?version=6`, the server `timestamp` verbatim.
 /// - [dashboardStats]: `GET /dashboard/stats?version=6`.
@@ -27,7 +23,8 @@ import '../../utils/result.dart';
 ///
 /// Status mapping (§1.4): 409 → [BackupVersionMismatch], other non-2xx →
 /// [BackupServerError], empty 2xx body → [BackupEmptyResponse], network or
-/// timeout → [BackupUnreachable].
+/// timeout → [BackupUnreachable]; a malformed body or row →
+/// [FormatException].
 abstract class BackupRepository {
   /// Checks the connection and the schema version; returns the server's
   /// timestamp.

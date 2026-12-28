@@ -143,6 +143,35 @@ void main() {
   });
 
   group('stats', () {
+    test('a new ping sets the loaded stats back to idle', () async {
+      await create();
+      await viewModel.ping.execute();
+      expect(viewModel.statsState, const StatsSuccess(stats));
+      fixture.backup.gate = Completer();
+
+      final done = viewModel.ping.execute();
+      expect(viewModel.pingState, isA<PingLoading>());
+      expect(viewModel.statsState, isA<StatsIdle>());
+      fixture.backup.gate!.complete();
+      await done;
+
+      expect(viewModel.statsState, const StatsSuccess(stats));
+    });
+
+    test('reload goes through loading to success', () async {
+      await create();
+      fixture.backup.gate = Completer();
+
+      final done = viewModel.reloadStats.execute();
+      expect(viewModel.statsState, isA<StatsLoading>());
+      expect(viewModel.canReloadStats, isFalse);
+      fixture.backup.gate!.complete();
+      await done;
+
+      expect(viewModel.statsState, const StatsSuccess(stats));
+      expect(fixture.backup.calls, ['stats']);
+    });
+
     test('reload failure is kept', () async {
       await create();
       fixture.backup.statsResult = const Result.error(BackupEmptyResponse());
@@ -226,6 +255,53 @@ void main() {
   });
 
   group('restore', () {
+    test('ping failure finishes on the ping step', () async {
+      await create();
+      fixture.backup.pingResult = const Result.error(BackupVersionMismatch());
+
+      await viewModel.restore.execute();
+
+      expect(
+        viewModel.restoreState,
+        const OperationProgress([
+          OperationStep(
+            OperationStepKey.ping,
+            OperationStepFailed(BackupVersionMismatch()),
+          ),
+        ], isFinished: true),
+      );
+      expect(fixture.backup.calls, ['ping']);
+    });
+
+    test('import failure finishes on the import step', () async {
+      await create();
+      fixture.backup.restoreResult = const Result.error(BackupEmptyResponse());
+      fixture.backup.gate = Completer();
+
+      final done = viewModel.restore.execute();
+      expect(
+        viewModel.restoreState,
+        const OperationProgress([
+          OperationStep(OperationStepKey.ping, OperationStepRunning()),
+        ], isFinished: false),
+      );
+      expect(viewModel.canRestore, isFalse);
+      fixture.backup.gate!.complete();
+      await done;
+
+      expect(
+        viewModel.restoreState,
+        const OperationProgress([
+          OperationStep(OperationStepKey.ping, OperationStepDone()),
+          OperationStep(
+            OperationStepKey.import,
+            OperationStepFailed(BackupEmptyResponse()),
+          ),
+        ], isFinished: true),
+      );
+      expect(fixture.backup.calls, ['ping', 'restore']);
+    });
+
     test('success: import done with the count, no stats reload', () async {
       await create();
 
@@ -261,5 +337,30 @@ void main() {
     viewModel.setBackupApiKey('new');
     expect(viewModel.pingState, isA<PingIdle>());
     expect(viewModel.statsState, isA<StatsIdle>());
+  });
+
+  test('a key edit resets a finished backup and restore too', () async {
+    await create();
+    await viewModel.backup.execute();
+    await viewModel.restore.execute();
+
+    viewModel.setBackupApiKey('new');
+
+    expect(viewModel.backupState, isA<OperationIdle>());
+    expect(viewModel.restoreState, isA<OperationIdle>());
+    expect(viewModel.statsState, isA<StatsIdle>());
+  });
+
+  test('stats, backup and restore are no-ops with a blank URL', () async {
+    await create(settings: const AppSettings(backupApiKey: 'secret'));
+
+    await viewModel.reloadStats.execute();
+    await viewModel.backup.execute();
+    await viewModel.restore.execute();
+
+    expect(viewModel.statsState, isA<StatsIdle>());
+    expect(viewModel.backupState, isA<OperationIdle>());
+    expect(viewModel.restoreState, isA<OperationIdle>());
+    expect(fixture.backup.calls, isEmpty);
   });
 }

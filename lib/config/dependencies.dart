@@ -1,3 +1,4 @@
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/repositories/app_info_repository.dart';
 import '../data/repositories/app_info_repository_local.dart';
 import '../data/repositories/backup_repository.dart';
-import '../data/repositories/backup_repository_unavailable.dart';
+import '../data/repositories/backup_repository_remote.dart';
 import '../data/repositories/demo_data_repository.dart';
 import '../data/repositories/demo_data_repository_local.dart';
 import '../data/repositories/settings_repository.dart';
@@ -21,7 +22,9 @@ import '../data/repositories/vehicle_service_repository_local.dart';
 import '../data/repositories/vehicle_service_type_repository.dart';
 import '../data/repositories/vehicle_service_type_repository_local.dart';
 import '../data/services/app_info/app_info_service.dart';
+import '../data/services/backup/backup_api.dart';
 import '../data/services/database/app_database.dart';
+import '../data/services/database/backup_store.dart';
 import '../data/services/settings/settings_service.dart';
 import '../domain/use_cases/add_refuel_use_case.dart';
 import '../domain/use_cases/add_service_use_case.dart';
@@ -34,10 +37,13 @@ import '../domain/use_cases/add_service_use_case.dart';
 /// [database] defaults to the on-device drift database; tests pass an
 /// in-memory one. The database is closed when the providers are disposed.
 /// [preferences] defaults to the platform shared_preferences store; tests
-/// pass one backed by `InMemorySharedPreferencesAsync`.
+/// pass one backed by `InMemorySharedPreferencesAsync`. [httpClient]
+/// defaults to the platform `http.Client` used by the backup agent API;
+/// tests pass a `MockClient`. It is closed when the providers are disposed.
 List<SingleChildWidget> providersLocal({
   AppDatabase? database,
   SharedPreferencesAsync? preferences,
+  http.Client? httpClient,
 }) => [
   Provider<AppDatabase>(
     create: (_) => database ?? AppDatabase(),
@@ -78,10 +84,21 @@ List<SingleChildWidget> providersLocal({
   Provider<AppInfoRepository>(
     create: (_) => AppInfoRepositoryLocal(service: const AppInfoService()),
   ),
-  // Phase 5 replaces this with the real backup client (see
-  // BackupRepository).
+  Provider<http.Client>(
+    create: (_) => httpClient ?? http.Client(),
+    dispose: (_, client) => client.close(),
+  ),
+  Provider<BackupApi>(
+    create: (context) => BackupApi(
+      client: context.read<http.Client>(),
+      schemaVersion: kBackupSchemaVersion,
+    ),
+  ),
   Provider<BackupRepository>(
-    create: (_) => const BackupRepositoryUnavailable(),
+    create: (context) => BackupRepositoryRemote(
+      api: context.read<BackupApi>(),
+      store: BackupStore(context.read<AppDatabase>()),
+    ),
   ),
   Provider<DemoDataRepository>(
     create: (context) =>

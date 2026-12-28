@@ -73,8 +73,9 @@ final class BackupUnreachable extends BackupError {
   String toString() => 'BackupError: unreachable ($message)';
 }
 
-/// Backup and restore are not available in this build: the placeholder
-/// repository returns it until the backup client exists (roadmap phase 5).
+/// Backup and restore are not available in this build. No repository
+/// returns it since the backup client exists (roadmap phase 5); it is kept
+/// for builds or platforms without one.
 final class BackupUnavailable extends BackupError {
   const BackupUnavailable();
 
