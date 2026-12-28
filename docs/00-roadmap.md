@@ -105,7 +105,7 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 | 3.9 | `BackupApi` over `http` with `MockClient` tests. **Done**. | `flutter-use-http-package`, `dart-add-unit-test` |
 | 3.11–3.12 | Backup (5 POSTs, fail-fast) and restore (download all, one transaction). **Done** (`BackupRepositoryRemote`). | `tdd`, `dart-add-unit-test` |
 | 3.13 | `SettingsController` state machines (ping/backup/restore). **Done** (in `SettingsViewModel`; D4 URL/key reset kept). | `dart-use-pattern-matching`, `tdd` |
-| 3.17 | End-to-end against a local fake `HttpServer`. | `flutter-add-integration-test` |
+| 3.17 | End-to-end against a local fake `HttpServer`. **Done** (`test/backup_e2e_test.dart`). | `flutter-add-integration-test` |
 
 `03` Step 3.16 (network config): the Android part merges into `05` Step 5.1, the other platforms into `05` Steps 5.10–5.12.
 
