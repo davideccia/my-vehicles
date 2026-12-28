@@ -197,5 +197,8 @@
   "unitCostPerKm": "{value} {currency}/km",
   "unitDistancePerFuel": "{value} km/{fuelUnit}",
   "unitFuelPer100km": "{value} {fuelUnit}/100km",
-  "unitPricePerFuel": "{value} {currency}/{fuelUnit}"
+  "unitPricePerFuel": "{value} {currency}/{fuelUnit}",
+  "actionEdit": "Edit",
+  "cdMoreActions": "More actions",
+  "reminderDueSoon": "Due soon"
 }

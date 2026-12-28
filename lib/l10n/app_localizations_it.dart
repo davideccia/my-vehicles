@@ -312,22 +312,42 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String reminderEveryKm(int km) {
-    return 'Ogni $km km';
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Ogni $kmString km';
   }
 
   @override
   String reminderNextDue(int km) {
-    return 'Prossima scadenza: $km km';
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Prossima scadenza: $kmString km';
   }
 
   @override
   String reminderRemaining(int km) {
-    return 'Mancano $km km';
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Mancano $kmString km';
   }
 
   @override
   String reminderOverdueBy(int km) {
-    return 'Scaduto di $km km';
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Scaduto di $kmString km';
   }
 
   @override
@@ -673,4 +693,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String unitPricePerFuel(String value, String currency, String fuelUnit) {
     return '$value $currency/$fuelUnit';
   }
+
+  @override
+  String get actionEdit => 'Modifica';
+
+  @override
+  String get cdMoreActions => 'Altre azioni';
+
+  @override
+  String get reminderDueSoon => 'In scadenza';
 }

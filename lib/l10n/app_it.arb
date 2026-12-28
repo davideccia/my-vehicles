@@ -108,7 +108,8 @@
   "@reminderEveryKm": {
     "placeholders": {
       "km": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -116,7 +117,8 @@
   "@reminderNextDue": {
     "placeholders": {
       "km": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -124,7 +126,8 @@
   "@reminderRemaining": {
     "placeholders": {
       "km": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -132,7 +135,8 @@
   "@reminderOverdueBy": {
     "placeholders": {
       "km": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -420,5 +424,17 @@
         "type": "String"
       }
     }
+  },
+  "actionEdit": "Modifica",
+  "@actionEdit": {
+    "description": "Record card overflow menu item that opens the edit form."
+  },
+  "cdMoreActions": "Altre azioni",
+  "@cdMoreActions": {
+    "description": "Tooltip of the record card overflow (more_vert) button."
+  },
+  "reminderDueSoon": "In scadenza",
+  "@reminderDueSoon": {
+    "description": "Reminder status chip when at least 90% of the interval has been driven (design decision 5)."
   }
 }

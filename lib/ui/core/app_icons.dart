@@ -78,4 +78,7 @@ abstract final class AppIcons {
 
   /// Reload.
   static const IconData reload = Symbols.refresh_rounded;
+
+  /// A destructive, irreversible action (the demo-data reset dialog).
+  static const IconData warning = Symbols.warning_rounded;
 }

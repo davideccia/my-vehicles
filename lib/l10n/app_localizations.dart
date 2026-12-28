@@ -1286,6 +1286,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{value} {currency}/{fuelUnit}'**
   String unitPricePerFuel(String value, String currency, String fuelUnit);
+
+  /// Record card overflow menu item that opens the edit form.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get actionEdit;
+
+  /// Tooltip of the record card overflow (more_vert) button.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre azioni'**
+  String get cdMoreActions;
+
+  /// Reminder status chip when at least 90% of the interval has been driven (design decision 5).
+  ///
+  /// In it, this message translates to:
+  /// **'In scadenza'**
+  String get reminderDueSoon;
 }
 
 class _AppLocalizationsDelegate
