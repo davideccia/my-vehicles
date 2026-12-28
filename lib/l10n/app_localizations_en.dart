@@ -613,6 +613,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorBackupEmptyResponse => 'Empty response from server';
 
   @override
+  String get errorServerUnreachable => 'Server unreachable';
+
+  @override
+  String get errorBackupUnavailable =>
+      'Backup and restore are not available in this version yet';
+
+  @override
   String get cdClearBackupUrl => 'Clear URL';
 
   @override

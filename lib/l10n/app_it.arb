@@ -310,6 +310,8 @@
     }
   },
   "errorBackupEmptyResponse": "Risposta vuota dal server",
+  "errorServerUnreachable": "Server non raggiungibile",
+  "errorBackupUnavailable": "Backup e ripristino non ancora disponibili in questa versione",
   "cdClearBackupUrl": "Cancella URL",
   "cdClearApiKey": "Cancella API key",
   "backupStepRunning": "In corso",

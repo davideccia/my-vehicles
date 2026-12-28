@@ -176,6 +176,8 @@
   "errorBackupVersionMismatch": "Payload version not compatible with the server",
   "errorBackupServer": "Server error: {code}",
   "errorBackupEmptyResponse": "Empty response from server",
+  "errorServerUnreachable": "Server unreachable",
+  "errorBackupUnavailable": "Backup and restore are not available in this version yet",
   "cdClearBackupUrl": "Clear URL",
   "cdClearApiKey": "Clear API key",
   "backupStepRunning": "In progress",

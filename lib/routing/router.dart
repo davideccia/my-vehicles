@@ -11,6 +11,7 @@ import '../ui/service_types/view_models/service_types_view_model.dart';
 import '../ui/service_types/views/service_types_screen.dart';
 import '../ui/services/view_models/services_view_model.dart';
 import '../ui/services/views/services_screen.dart';
+import '../ui/settings/view_models/settings_view_model.dart';
 import '../ui/settings/views/settings_screen.dart';
 import '../ui/shell/views/adaptive_shell.dart';
 import '../ui/vehicles/view_models/vehicles_view_model.dart';
@@ -124,7 +125,15 @@ GoRouter buildRouter() => GoRouter(
           routes: [
             GoRoute(
               path: Routes.settings,
-              builder: (context, state) => const SettingsScreen(),
+              builder: (context, state) => _withViewModel(
+                create: (context) => SettingsViewModel(
+                  settingsRepository: context.read(),
+                  backupRepository: context.read(),
+                  appInfoRepository: context.read(),
+                  demoDataRepository: context.read(),
+                ),
+                builder: (viewModel) => SettingsScreen(viewModel: viewModel),
+              ),
             ),
           ],
         ),

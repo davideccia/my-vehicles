@@ -1,0 +1,265 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_vehicles/domain/models/app_settings.dart';
+import 'package:my_vehicles/domain/models/app_theme_mode.dart';
+import 'package:my_vehicles/domain/models/backup_endpoint.dart';
+import 'package:my_vehicles/domain/models/backup_error.dart';
+import 'package:my_vehicles/ui/settings/view_models/backup_states.dart';
+import 'package:my_vehicles/ui/settings/view_models/settings_view_model.dart';
+import 'package:my_vehicles/utils/result.dart';
+
+import '../settings_fakes.dart';
+
+const _configured = AppSettings(
+  locale: 'it',
+  themeMode: AppThemeMode.dark,
+  backupAgentUrl: validUrl,
+  backupApiKey: 'secret',
+);
+
+void main() {
+  late SettingsFixture fixture;
+  late SettingsViewModel viewModel;
+
+  Future<void> create({AppSettings settings = _configured}) async {
+    fixture = SettingsFixture(settings: settings);
+    viewModel = fixture.viewModel();
+    addTearDown(viewModel.dispose);
+    await pumpEventQueue();
+  }
+
+  group('settings', () {
+    test('loads the stored values and the app info', () async {
+      await create();
+
+      expect(viewModel.loaded, isTrue);
+      expect(viewModel.locale, 'it');
+      expect(viewModel.themeMode, AppThemeMode.dark);
+      expect(viewModel.backupUrl, validUrl);
+      expect(viewModel.apiKey, 'secret');
+      expect(viewModel.appInfo, FakeAppInfoRepository.appInfo);
+    });
+
+    test('an empty or unknown locale shows as Italian', () async {
+      await create(settings: const AppSettings());
+      expect(viewModel.locale, 'it');
+    });
+
+    test('locale and theme are stored and followed live', () async {
+      await create();
+
+      await viewModel.setLocale.execute('en');
+      await viewModel.setThemeMode.execute(AppThemeMode.light);
+      await pumpEventQueue();
+
+      expect(fixture.settings.writes, ['locale=en', 'theme=light']);
+      expect(viewModel.locale, 'en');
+      expect(viewModel.themeMode, AppThemeMode.light);
+    });
+
+    test('URL and key edits are stored and validated at once', () async {
+      await create(settings: const AppSettings());
+      expect(viewModel.inputsValid, isFalse);
+
+      viewModel.setBackupAgentUrl('ftp://x');
+      expect(viewModel.urlValid, isFalse);
+      viewModel.setBackupAgentUrl(validUrl);
+      expect(viewModel.urlValid, isTrue);
+      expect(viewModel.inputsValid, isFalse);
+      viewModel.setBackupApiKey('k');
+      expect(viewModel.inputsValid, isTrue);
+      await pumpEventQueue();
+
+      expect(fixture.settings.writes, [
+        'url=ftp://x',
+        'url=$validUrl',
+        'key=k',
+      ]);
+    });
+
+    test('seedDemoData replaces the data', () async {
+      await create();
+      await viewModel.seedDemoData.execute();
+      expect(fixture.demoData.seeded, 1);
+    });
+  });
+
+  group('ping', () {
+    test('success shows the timestamp, then loads the stats', () async {
+      await create();
+      fixture.backup.gate = Completer();
+
+      final done = viewModel.ping.execute();
+      expect(viewModel.pingState, isA<PingLoading>());
+      expect(viewModel.canPing, isFalse);
+      fixture.backup.gate!.complete();
+      await done;
+
+      expect(
+        viewModel.pingState,
+        const PingSuccess('2026-12-27T10:00:00.000Z'),
+      );
+      expect(viewModel.statsState, const StatsSuccess(stats));
+      expect(fixture.backup.calls, ['ping', 'stats']);
+      expect(
+        fixture.backup.lastEndpoint,
+        const BackupEndpoint(url: validUrl, apiKey: 'secret'),
+      );
+    });
+
+    test('failure keeps the error and skips the stats', () async {
+      await create();
+      fixture.backup.pingResult = const Result.error(BackupServerError(401));
+
+      await viewModel.ping.execute();
+
+      expect(viewModel.pingState, const PingFailure(BackupServerError(401)));
+      expect(viewModel.statsState, isA<StatsIdle>());
+      expect(fixture.backup.calls, ['ping']);
+    });
+
+    test('is a no-op while the inputs are invalid', () async {
+      await create(settings: const AppSettings(backupAgentUrl: validUrl));
+
+      await viewModel.ping.execute();
+
+      expect(viewModel.pingState, isA<PingIdle>());
+      expect(fixture.backup.calls, isEmpty);
+    });
+
+    test('an answer arriving after an edit is dropped', () async {
+      await create();
+      fixture.backup.gate = Completer();
+
+      final done = viewModel.ping.execute();
+      viewModel.setBackupApiKey('other');
+      fixture.backup.gate!.complete();
+      await done;
+
+      expect(viewModel.pingState, isA<PingIdle>());
+      expect(viewModel.statsState, isA<StatsIdle>());
+    });
+  });
+
+  group('stats', () {
+    test('reload failure is kept', () async {
+      await create();
+      fixture.backup.statsResult = const Result.error(BackupEmptyResponse());
+
+      await viewModel.reloadStats.execute();
+
+      expect(viewModel.statsState, const StatsFailure(BackupEmptyResponse()));
+    });
+  });
+
+  group('backup', () {
+    test(
+      'success: ping done, upload done with the count, stats reloaded',
+      () async {
+        await create();
+        fixture.backup.gate = Completer();
+
+        final done = viewModel.backup.execute();
+        expect(
+          viewModel.backupState,
+          const OperationProgress([
+            OperationStep(OperationStepKey.ping, OperationStepRunning()),
+          ], isFinished: false),
+        );
+        expect(viewModel.canBackup, isFalse);
+        fixture.backup.gate!.complete();
+        await done;
+
+        expect(
+          viewModel.backupState,
+          const OperationProgress([
+            OperationStep(OperationStepKey.ping, OperationStepDone()),
+            OperationStep(OperationStepKey.upload, OperationStepDone(87)),
+          ], isFinished: true),
+        );
+        expect(fixture.backup.calls, ['ping', 'backup', 'stats']);
+        expect(viewModel.canBackup, isFalse);
+
+        viewModel.resetBackupState();
+        expect(viewModel.backupState, isA<OperationIdle>());
+        expect(viewModel.canBackup, isTrue);
+      },
+    );
+
+    test('ping failure finishes on the ping step', () async {
+      await create();
+      fixture.backup.pingResult = const Result.error(BackupUnreachable());
+
+      await viewModel.backup.execute();
+
+      expect(
+        viewModel.backupState,
+        const OperationProgress([
+          OperationStep(
+            OperationStepKey.ping,
+            OperationStepFailed(BackupUnreachable()),
+          ),
+        ], isFinished: true),
+      );
+      expect(fixture.backup.calls, ['ping']);
+    });
+
+    test('upload failure finishes on the upload step', () async {
+      await create();
+      fixture.backup.backupResult = const Result.error(BackupServerError(500));
+
+      await viewModel.backup.execute();
+
+      expect(
+        viewModel.backupState,
+        const OperationProgress([
+          OperationStep(OperationStepKey.ping, OperationStepDone()),
+          OperationStep(
+            OperationStepKey.upload,
+            OperationStepFailed(BackupServerError(500)),
+          ),
+        ], isFinished: true),
+      );
+      expect(fixture.backup.calls, ['ping', 'backup']);
+    });
+  });
+
+  group('restore', () {
+    test('success: import done with the count, no stats reload', () async {
+      await create();
+
+      await viewModel.restore.execute();
+
+      expect(
+        viewModel.restoreState,
+        const OperationProgress([
+          OperationStep(OperationStepKey.ping, OperationStepDone()),
+          OperationStep(OperationStepKey.import, OperationStepDone(42)),
+        ], isFinished: true),
+      );
+      expect(fixture.backup.calls, ['ping', 'restore']);
+      viewModel.resetRestoreState();
+      expect(viewModel.canRestore, isTrue);
+    });
+  });
+
+  test('URL and key edits reset every backup state', () async {
+    await create();
+    await viewModel.ping.execute();
+    await viewModel.backup.execute();
+    await viewModel.restore.execute();
+
+    viewModel.setBackupAgentUrl('http://nas.local');
+
+    expect(viewModel.pingState, isA<PingIdle>());
+    expect(viewModel.statsState, isA<StatsIdle>());
+    expect(viewModel.backupState, isA<OperationIdle>());
+    expect(viewModel.restoreState, isA<OperationIdle>());
+
+    await viewModel.ping.execute();
+    viewModel.setBackupApiKey('new');
+    expect(viewModel.pingState, isA<PingIdle>());
+    expect(viewModel.statsState, isA<StatsIdle>());
+  });
+}

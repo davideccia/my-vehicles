@@ -90,7 +90,7 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 | 4.8–4.10 | Form dialogs (vehicle, refuel, service, service type, reminder) + ported dialog tests. **Done**. | `ui-ux-pro-max`, `flutter-add-widget-test`, `flutter-fix-layout-issues` |
 | 4.11 | Adaptive shell: NavigationBar < 600dp, NavigationRail ≥ 600dp; `StatefulShellRoute` with 5 tabs. **Done**. | `ui-ux-pro-max`, `flutter-setup-declarative-routing`, `flutter-build-responsive-layout` |
 | 4.12–4.14 | Vehicles, Refuels, Services (+ service types and reminders sub-routes) screens. 4.12 **Done**. 4.13 **Done**. 4.14 **Done**. | `ui-ux-pro-max`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
-| 4.16 | Settings screen + backup section UI (owns `03` Step 3.14). | `ui-ux-pro-max`, `flutter-add-widget-test` |
+| 4.16 | Settings screen + backup section UI (owns `03` Step 3.14). **Done** (backup calls go to a placeholder `BackupRepository` until phase 5). | `ui-ux-pro-max`, `flutter-add-widget-test` |
 | 4.17 | Wire real data (= `02` Step 2.19). | `ui-ux-pro-max`, `flutter-add-integration-test`, `run` |
 | 4.18 | Accessibility and polish. | `ui-ux-pro-max`, `flutter-fix-layout-issues` |
 
@@ -100,7 +100,7 @@ Every step in this phase: load `ui-ux-pro-max` first. `04` specifies what each s
 
 | Step | What | Skills |
 |---|---|---|
-| 3.7 | Backup URL validator. | `tdd`, `dart-add-unit-test` |
+| 3.7 | Backup URL validator. **Done** (in Step 4.16). | `tdd`, `dart-add-unit-test` |
 | 3.8 | DTOs + error types. | `flutter-implement-json-serialization`, `dart-use-pattern-matching` |
 | 3.9 | `BackupApi` over `http` with `MockClient` tests. | `flutter-use-http-package`, `dart-add-unit-test` |
 | 3.11–3.12 | Backup (5 POSTs, fail-fast) and restore (download all, one transaction). | `tdd`, `dart-add-unit-test` |

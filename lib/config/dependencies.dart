@@ -2,6 +2,12 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/app_info_repository.dart';
+import '../data/repositories/app_info_repository_local.dart';
+import '../data/repositories/backup_repository.dart';
+import '../data/repositories/backup_repository_unavailable.dart';
+import '../data/repositories/demo_data_repository.dart';
+import '../data/repositories/demo_data_repository_local.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/settings_repository_local.dart';
 import '../data/repositories/vehicle_refuel_repository.dart';
@@ -14,6 +20,7 @@ import '../data/repositories/vehicle_service_repository.dart';
 import '../data/repositories/vehicle_service_repository_local.dart';
 import '../data/repositories/vehicle_service_type_repository.dart';
 import '../data/repositories/vehicle_service_type_repository_local.dart';
+import '../data/services/app_info/app_info_service.dart';
 import '../data/services/database/app_database.dart';
 import '../data/services/settings/settings_service.dart';
 import '../domain/use_cases/add_refuel_use_case.dart';
@@ -67,6 +74,18 @@ List<SingleChildWidget> providersLocal({
     create: (context) => VehicleServiceReminderRepositoryLocal(
       database: context.read<AppDatabase>(),
     ),
+  ),
+  Provider<AppInfoRepository>(
+    create: (_) => AppInfoRepositoryLocal(service: const AppInfoService()),
+  ),
+  // Phase 5 replaces this with the real backup client (see
+  // BackupRepository).
+  Provider<BackupRepository>(
+    create: (_) => const BackupRepositoryUnavailable(),
+  ),
+  Provider<DemoDataRepository>(
+    create: (context) =>
+        DemoDataRepositoryLocal(database: context.read<AppDatabase>()),
   ),
   Provider<AddRefuelUseCase>(
     create: (context) => AddRefuelUseCase(

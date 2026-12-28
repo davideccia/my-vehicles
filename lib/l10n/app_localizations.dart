@@ -1155,6 +1155,18 @@ abstract class AppLocalizations {
   /// **'Risposta vuota dal server'**
   String get errorBackupEmptyResponse;
 
+  /// No description provided for @errorServerUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'Server non raggiungibile'**
+  String get errorServerUnreachable;
+
+  /// No description provided for @errorBackupUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup e ripristino non ancora disponibili in questa versione'**
+  String get errorBackupUnavailable;
+
   /// No description provided for @cdClearBackupUrl.
   ///
   /// In it, this message translates to:

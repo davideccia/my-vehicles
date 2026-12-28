@@ -1,0 +1,145 @@
+import 'dart:async';
+
+import 'package:my_vehicles/data/repositories/app_info_repository.dart';
+import 'package:my_vehicles/data/repositories/backup_repository.dart';
+import 'package:my_vehicles/data/repositories/demo_data_repository.dart';
+import 'package:my_vehicles/data/repositories/settings_repository.dart';
+import 'package:my_vehicles/domain/models/app_info.dart';
+import 'package:my_vehicles/domain/models/app_settings.dart';
+import 'package:my_vehicles/domain/models/app_theme_mode.dart';
+import 'package:my_vehicles/domain/models/backup_endpoint.dart';
+import 'package:my_vehicles/domain/models/dashboard_stats.dart';
+import 'package:my_vehicles/ui/settings/view_models/settings_view_model.dart';
+import 'package:my_vehicles/utils/result.dart';
+
+const validUrl = 'http://192.168.1.10:3000';
+const stats = DashboardStats(
+  vehicles: 3,
+  refuels: 63,
+  services: 12,
+  serviceTypes: 6,
+  serviceReminders: 2,
+);
+
+/// In-memory [SettingsRepository] that records writes.
+class FakeSettingsRepository implements SettingsRepository {
+  FakeSettingsRepository([this._current = const AppSettings()]);
+
+  AppSettings _current;
+  final _changes = StreamController<AppSettings>.broadcast();
+  final writes = <String>[];
+
+  @override
+  AppSettings get current => _current;
+
+  @override
+  Stream<AppSettings> watch() async* {
+    yield _current;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<Result<AppSettings>> load() async => Result.ok(_current);
+
+  @override
+  Future<Result<void>> ensureLocale(String systemLanguageCode) async =>
+      const Result.ok(null);
+
+  Future<Result<void>> _write(String what, AppSettings next) async {
+    writes.add(what);
+    _current = next;
+    _changes.add(next);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> setLocale(String locale) =>
+      _write('locale=$locale', _current.copyWith(locale: locale));
+
+  @override
+  Future<Result<void>> setThemeMode(AppThemeMode themeMode) => _write(
+    'theme=${themeMode.name}',
+    _current.copyWith(themeMode: themeMode),
+  );
+
+  @override
+  Future<Result<void>> setBackupAgentUrl(String url) =>
+      _write('url=$url', _current.copyWith(backupAgentUrl: url));
+
+  @override
+  Future<Result<void>> setBackupApiKey(String apiKey) =>
+      _write('key=$apiKey', _current.copyWith(backupApiKey: apiKey));
+}
+
+/// [BackupRepository] whose answers are set per test. Each call waits for
+/// [gate] when it is set, so tests can observe the in-between states.
+class FakeBackupRepository implements BackupRepository {
+  Result<String> pingResult = const Result.ok('2026-12-27T10:00:00.000Z');
+  Result<DashboardStats> statsResult = const Result.ok(stats);
+  Result<int> backupResult = const Result.ok(87);
+  Result<int> restoreResult = const Result.ok(42);
+  Completer<void>? gate;
+  final calls = <String>[];
+  BackupEndpoint? lastEndpoint;
+
+  Future<T> _answer<T>(String call, BackupEndpoint endpoint, T result) async {
+    calls.add(call);
+    lastEndpoint = endpoint;
+    await gate?.future;
+    return result;
+  }
+
+  @override
+  Future<Result<String>> ping(BackupEndpoint endpoint) =>
+      _answer('ping', endpoint, pingResult);
+
+  @override
+  Future<Result<DashboardStats>> dashboardStats(BackupEndpoint endpoint) =>
+      _answer('stats', endpoint, statsResult);
+
+  @override
+  Future<Result<int>> backup(BackupEndpoint endpoint) =>
+      _answer('backup', endpoint, backupResult);
+
+  @override
+  Future<Result<int>> restore(BackupEndpoint endpoint) =>
+      _answer('restore', endpoint, restoreResult);
+}
+
+class FakeAppInfoRepository implements AppInfoRepository {
+  FakeAppInfoRepository([this.result = const Result.ok(appInfo)]);
+
+  static const appInfo = AppInfo(version: '1.0.0', backupSchemaVersion: 6);
+
+  final Result<AppInfo> result;
+
+  @override
+  Future<Result<AppInfo>> load() async => result;
+}
+
+class FakeDemoDataRepository implements DemoDataRepository {
+  int seeded = 0;
+
+  @override
+  Future<Result<void>> replaceWithDemoData() async {
+    seeded++;
+    return const Result.ok(null);
+  }
+}
+
+/// The fakes of one test and a [SettingsViewModel] over them.
+class SettingsFixture {
+  SettingsFixture({AppSettings settings = const AppSettings()})
+    : settings = FakeSettingsRepository(settings);
+
+  final FakeSettingsRepository settings;
+  final backup = FakeBackupRepository();
+  final demoData = FakeDemoDataRepository();
+
+  SettingsViewModel viewModel() => SettingsViewModel(
+    settingsRepository: settings,
+    backupRepository: backup,
+    appInfoRepository: FakeAppInfoRepository(),
+    demoDataRepository: demoData,
+  );
+}
