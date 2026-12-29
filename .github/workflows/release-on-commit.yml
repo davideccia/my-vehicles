@@ -1,0 +1,58 @@
+name: Release on commit
+
+# Un push su main il cui head commit è "chore(release): X version" (il commit
+# di `make release`) crea il tag X e la release X su quel commit (stesso
+# formato degli altri repo: tag = titolo = X) e avvia la build dell'APK.
+on:
+  push:
+    branches: [ main ]
+
+permissions: {}
+
+jobs:
+  release:
+    if: startsWith(github.event.head_commit.message, 'chore(release):')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # tag + release
+      actions: write    # avvio di android-release
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      # Il messaggio è input dell'autore del commit: passa da env, mai
+      # interpolato direttamente nello script.
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+      COMMIT_SHA: ${{ github.event.head_commit.id }}
+    steps:
+      - name: Resolve version
+        run: |
+          SUBJECT=$(printf '%s\n' "$COMMIT_MESSAGE" | head -n1)
+          VERSION=$(printf '%s\n' "$SUBJECT" | sed -nE 's/^chore\(release\): ([0-9]+\.[0-9]+\.[0-9]+) version$/\1/p')
+          if [ -z "$VERSION" ]; then
+            echo "::notice::'$SUBJECT' non è nel formato 'chore(release): X.Y.Z version', nessuna release."
+            exit 0
+          fi
+          echo "TAG=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Create release
+        if: env.TAG != ''
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::warning::La release $TAG esiste già, salto."
+            echo "SKIP_BUILD=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --target "$COMMIT_SHA" \
+            --title "$TAG" \
+            --generate-notes \
+            --latest
+
+      # Una release creata con GITHUB_TOKEN NON genera l'evento `release` per
+      # altri workflow (anti-ricorsione di GitHub), quindi android-release non
+      # partirebbe da solo. workflow_dispatch invece è ammesso: lo si avvia sul
+      # tag, così android-release ricava il tag da github.ref_name.
+      - name: Trigger Android release build
+        if: env.TAG != '' && env.SKIP_BUILD != '1'
+        run: gh workflow run android-release.yml --ref "$TAG"

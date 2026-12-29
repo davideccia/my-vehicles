@@ -60,7 +60,7 @@ build-install: test debug integration-test install ## Test, build and install on
 quick-install: debug install ## Build and install, skipping tests
 	@echo "==> Done."
 
-release: ## Interactive release: bump version, test, signed APK, git tag [SKIP_TESTS=1] [NO_TAG=1] [AAB=1]
+release: ## Interactive release: bump version, test, release commit (CI tags + builds the APK) [SKIP_TESTS=1] [APK=1] [AAB=1]
 	@bash -c "$$RELEASE_SCRIPT"
 
 define RELEASE_SCRIPT
@@ -97,8 +97,10 @@ if [[ -n "$$(git status --porcelain)" ]]; then
     [[ "$$FORCE" =~ ^[sS]$$ ]] || exit 0
 fi
 
-# 2. Keystore
-if [[ -f "$$KEYSTORE_PROPS" ]]; then
+# 2. Keystore (solo per la build locale: in CI firma GitHub Actions)
+if [[ -z "$${APK:-}$${AAB:-}" ]]; then
+    info "Build locale non richiesta (APK=1 / AAB=1): keystore non necessario."
+elif [[ -f "$$KEYSTORE_PROPS" ]]; then
     success "$$KEYSTORE_PROPS trovato."
 else
     warn "$$KEYSTORE_PROPS non trovato. Configurazione richiesta."
@@ -204,9 +206,11 @@ else
 fi
 
 # 5. Build APK firmato (universale, niente --split-per-abi)
-info "Build Release APK..."
-flutter build apk --release
-success "APK generato."
+if [[ -n "$${APK:-}" ]]; then
+    info "Build Release APK..."
+    flutter build apk --release
+    success "APK generato."
+fi
 if [[ -n "$${AAB:-}" ]]; then
     info "Build Release App Bundle..."
     flutter build appbundle --release
@@ -223,23 +227,16 @@ apk_path="$$APK_DIR/my-vehicles_$$(echo "$$version_name" | tr '.' '-').apk"
 aab_path="build/app/outputs/bundle/release/app-release.aab"
 [[ -f "$$apk_src" ]] && mv "$$apk_src" "$$apk_path" || true
 
-# 7. Git tag
-tag="v$${version_name}"
-if [[ -z "$${NO_TAG:-}" ]]; then
-    if git rev-parse "$$tag" &>/dev/null; then
-        warn "Tag $$tag esiste già, saltato."
-    else
-        if git diff --quiet HEAD -- "$$PUBSPEC"; then
-            warn "$$PUBSPEC già committato, nessun commit di release."
-        else
-            git commit -m "chore(release): bump version to $${version_name}" -- "$$PUBSPEC" \
-                || error "Commit di $$PUBSPEC fallito: tag $$tag non creato."
-        fi
-        git tag -a "$$tag" -m "Release $${version_name}"
-        success "Tag git creato: $$tag"
-        echo ""
-        warn "Per pubblicare il tag: git push origin $$tag"
-    fi
+# 7. Commit di release: al push su main GitHub Actions crea tag e release
+# "$${version_name}" e allega l'APK firmato (.github/workflows/release-on-commit.yml).
+if git diff --quiet HEAD -- "$$PUBSPEC"; then
+    warn "$$PUBSPEC già committato, nessun commit di release."
+else
+    git commit -m "chore(release): $${version_name} version" -- "$$PUBSPEC" \
+        || error "Commit di $$PUBSPEC fallito."
+    success "Commit di release creato: chore(release): $${version_name} version"
+    echo ""
+    warn "Per pubblicare la release: git push origin main"
 fi
 
 # 8. Riepilogo
@@ -250,7 +247,7 @@ echo -e "$${GREEN}│$${NC} Versione: $${YELLOW}$${version_name} (code: $$(get_v
 [[ -n "$${AAB:-}" && -f "$$aab_path" ]] && echo -e "$${GREEN}│$${NC} AAB:      $${aab_path}" || true
 echo -e "$${GREEN}└────────────────────────────────────────────────────┘$${NC}"
 echo ""
-info "Verifica la firma: apksigner verify --print-certs $${apk_path}"
+[[ -f "$$apk_path" ]] && info "Verifica la firma: apksigner verify --print-certs $${apk_path}" || true
 echo ""
 endef
 export RELEASE_SCRIPT

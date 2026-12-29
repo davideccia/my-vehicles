@@ -1,0 +1,136 @@
+name: Android release
+
+# Build dell'APK release firmato (universale, come `make release-apk`).
+# - Su un tag (release pubblicata, o avvio manuale sul tag): allega l'APK
+#   alla release.
+# - Avvio manuale su un branch: solo artifact scaricabile dalla run.
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions: {}
+
+# Una build per ref: due run sullo stesso tag caricherebbero lo stesso asset.
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      apk-name: ${{ steps.version.outputs.apk-name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Su un tag X.Y.Z la versione in pubspec.yaml deve coincidere: così
+      # l'APK allegato non può avere un versionName diverso dalla release.
+      - name: Resolve version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          VERSION_NAME=$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' pubspec.yaml | head -n1)
+          [ -n "$VERSION_NAME" ] || { echo "::error::version: non trovata in pubspec.yaml"; exit 1; }
+          if [ "$REF_TYPE" = "tag" ] && [ "$REF_NAME" != "$VERSION_NAME" ]; then
+            echo "::error::Il tag $REF_NAME non corrisponde a pubspec.yaml ($VERSION_NAME)."
+            exit 1
+          fi
+          echo "apk-name=my-vehicles_${VERSION_NAME//./-}.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get --enforce-lockfile
+
+      # Gate: l'APK non viene costruito se analyze/test non passano.
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      # Il keystore esiste solo da qui in poi e solo in RUNNER_TEMP.
+      # storeFile è assoluto: Gradle lo risolve con rootProject.file().
+      # java.util.Properties tratta \ come escape: raddoppialo nei valori.
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Secret mancante per $v."; exit 1; }
+          done
+          umask 077
+          KS_FILE="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS_FILE"
+          esc() { printf '%s' "${1//\\/\\\\}"; }
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$(esc "$KS_FILE")" "$(esc "$STORE_PASSWORD")" "$(esc "$KEY_ALIAS")" "$(esc "$KEY_PASSWORD")" \
+            > android/keystore.properties
+
+      - name: Build APK
+        env:
+          APK_NAME: ${{ steps.version.outputs.apk-name }}
+        run: |
+          flutter build apk --release
+          mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/$APK_NAME"
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" android/keystore.properties
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk
+          path: build/app/outputs/flutter-apk/${{ steps.version.outputs.apk-name }}
+          if-no-files-found: error
+          retention-days: 14
+
+  # Job separato: solo lui ha contents: write, e non esegue codice del repo.
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # asset della release
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      APK_NAME: ${{ needs.build.outputs.apk-name }}
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk
+
+      - name: Attach APK to release
+        run: gh release upload "$TAG" "$APK_NAME" --clobber
