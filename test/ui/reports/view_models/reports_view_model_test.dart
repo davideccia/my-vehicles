@@ -86,6 +86,20 @@ void main() {
     expect(notified, 1);
   });
 
+  test('exposes today and the earliest record day of any vehicle', () async {
+    final viewModel = build();
+    expect(viewModel.today, _today);
+    expect(viewModel.firstRecordDay, isNull);
+
+    repository.current.add(_data());
+    await pumpEventQueue();
+    expect(viewModel.firstRecordDay, day(2024, 5, 1));
+
+    // The selected vehicle does not narrow it: the picker range stays.
+    await viewModel.setVehicle.execute('B');
+    expect(viewModel.firstRecordDay, day(2024, 5, 1));
+  });
+
   test('no vehicles: NoVehicles instead of a report', () async {
     final viewModel = build();
     repository.current.add(ReportData.empty);

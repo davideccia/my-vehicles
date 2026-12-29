@@ -8,7 +8,8 @@ import '../themes/dimens.dart';
 ///
 /// A centred column, at most [maxWidth] wide: a 96dp `secondaryContainer`
 /// circle with the feature [icon], the [message] in `titleMedium` and, when
-/// [actionLabel] and [onAction] are both given, a tonal `add` button. The
+/// [actionLabel] and [onAction] are both given, a tonal button (`add`
+/// unless [actionIcon] says otherwise). The
 /// list's FAB is hidden while it is empty, so the action is shown once.
 ///
 /// For a filter that matches nothing, leave the action out. For the first
@@ -23,6 +24,7 @@ class EmptyState extends StatelessWidget {
     this.onAction,
     this.illustration,
     this.primaryAction = false,
+    this.actionIcon = AppIcons.add,
     super.key,
   });
 
@@ -52,6 +54,10 @@ class EmptyState extends StatelessWidget {
 
   /// Whether the button is a `FilledButton` instead of a tonal one.
   final bool primaryAction;
+
+  /// The button's icon; `add` unless the action goes elsewhere (e.g.
+  /// Report's "Vai ai veicoli").
+  final IconData actionIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -95,13 +101,13 @@ class EmptyState extends StatelessWidget {
                 if (primaryAction)
                   FilledButton.icon(
                     onPressed: action,
-                    icon: const Icon(AppIcons.add),
+                    icon: Icon(actionIcon),
                     label: Text(label),
                   )
                 else
                   FilledButton.tonalIcon(
                     onPressed: action,
-                    icon: const Icon(AppIcons.add),
+                    icon: Icon(actionIcon),
                     label: Text(label),
                   ),
               ],

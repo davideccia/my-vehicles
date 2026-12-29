@@ -9,6 +9,7 @@ import '../../../domain/models/report_filter.dart';
 import '../../../domain/models/report_period.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../../domain/reports/build_report.dart';
+import '../../../domain/reports/record_days.dart' as record_days;
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
@@ -84,6 +85,17 @@ class ReportsViewModel extends ChangeNotifier {
 
   List<Vehicle> _vehicles = const [];
 
+  /// The epoch day of the device's local calendar date, read now; the
+  /// period presets resolve against it.
+  int get today => _today();
+
+  int? _firstRecordDay;
+
+  /// The epoch day of the earliest refuel or service of any vehicle in the
+  /// latest snapshot, where the custom range picker starts; null before
+  /// the first snapshot and without records.
+  int? get firstRecordDay => _firstRecordDay;
+
   /// Every vehicle of the latest snapshot, for the vehicle chips; empty
   /// before the first one.
   List<Vehicle> get vehicles => _vehicles;
@@ -142,6 +154,7 @@ class ReportsViewModel extends ChangeNotifier {
       (data) {
         _data = data;
         _vehicles = List.unmodifiable(data.vehicles);
+        _firstRecordDay = record_days.firstRecordDay(data);
         _recompute();
         notifyListeners();
       },

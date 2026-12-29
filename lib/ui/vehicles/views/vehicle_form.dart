@@ -7,6 +7,7 @@ import '../../../domain/models/fuel_unit.dart';
 import '../../../domain/models/save_vehicle_error.dart';
 import '../../../domain/models/vehicle.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/labels.dart';
 import '../../core/widgets/adaptive_form.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/labeled_dropdown.dart';
@@ -170,12 +171,6 @@ class _VehicleFormState extends State<VehicleForm>
     );
   }
 }
-
-/// The localized name of [type], e.g. "Benzina".
-String fuelTypeLabel(AppLocalizations l10n, FuelType type) => switch (type) {
-  FuelType.petrol => l10n.fuelTypePetrol,
-  FuelType.diesel => l10n.fuelTypeDiesel,
-};
 
 String _fuelUnitLabel(AppLocalizations l10n, FuelUnit unit) => switch (unit) {
   FuelUnit.liters => l10n.fuelUnitLiters,

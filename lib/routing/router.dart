@@ -6,6 +6,7 @@ import '../ui/refuels/view_models/refuels_view_model.dart';
 import '../ui/refuels/views/refuels_screen.dart';
 import '../ui/reminders/view_models/reminders_view_model.dart';
 import '../ui/reminders/views/reminders_screen.dart';
+import '../ui/reports/view_models/reports_view_model.dart';
 import '../ui/reports/views/reports_screen.dart';
 import '../ui/service_types/view_models/service_types_view_model.dart';
 import '../ui/service_types/views/service_types_screen.dart';
@@ -119,7 +120,11 @@ GoRouter buildRouter() => GoRouter(
           routes: [
             GoRoute(
               path: Routes.reports,
-              builder: (context, state) => const ReportsScreen(),
+              builder: (context, state) => _withViewModel(
+                create: (context) =>
+                    ReportsViewModel(reportsRepository: context.read()),
+                builder: (viewModel) => ReportsScreen(viewModel: viewModel),
+              ),
             ),
           ],
         ),

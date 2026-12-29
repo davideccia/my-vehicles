@@ -120,7 +120,7 @@ Input: the Kotlin metric inventory in `02` §5 and the reports inventory in `04`
 | R.2 | Visual design: layout, chart types, empty/loading states; pick a chart package if needed. Prototype before building. **Done** (approved 2026-12-29; `07` §11, prototype `docs/design/prototype/reports.html`, chart package per **D8**). | `ui-ux-pro-max`, `dataviz`, `prototype` |
 | R.3 | Report queries (drift) + pure domain calculations, test-first with numeric fixtures. **Done** (`lib/domain/reports/` + `buildReport`, `ReportsRepository.watchReportData()`; F1–F4 are tests). | `tdd`, `dart-add-unit-test` |
 | R.4 | `ReportsViewModel` (filters, per-section loading/empty/error). **Done** (`lib/ui/reports/view_models/reports_view_model.dart`; adds a `ReportsNoVehicles` state). | `flutter-apply-architecture-best-practices`, `dart-use-pattern-matching`, `tdd` |
-| R.5 | Reports screen + widgets, responsive. | `ui-ux-pro-max`, `dataviz`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
+| R.5 | Reports screen + widgets, responsive. **Done** (`lib/ui/reports/views/reports_screen.dart`, route builds `ReportsViewModel`; with no data in the period the two-column layout pairs Spesa with the notice card; "Spese più alte" uses its tiles when it spans a single medium-width column). | `ui-ux-pro-max`, `dataviz`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
 
 ## Phase 6 — Platform and release (`05`)
 
@@ -152,7 +152,7 @@ Tick each item once it works in the Flutter app. Source: the Kotlin README and d
 - [x] Refuel and service lists filterable by vehicle, paginated/infinite scroll, empty and error states
 - [x] Service types: add/edit/delete with an icon picker (search) over the 62 icon keys
 - [x] Reminders: add/edit/delete "every N km" per vehicle and service type; progress, remaining/overdue km; overdue warning
-- [ ] Reports: per the new spec from phase R
+- [x] Reports: per the new spec from phase R
 - [x] Settings: language Italian/English switched at runtime; theme system/light/dark
 - [x] Demo data: load seed data (behind a confirm dialog; Kotlin hides it behind a 5-tap gesture on the Settings title)
 - [x] Backup: agent URL + API key with validation; test connection with version check (409 = mismatch); server dashboard stats; backup; restore with confirmation and step progress

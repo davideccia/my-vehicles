@@ -15,6 +15,8 @@ import 'package:my_vehicles/main.dart';
 import 'package:my_vehicles/routing/router.dart';
 import 'package:my_vehicles/ui/core/view_models/app_view_model.dart';
 import 'package:my_vehicles/ui/refuels/views/refuel_card.dart';
+import 'package:my_vehicles/ui/reports/views/sections/spend_section.dart';
+import 'package:my_vehicles/ui/reports/views/widgets/report_figures.dart';
 import 'package:my_vehicles/ui/vehicles/views/vehicle_card.dart';
 import 'package:my_vehicles/utils/result.dart';
 import 'package:provider/provider.dart';
@@ -51,12 +53,13 @@ class _Seed {
     Vehicle vehicle, {
     required int odometer,
     required double total,
+    DateTime? date,
   }) async {
     final result = await refuels.add(
       VehicleRefuel(
         id: '',
         vehicleId: vehicle.id,
-        date: DateTime.utc(2026, 3, 1),
+        date: date ?? DateTime.utc(2026, 3, 1),
         unitPrice: 2,
         liters: total / 2,
         totalPrice: total,
@@ -293,5 +296,33 @@ void main() {
     await _tap(tester, find.byType(FloatingActionButton));
     expect(tester.takeException(), isNull);
     expect(find.text('Aggiungi rifornimento'), findsWidgets);
+  });
+
+  testWidgets('Report shows the period spend of the seeded refuels', (
+    tester,
+  ) async {
+    // Dated today, so they are always inside the default Last 12 months.
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    await _pumpApp(
+      tester,
+      seed: (seed) async {
+        final panda = await seed.vehicle('Fiat', 'Panda', 'FP482KX');
+        final golf = await seed.vehicle('Volkswagen', 'Golf', 'GK917RT');
+        await seed.refuel(panda, odometer: 15000, total: 61, date: today);
+        await seed.refuel(golf, odometer: 30000, total: 82, date: today);
+      },
+    );
+    await _openTab(tester, 'Report');
+
+    expect(find.byType(SpendSection), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HeroFigure),
+        matching: find.text('€143,00'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('2 rifornimenti'), findsOneWidget);
   });
 }

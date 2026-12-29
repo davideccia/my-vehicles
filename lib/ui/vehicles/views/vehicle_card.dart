@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/vehicle.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/labels.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/themes/typography.dart';
 import '../../core/vehicle_colors.dart';
 import '../../core/widgets/record_card.dart';
 import '../../core/widgets/vehicle_avatar.dart';
-import 'vehicle_form.dart';
 
 /// A vehicle's record card (`docs/07-design-system.md` §6.2): avatar in the
 /// vehicle colour, `Brand Model`, then plate tag · year · fuel type, and a
