@@ -2034,6 +2034,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{Scaduto da 1 mese} other{Scaduto da {count} mesi}}'**
   String reminderOverdueByMonths(int count);
+
+  /// Name of the Android notification channel of overdue reminders, shown in the system settings.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria scaduti'**
+  String get notificationChannelName;
+
+  /// Description of the Android notification channel of overdue reminders, shown in the system settings.
+  ///
+  /// In it, this message translates to:
+  /// **'Un avviso al giorno per ogni promemoria di manutenzione scaduto'**
+  String get notificationChannelDescription;
+
+  /// Title of the daily notification of an overdue service reminder.
+  ///
+  /// In it, this message translates to:
+  /// **'{serviceType} scaduto'**
+  String notificationOverdueTitle(String serviceType);
+
+  /// Body of the daily notification of an overdue service reminder: the vehicle, then which thresholds are overdue.
+  ///
+  /// In it, this message translates to:
+  /// **'{vehicle}: {details}'**
+  String notificationOverdueBody(String vehicle, String details);
+
+  /// Overdue km part of a reminder notification body; km is already formatted.
+  ///
+  /// In it, this message translates to:
+  /// **'superato di {km} km'**
+  String notificationOverdueKm(String km);
+
+  /// Overdue date part of a reminder notification body; date is dd/MM/yyyy.
+  ///
+  /// In it, this message translates to:
+  /// **'scaduto il {date}'**
+  String notificationOverdueDate(String date);
+
+  /// Joins the km part and the date part of a reminder notification body when both thresholds are overdue.
+  ///
+  /// In it, this message translates to:
+  /// **'{km} e {date}'**
+  String notificationOverdueBoth(String km, String date);
 }
 
 class _AppLocalizationsDelegate

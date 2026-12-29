@@ -26,6 +26,7 @@ void main() {
           create: (context) => AppViewModel(
             settingsRepository: context.read(),
             systemLanguageCode: PlatformDispatcher.instance.locale.languageCode,
+            notificationScheduler: context.read(),
           ),
         ),
       ],

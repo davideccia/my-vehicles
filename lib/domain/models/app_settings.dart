@@ -3,7 +3,8 @@ import 'app_theme_mode.dart';
 /// The user's app settings.
 ///
 /// The defaults are the values before anything is stored: an empty
-/// [locale] (follow the system), [AppThemeMode.system], no backup agent.
+/// [locale] (follow the system), [AppThemeMode.system], no backup agent,
+/// notifications off.
 class const AppSettings({
   /// The language tag, `it` or `en`; empty to follow the system.
   final String locale = '',
@@ -16,6 +17,9 @@ class const AppSettings({
 
   /// The API key sent to the backup agent; empty when not set.
   final String backupApiKey = '',
+
+  /// Whether overdue reminders raise a daily local notification.
+  final bool notificationsEnabled = false,
 }) {
   /// The locale to store on first launch for a device whose language is
   /// [systemLanguageCode]: `it` for Italian, `en` for anything else.
@@ -28,11 +32,13 @@ class const AppSettings({
     AppThemeMode? themeMode,
     String? backupAgentUrl,
     String? backupApiKey,
+    bool? notificationsEnabled,
   }) => AppSettings(
     locale: locale ?? this.locale,
     themeMode: themeMode ?? this.themeMode,
     backupAgentUrl: backupAgentUrl ?? this.backupAgentUrl,
     backupApiKey: backupApiKey ?? this.backupApiKey,
+    notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
   );
 
   @override
@@ -41,16 +47,23 @@ class const AppSettings({
       other.locale == locale &&
       other.themeMode == themeMode &&
       other.backupAgentUrl == backupAgentUrl &&
-      other.backupApiKey == backupApiKey;
+      other.backupApiKey == backupApiKey &&
+      other.notificationsEnabled == notificationsEnabled;
 
   @override
-  int get hashCode =>
-      Object.hash(locale, themeMode, backupAgentUrl, backupApiKey);
+  int get hashCode => Object.hash(
+    locale,
+    themeMode,
+    backupAgentUrl,
+    backupApiKey,
+    notificationsEnabled,
+  );
 
   // The API key is a secret: never printed.
   @override
   String toString() =>
       'AppSettings(locale: $locale, themeMode: ${themeMode.name}, '
       'backupAgentUrl: $backupAgentUrl, '
-      'backupApiKey: ${backupApiKey.isEmpty ? '' : '***'})';
+      'backupApiKey: ${backupApiKey.isEmpty ? '' : '***'}, '
+      'notificationsEnabled: $notificationsEnabled)';
 }

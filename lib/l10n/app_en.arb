@@ -319,5 +319,12 @@
   "reminderDaysLeft": "{count, plural, =1{1 day remaining} other{{count} days remaining}}",
   "reminderMonthsLeft": "{count, plural, =1{1 month remaining} other{{count} months remaining}}",
   "reminderOverdueByDays": "{count, plural, =1{Overdue by 1 day} other{Overdue by {count} days}}",
-  "reminderOverdueByMonths": "{count, plural, =1{Overdue by 1 month} other{Overdue by {count} months}}"
+  "reminderOverdueByMonths": "{count, plural, =1{Overdue by 1 month} other{Overdue by {count} months}}",
+  "notificationChannelName": "Overdue reminders",
+  "notificationChannelDescription": "One alert a day for each overdue service reminder",
+  "notificationOverdueTitle": "{serviceType} overdue",
+  "notificationOverdueBody": "{vehicle}: {details}",
+  "notificationOverdueKm": "{km} km over",
+  "notificationOverdueDate": "due on {date}",
+  "notificationOverdueBoth": "{km} and {date}"
 }

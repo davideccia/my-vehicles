@@ -24,6 +24,7 @@ void main() {
       expect(settings.themeMode, AppThemeMode.system);
       expect(settings.backupAgentUrl, '');
       expect(settings.backupApiKey, '');
+      expect(settings.notificationsEnabled, isFalse);
     });
 
     test('copyWith replaces only the given fields; == compares values', () {
@@ -35,6 +36,7 @@ void main() {
         const AppSettings(locale: 'it', backupApiKey: 'k').hashCode,
       );
       expect(changed, isNot(settings));
+      expect(settings.copyWith(notificationsEnabled: true), isNot(settings));
     });
 
     test('toString hides the API key', () {

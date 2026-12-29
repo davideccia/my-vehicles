@@ -29,4 +29,10 @@ abstract class SettingsRepository {
 
   /// Stores the backup agent API key.
   Future<Result<void>> setBackupApiKey(String apiKey);
+
+  /// Stores whether overdue reminders raise daily notifications.
+  ///
+  /// Only stores the choice: asking the OS permission and scheduling are
+  /// up to the caller.
+  Future<Result<void>> setNotificationsEnabled(bool enabled);
 }

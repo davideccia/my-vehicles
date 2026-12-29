@@ -80,6 +80,12 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> setBackupApiKey(String apiKey) =>
       _write('key=$apiKey', _current.copyWith(backupApiKey: apiKey));
+
+  @override
+  Future<Result<void>> setNotificationsEnabled(bool enabled) => _write(
+    'notifications=$enabled',
+    _current.copyWith(notificationsEnabled: enabled),
+  );
 }
 
 /// [BackupRepository] whose answers are set per test. Each call waits for

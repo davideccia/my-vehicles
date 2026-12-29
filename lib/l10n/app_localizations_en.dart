@@ -1274,4 +1274,36 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get notificationChannelName => 'Overdue reminders';
+
+  @override
+  String get notificationChannelDescription =>
+      'One alert a day for each overdue service reminder';
+
+  @override
+  String notificationOverdueTitle(String serviceType) {
+    return '$serviceType overdue';
+  }
+
+  @override
+  String notificationOverdueBody(String vehicle, String details) {
+    return '$vehicle: $details';
+  }
+
+  @override
+  String notificationOverdueKm(String km) {
+    return '$km km over';
+  }
+
+  @override
+  String notificationOverdueDate(String date) {
+    return 'due on $date';
+  }
+
+  @override
+  String notificationOverdueBoth(String km, String date) {
+    return '$km and $date';
+  }
 }

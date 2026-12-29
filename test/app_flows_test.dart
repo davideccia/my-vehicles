@@ -24,6 +24,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'helpers/fake_notifications.dart';
+
 /// Test data written straight into the app's database.
 class _Seed {
   _Seed(AppDatabase database)
@@ -92,11 +94,13 @@ Future<void> _pumpApp(
         ...providersLocal(
           database: database,
           preferences: SharedPreferencesAsync(),
+          notificationService: FakeNotificationService(),
         ),
         ChangeNotifierProvider<AppViewModel>(
           create: (context) => AppViewModel(
             settingsRepository: context.read(),
             systemLanguageCode: 'it',
+            notificationScheduler: context.read(),
           ),
         ),
       ],

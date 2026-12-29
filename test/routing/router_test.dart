@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/config/dependencies.dart';
 import 'package:my_vehicles/data/services/database/app_database.dart';
+import 'package:my_vehicles/data/services/notifications/notification_service.dart';
 import 'package:my_vehicles/routing/router.dart';
 import 'package:my_vehicles/routing/routes.dart';
 import 'package:my_vehicles/ui/core/l10n/l10n.dart';
@@ -37,6 +38,7 @@ Future<GoRouter> _pumpApp(WidgetTester tester) async {
       providers: providersLocal(
         database: AppDatabase(NativeDatabase.memory()),
         preferences: SharedPreferencesAsync(),
+        notificationService: const NoopNotificationService(),
       ),
       child: MaterialApp.router(
         theme: AppTheme.light(),
