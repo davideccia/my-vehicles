@@ -7,9 +7,7 @@
 
 <p align="center">
   Track refuels, maintenance and service reminders for every vehicle you own.<br>
-  A from-scratch Flutter rewrite of the Kotlin/Jetpack Compose Android app
-  (<a href="https://github.com/davideccia/my-vehicles-an">my-vehicles-an</a>):
-  same features, same stored data, every Flutter platform — mobile first.
+  Built with Flutter for every platform — mobile first.
 </p>
 
 > [!NOTE]
@@ -38,7 +36,7 @@
 - **Reminders** — per vehicle and service type, every N km, every N days/months/
   years, or both (due at whichever comes first), with progress, remaining/overdue
   distance and time, and an overdue warning.
-- **Reports** — redesigned from scratch, not a port of the old screens.
+- **Reports** — spending, consumption, fuel price, km, services, refuel habits and reminders summary, with charts.
 - **Self-hosted backup & restore** — sync to your own backup agent on the LAN:
   connection test with schema-version check, remote dashboard stats, full backup
   and confirmed restore with step progress.
@@ -47,12 +45,9 @@
 
 ## Data compatibility
 
-The SQLite layout mirrors the original Room schema v6 (table and column names,
-enum wire values, dates as epoch-day integers), plus the reminder interval
-columns; backup JSON uses the same snake_case rows with schema version `"7"`,
-so it needs the backup agent ≥ 0.3.0. There is no in-place upgrade from
-the Android app: install the Flutter app fresh and move your data with
-**backup (Kotlin app) → restore (Flutter app)** through the backup agent.
+The SQLite layout (table and column names, enum wire values, dates as
+epoch-day integers) is the backup format: backup JSON uses the same snake_case
+rows with schema version `"7"`, so it needs the backup agent ≥ 0.3.0.
 
 ## Tech stack
 
@@ -62,7 +57,7 @@ the Android app: install the Flutter app fresh and move your data with
 | State | MVVM per the official Flutter architecture guide: `ChangeNotifier` ViewModels + `Command`/`Result` |
 | DI | `provider` |
 | Navigation | `go_router` with `StatefulShellRoute` (5 tabs) |
-| Database | `drift` (SQLite), schema-compatible with Room v6 |
+| Database | `drift` (SQLite) |
 | Localization | `flutter_localizations` + `intl`, ARB files (Italian template, English) |
 | Backup | `http` against the self-hosted agent |
 | Settings | `shared_preferences` |
