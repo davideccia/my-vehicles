@@ -819,5 +819,123 @@
         "type": "String"
       }
     }
+  },
+  "labelEveryTime": "Ogni (tempo)",
+  "@labelEveryTime": {
+    "description": "Reminder form: the time interval field, next to the unit dropdown."
+  },
+  "labelIntervalUnit": "Unità",
+  "intervalUnitDays": "giorni",
+  "intervalUnitMonths": "mesi",
+  "intervalUnitYears": "anni",
+  "errorNoReminderThreshold": "Inserisci almeno un intervallo: in km, di tempo o entrambi",
+  "@errorNoReminderThreshold": {
+    "description": "Reminder form error when both the km and the time interval are empty."
+  },
+  "errorTooLarge": "Valore troppo alto",
+  "errorIntervalTooLarge": "Al massimo {interval}",
+  "@errorIntervalTooLarge": {
+    "description": "Reminder form: the time interval is above the unit's limit; interval is e.g. '120 mesi'.",
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderIntervalDays": "{count, plural, =1{1 giorno} other{{count} giorni}}",
+  "@reminderIntervalDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderIntervalMonths": "{count, plural, =1{1 mese} other{{count} mesi}}",
+  "@reminderIntervalMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderIntervalYears": "{count, plural, =1{1 anno} other{{count} anni}}",
+  "@reminderIntervalYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderEveryInterval": "Ogni {interval}",
+  "@reminderEveryInterval": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEveryKmOrInterval": "Ogni {km} km o {interval}",
+  "@reminderEveryKmOrInterval": {
+    "description": "A reminder due at whichever comes first, e.g. 'Ogni 15.000 km o 1 anno'.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDueAtKm": "Scade a {km} km",
+  "@reminderDueAtKm": {
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "reminderDueOn": "Scade il {date}",
+  "@reminderDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12/03/2027"
+      }
+    }
+  },
+  "reminderDueToday": "Scade oggi",
+  "reminderDaysLeft": "{count, plural, =1{Manca 1 giorno} other{Mancano {count} giorni}}",
+  "@reminderDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderMonthsLeft": "{count, plural, =1{Manca 1 mese} other{Mancano {count} mesi}}",
+  "@reminderMonthsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderOverdueByDays": "{count, plural, =1{Scaduto da 1 giorno} other{Scaduto da {count} giorni}}",
+  "@reminderOverdueByDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderOverdueByMonths": "{count, plural, =1{Scaduto da 1 mese} other{Scaduto da {count} mesi}}",
+  "@reminderOverdueByMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

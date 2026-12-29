@@ -94,7 +94,7 @@ class TableUploadResult {
   final int deletedCount;
 }
 
-/// The body of `GET /backup/{table}`: `{"version": "6", "data": [...]}`.
+/// The body of `GET /backup/{table}`: `{"version": "7", "data": [...]}`.
 class TableDownload {
   /// Creates a download holding [rows].
   const TableDownload(this.rows);

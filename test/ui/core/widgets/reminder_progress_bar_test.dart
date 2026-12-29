@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/domain/epoch_day.dart';
 import 'package:my_vehicles/domain/reminder_progress.dart';
 import 'package:my_vehicles/ui/core/themes/status_colors.dart';
 import 'package:my_vehicles/ui/core/themes/theme.dart';
@@ -18,12 +19,14 @@ void main() {
     await pumpInApp(
       tester,
       ReminderProgressBar(
-        progress: ReminderProgress.compute(
+        threshold: KmProgress.compute(
           currentOdometer: current,
           lastServiceOdometer: 10000,
           every: 15000,
         ),
-        everyKm: 15000,
+        trailing: locale.languageCode == 'it'
+            ? 'Ogni 15.000 km'
+            : 'Every 15,000 km',
       ),
       locale: locale,
     );
@@ -71,5 +74,51 @@ void main() {
 
     expect(find.text('1,460 km remaining'), findsOneWidget);
     expect(find.text('Every 15,000 km'), findsOneWidget);
+  });
+
+  group('time threshold', () {
+    // 1 January to 1 July 2025: 181 days.
+    Future<void> pumpTime(WidgetTester tester, DateTime today) async {
+      await pumpInApp(
+        tester,
+        ReminderProgressBar(
+          threshold: TimeProgress(
+            anchorDate: DateTime.utc(2025),
+            dueDate: DateTime.utc(2025, 7),
+            today: toEpochDay(today),
+          ),
+          trailing: 'Scade il 01/07/2025',
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('ok: days or months left, filled by the days gone', (
+      tester,
+    ) async {
+      await pumpTime(tester, DateTime.utc(2025, 3, 1));
+
+      expect(bar(tester).value, closeTo(59 / 181, 1e-9));
+      expect(bar(tester).color, scheme.primary);
+      expect(
+        tester.widget<Text>(find.text('Mancano 4 mesi')).style?.color,
+        StatusColors.light.ok,
+      );
+      expect(find.text('Scade il 01/07/2025'), findsOneWidget);
+    });
+
+    testWidgets('due soon and overdue colours', (tester) async {
+      await pumpTime(tester, DateTime.utc(2025, 6, 20));
+      expect(bar(tester).color, StatusColors.light.warning);
+      expect(find.text('Mancano 11 giorni'), findsOneWidget);
+
+      await pumpTime(tester, DateTime.utc(2025, 7, 3));
+      expect(bar(tester).value, 1);
+      expect(bar(tester).color, scheme.error);
+      expect(
+        tester.widget<Text>(find.text('Scaduto da 2 giorni')).style?.color,
+        scheme.error,
+      );
+    });
   });
 }

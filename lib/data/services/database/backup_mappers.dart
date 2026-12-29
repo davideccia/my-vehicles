@@ -10,16 +10,25 @@
 ///   (`74` -> `74.0`), an integral double for an int (`10000.0` -> `10000`);
 /// - throw a [FormatException] naming the table and row for any invalid row
 ///   (missing or null required value, wrong type, unknown enum name).
+///
+/// `vehicle_service_reminders` rows follow the v7 contract instead: every
+/// field is written, nulls included, and a missing or null `created_at` is
+/// read as today.
 library;
 
 import 'package:drift/drift.dart';
 
 import 'app_database.dart';
 
-/// The backup JSON of [row]: its non-null columns keyed by SQL column name.
-Map<String, Object?> toBackupJson(DataClass row) =>
-    row.toJson(serializer: _serializer)
-      ..removeWhere((_, value) => value == null);
+/// The backup JSON of [row], keyed by SQL column name: its non-null columns,
+/// or every column for a [VehicleServiceReminderRow] (v7 writes nulls).
+Map<String, Object?> toBackupJson(DataClass row) {
+  final json = row.toJson(serializer: _serializer);
+  if (row is! VehicleServiceReminderRow) {
+    json.removeWhere((_, value) => value == null);
+  }
+  return json;
+}
 
 /// Reads a `vehicles` backup row.
 VehicleRow vehicleFromBackupJson(Map<String, Object?> json) =>
@@ -37,13 +46,36 @@ VehicleServiceTypeRow serviceTypeFromBackupJson(Map<String, Object?> json) =>
 VehicleServiceRow serviceFromBackupJson(Map<String, Object?> json) =>
     _parse('vehicle_services', json, VehicleServiceRow.fromJson);
 
-/// Reads a `vehicle_service_reminders` backup row.
-VehicleServiceReminderRow reminderFromBackupJson(Map<String, Object?> json) =>
-    _parse(
-      'vehicle_service_reminders',
-      json,
-      VehicleServiceReminderRow.fromJson,
+/// Reads a `vehicle_service_reminders` backup row, v6 or v7.
+///
+/// A missing or null `created_at` (every v6 row) reads as epoch day [today].
+/// Besides the checks of every table, throws a [FormatException] when
+/// `interval_value` and `interval_unit` are not both set or both null, or
+/// when neither `every` nor the interval is set.
+VehicleServiceReminderRow reminderFromBackupJson(
+  Map<String, Object?> json, {
+  required int today,
+}) {
+  const table = 'vehicle_service_reminders';
+  final row = _parse(table, {
+    ...json,
+    'created_at': json['created_at'] ?? today,
+  }, VehicleServiceReminderRow.fromJson);
+  final hasValue = row.intervalValue != null;
+  if (hasValue != (row.intervalUnit != null)) {
+    throw FormatException(
+      'Invalid $table row ${row.id}: interval_value and interval_unit must '
+      'be both set or both null',
     );
+  }
+  if (row.every == null && !hasValue) {
+    throw FormatException(
+      'Invalid $table row ${row.id}: every or interval_value/interval_unit '
+      'is required',
+    );
+  }
+  return row;
+}
 
 const _serializer = _BackupValueSerializer();
 

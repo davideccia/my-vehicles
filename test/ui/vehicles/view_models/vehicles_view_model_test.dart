@@ -60,6 +60,7 @@ VehicleServiceReminder _reminder(String vehicleId) => VehicleServiceReminder(
   vehicleId: vehicleId,
   vehicleServiceTypeId: 't1',
   every: 10000,
+  createdAt: DateTime.utc(2025),
 );
 
 T _ok<T>(Result<T> result) => switch (result) {

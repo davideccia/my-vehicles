@@ -1,12 +1,14 @@
-// Guards the v6 layout of the Kotlin app: table
-// and column names are the keys of the backup JSON, so any drift change that
-// renames, retypes or drops one must fail here.
-import 'package:drift/drift.dart';
+// Guards the v7 layout: the v6 layout of the Kotlin app plus the time-based
+// columns of `vehicle_service_reminders`. Table and column names are the keys
+// of the backup JSON, so any drift change that renames, retypes or drops one
+// must fail here.
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/services/database/app_database.dart';
 import 'package:my_vehicles/domain/models/fuel_type.dart';
 import 'package:my_vehicles/domain/models/fuel_unit.dart';
+import 'package:my_vehicles/domain/models/interval_unit.dart';
 
 /// One column as `PRAGMA table_info` reports it.
 typedef Col = ({String type, bool notNull, bool pk, String? dflt});
@@ -15,8 +17,8 @@ Col _req(String type, {bool pk = false}) =>
     (type: type, notNull: true, pk: pk, dflt: null);
 Col _opt(String type) => (type: type, notNull: false, pk: false, dflt: null);
 
-/// The v6 layout, column order included.
-final Map<String, Map<String, Col>> _v6 = {
+/// The v7 layout, column order included.
+final Map<String, Map<String, Col>> _v7 = {
   'vehicles': {
     'id': _req('TEXT', pk: true),
     'plate_number': _req('TEXT'),
@@ -59,7 +61,10 @@ final Map<String, Map<String, Col>> _v6 = {
     'id': _req('TEXT', pk: true),
     'vehicle_id': _req('TEXT'),
     'vehicle_service_type_id': _req('TEXT'),
-    'every': _req('INTEGER'),
+    'every': _opt('INTEGER'),
+    'interval_value': _opt('INTEGER'),
+    'interval_unit': _opt('TEXT'),
+    'created_at': _req('INTEGER'),
   },
 };
 
@@ -71,21 +76,21 @@ void main() {
 
   Future<List<QueryRow>> query(String sql) => db.customSelect(sql).get();
 
-  test('backup schema version stays 6, drift schema starts at 1', () {
-    expect(kBackupSchemaVersion, 6);
-    expect(db.schemaVersion, 1);
+  test('backup schema version is 7, drift schema is 2', () {
+    expect(kBackupSchemaVersion, 7);
+    expect(db.schemaVersion, 2);
   });
 
-  test('creates exactly the five v6 tables', () async {
+  test('creates exactly the five v7 tables', () async {
     final rows = await query(
       "SELECT name FROM sqlite_master WHERE type = 'table' "
       "AND name NOT LIKE 'sqlite_%' ORDER BY name",
     );
-    expect(rows.map((r) => r.read<String>('name')), unorderedEquals(_v6.keys));
+    expect(rows.map((r) => r.read<String>('name')), unorderedEquals(_v7.keys));
   });
 
-  for (final MapEntry(key: table, value: columns) in _v6.entries) {
-    test('$table has the v6 columns', () async {
+  for (final MapEntry(key: table, value: columns) in _v7.entries) {
+    test('$table has the v7 columns', () async {
       final rows = await query('PRAGMA table_info($table)');
       final actual = {
         for (final r in rows)
@@ -150,6 +155,32 @@ void main() {
     expect(vehicle.fuelType, FuelType.diesel);
     expect(vehicle.toJson(), containsPair('fuel_type', 'DIESEL'));
     expect(vehicle.toJson(), containsPair('plate_number', 'AA123BB'));
+  });
+
+  test('the reminder interval unit is stored as its wire name', () async {
+    await db
+        .into(db.vehicleServiceReminders)
+        .insert(
+          VehicleServiceRemindersCompanion.insert(
+            id: 'rem1',
+            vehicleId: 'v1',
+            vehicleServiceTypeId: 'st1',
+            intervalValue: const Value(2),
+            intervalUnit: const Value(IntervalUnit.years),
+            createdAt: 20816,
+          ),
+        );
+    final row = (await query(
+      'SELECT every, interval_value, interval_unit, created_at '
+      'FROM vehicle_service_reminders',
+    )).single;
+    expect(row.readNullable<int>('every'), isNull);
+    expect(row.read<int>('interval_value'), 2);
+    expect(row.read<String>('interval_unit'), 'YEARS');
+    expect(row.read<int>('created_at'), 20816);
+
+    final reminder = await db.select(db.vehicleServiceReminders).getSingle();
+    expect(reminder.intervalUnit, IntervalUnit.years);
   });
 
   test('a duplicate plate number is rejected', () async {

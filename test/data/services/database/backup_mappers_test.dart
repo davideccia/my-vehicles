@@ -1,6 +1,7 @@
 // Backup JSON must stay byte-compatible with what the Kotlin app's Gson
 // uploads: snake_case keys, epoch-day ints, enum
-// names, null fields omitted.
+// names, null fields omitted. Reminder rows follow the v7 contract instead:
+// every field is written, nulls included.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:my_vehicles/data/services/database/app_database.dart';
 import 'package:my_vehicles/data/services/database/backup_mappers.dart';
 import 'package:my_vehicles/domain/models/fuel_type.dart';
 import 'package:my_vehicles/domain/models/fuel_unit.dart';
+import 'package:my_vehicles/domain/models/interval_unit.dart';
 
 /// Rows as the Kotlin app's Gson (LOWER_CASE_WITH_UNDERSCORES, no
 /// serializeNulls, LocalDate as epoch day) writes them: doubles always carry
@@ -37,6 +39,25 @@ const _gsonServiceNoNulls =
 const _gsonReminder =
     '{"id":"rem1","vehicle_id":"v1","vehicle_service_type_id":"st1",'
     '"every":10000}';
+
+/// v7 reminder rows: km only, time only, both.
+const _v7KmReminder =
+    '{"id":"rem1","vehicle_id":"v1","vehicle_service_type_id":"st1",'
+    '"every":10000,"interval_value":null,"interval_unit":null,'
+    '"created_at":20000}';
+const _v7TimeReminder =
+    '{"id":"rem2","vehicle_id":"v1","vehicle_service_type_id":"st2",'
+    '"every":null,"interval_value":2,"interval_unit":"YEARS",'
+    '"created_at":20001}';
+const _v7MixedReminder =
+    '{"id":"rem3","vehicle_id":"v1","vehicle_service_type_id":"st1",'
+    '"every":15000,"interval_value":1,"interval_unit":"YEARS",'
+    '"created_at":20002}';
+
+const _today = 20816;
+
+VehicleServiceReminderRow _readReminder(Map<String, Object?> json) =>
+    reminderFromBackupJson(json, today: _today);
 
 Map<String, Object?> _decode(String json) =>
     jsonDecode(json) as Map<String, Object?>;
@@ -95,11 +116,72 @@ void main() {
       expect(bare.odometer, isNull);
       expect(jsonEncode(toBackupJson(bare)), _gsonServiceNoNulls);
     });
+  });
 
-    test('reminder round trip', () {
-      final row = reminderFromBackupJson(_decode(_gsonReminder));
+  group('v7 reminders', () {
+    for (final json in [_v7KmReminder, _v7TimeReminder, _v7MixedReminder]) {
+      test('round trip is byte-identical, nulls written: $json', () {
+        final row = _readReminder(_decode(json));
+        expect(jsonEncode(toBackupJson(row)), json);
+      });
+    }
+
+    test('a time-only row reads its interval', () {
+      final row = _readReminder(_decode(_v7TimeReminder));
+      expect(row.every, isNull);
+      expect(row.intervalValue, 2);
+      expect(row.intervalUnit, IntervalUnit.years);
+      expect(row.createdAt, 20001);
+    });
+
+    test('a v6 row (no interval, no created_at) gets today as created_at', () {
+      final row = _readReminder(_decode(_gsonReminder));
       expect(row.every, 10000);
-      expect(jsonEncode(toBackupJson(row)), _gsonReminder);
+      expect(row.intervalValue, isNull);
+      expect(row.intervalUnit, isNull);
+      expect(row.createdAt, _today);
+    });
+
+    test('a null created_at reads as today', () {
+      final row = _readReminder({
+        ..._decode(_v7KmReminder),
+        'created_at': null,
+      });
+      expect(row.createdAt, _today);
+    });
+
+    test('neither every nor an interval is rejected', () {
+      expect(
+        () => _readReminder({..._decode(_v7KmReminder), 'every': null}),
+        throwsFormatException,
+      );
+    });
+
+    test('half an interval is rejected', () {
+      expect(
+        () => _readReminder({
+          ..._decode(_v7MixedReminder),
+          'interval_unit': null,
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => _readReminder({
+          ..._decode(_v7MixedReminder),
+          'interval_value': null,
+        }),
+        throwsFormatException,
+      );
+    });
+
+    test('an unknown interval unit is rejected', () {
+      expect(
+        () => _readReminder({
+          ..._decode(_v7TimeReminder),
+          'interval_unit': 'WEEKS',
+        }),
+        throwsFormatException,
+      );
     });
   });
 
@@ -143,8 +225,7 @@ void main() {
 
     test('explicit null for a required key', () {
       expect(
-        () =>
-            reminderFromBackupJson({..._decode(_gsonReminder), 'every': null}),
+        () => _readReminder({..._decode(_gsonReminder), 'vehicle_id': null}),
         throwsFormatException,
       );
     });

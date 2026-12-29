@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/domain/epoch_day.dart';
+import 'package:my_vehicles/domain/models/vehicle_service_reminder.dart';
 import 'package:my_vehicles/routing/routes.dart';
 import 'package:my_vehicles/ui/core/widgets/brand_mark.dart';
 import 'package:my_vehicles/ui/core/widgets/overdue_banner.dart';
@@ -22,9 +24,13 @@ void main() {
   Future<RemindersViewModel> pumpScreen(
     WidgetTester tester, {
     int pageSize = 20,
+    int Function()? today,
   }) async {
     setWindowSize(tester, const Size(400, 800));
-    final viewModel = fixture.remindersViewModel(pageSize: pageSize);
+    final viewModel = fixture.remindersViewModel(
+      pageSize: pageSize,
+      today: today,
+    );
     addTearDown(viewModel.dispose);
     await tester.pumpWidget(
       testApp(child: RemindersScreen(viewModel: viewModel)),
@@ -151,6 +157,31 @@ void main() {
     expect(find.byType(OverdueBanner), findsNothing);
     expect(find.text('Mancano 15.000 km'), findsOneWidget);
     expect(find.textContaining('Ultima manutenzione'), findsNothing);
+  });
+
+  testWidgets('a time reminder falls due when the day changes', (tester) async {
+    final panda = await fixture.addVehicle();
+    final revision = await fixture.addType('Revisione');
+    await fixture.addReminder(
+      panda.id,
+      revision.id,
+      every: null,
+      interval: const ReminderInterval(value: 2, unit: IntervalUnit.years),
+      createdAt: DateTime.utc(2025, 3, 10),
+    );
+    var today = toEpochDay(DateTime.utc(2027, 3, 9));
+    final viewModel = await pumpScreen(tester, today: () => today);
+
+    expect(find.byType(OverdueBanner), findsNothing);
+    expect(find.text('Manca 1 giorno'), findsOneWidget);
+    expect(find.text('Scade il 10/03/2027'), findsOneWidget);
+    expect(find.text('Ogni 2 anni'), findsOneWidget);
+
+    today++;
+    viewModel.refreshToday();
+    await tester.pumpAndSettle();
+    expect(find.byType(OverdueBanner), findsOneWidget);
+    expect(find.text('Scade oggi'), findsOneWidget);
   });
 
   testWidgets('missing type: build icon and the vehicle name as title', (

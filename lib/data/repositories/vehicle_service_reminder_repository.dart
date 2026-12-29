@@ -14,8 +14,8 @@ abstract class VehicleServiceReminderRepository {
   /// returns the stored copy.
   Future<Result<VehicleServiceReminder>> add(VehicleServiceReminder reminder);
 
-  /// Overwrites the reminder with the id of [reminder]; a missing id is a
-  /// no-op.
+  /// Overwrites the reminder with the id of [reminder], keeping its stored
+  /// `createdAt`; a missing id is a no-op.
   Future<Result<void>> update(VehicleServiceReminder reminder);
 
   /// Deletes the reminder with [id]; a missing id is a no-op.

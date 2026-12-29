@@ -56,7 +56,9 @@ class ServicesFixture {
   RemindersViewModel remindersViewModel({
     int pageSize = 20,
     bool loadAllPages = false,
+    int Function()? today,
   }) => RemindersViewModel(
+    today: today,
     reminderRepository: reminders,
     vehicleRepository: vehicles,
     serviceTypeRepository: types,
@@ -114,10 +116,14 @@ class ServicesFixture {
     ),
   );
 
+  /// Adds a reminder every [every] km (none when null) and every
+  /// [interval], created on [createdAt] (1 January 2025 by default).
   Future<VehicleServiceReminder> addReminder(
     String vehicleId,
     String typeId, {
-    int every = 10000,
+    int? every = 10000,
+    ReminderInterval? interval,
+    DateTime? createdAt,
   }) async => _value(
     await reminders.add(
       VehicleServiceReminder(
@@ -125,6 +131,8 @@ class ServicesFixture {
         vehicleId: vehicleId,
         vehicleServiceTypeId: typeId,
         every: every,
+        interval: interval,
+        createdAt: createdAt ?? DateTime.utc(2025),
       ),
     ),
   );

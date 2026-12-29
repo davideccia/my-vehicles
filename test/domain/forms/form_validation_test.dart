@@ -33,7 +33,7 @@ void main() {
 
   group('submitAttempted gating', () {
     const validator = ReminderFormValidator();
-    const blank = ReminderFormInput();
+    final blank = ReminderFormInput(createdAt: DateTime.utc(2026, 12, 29));
 
     test('hides errors before the first submit', () {
       expect(
@@ -48,16 +48,17 @@ void main() {
         const ReminderFormErrors(
           vehicleId: FieldError.required,
           vehicleServiceTypeId: FieldError.required,
-          every: FieldError.required,
+          noThreshold: true,
         ),
       );
     });
 
     test('shows no errors after submit when the input is valid', () {
-      const input = ReminderFormInput(
+      final input = ReminderFormInput(
         vehicleId: 'v1',
         vehicleServiceTypeId: 't1',
         every: '15000',
+        createdAt: DateTime.utc(2026, 12, 29),
       );
       expect(
         validator.visibleErrors(input, submitAttempted: true).hasErrors,

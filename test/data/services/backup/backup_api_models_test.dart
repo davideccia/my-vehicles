@@ -7,7 +7,7 @@ void main() {
     test('reads status and timestamp, ignoring other keys', () {
       final ping = PingResponse.fromJson({
         'status': 'ok',
-        'schema_version': '6',
+        'schema_version': '7',
         'timestamp': '2026-12-27T10:00:00.000Z',
       });
 
@@ -98,7 +98,7 @@ void main() {
   group('TableDownload.fromJson', () {
     test('reads the rows under data', () {
       final download = TableDownload.fromJson({
-        'version': '6',
+        'version': '7',
         'data': [
           {'id': 'a', 'icon': 'oil', 'label': 'Olio'},
         ],
@@ -110,9 +110,9 @@ void main() {
     });
 
     test('a missing or null data is an empty table', () {
-      expect(TableDownload.fromJson({'version': '6'}).rows, isEmpty);
+      expect(TableDownload.fromJson({'version': '7'}).rows, isEmpty);
       expect(
-        TableDownload.fromJson({'version': '6', 'data': null}).rows,
+        TableDownload.fromJson({'version': '7', 'data': null}).rows,
         isEmpty,
       );
     });

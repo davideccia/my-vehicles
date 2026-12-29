@@ -31,7 +31,7 @@ void main() {
       requests.add(request);
       return respond(request);
     }),
-    schemaVersion: 6,
+    schemaVersion: 7,
     timeout: timeout,
   );
 
@@ -41,10 +41,10 @@ void main() {
   });
 
   group('requests', () {
-    test('ping: GET /ping?version=6 with the API key', () async {
+    test('ping: GET /ping?version=7 with the API key', () async {
       respond = (_) async => _json({
         'status': 'ok',
-        'schema_version': '6',
+        'schema_version': '7',
         'timestamp': '2026-12-27T10:00:00.000Z',
       });
 
@@ -53,7 +53,7 @@ void main() {
       expect(ping.timestamp, '2026-12-27T10:00:00.000Z');
       final request = requests.single;
       expect(request.method, 'GET');
-      expect(request.url.toString(), 'http://192.168.1.10:3000/ping?version=6');
+      expect(request.url.toString(), 'http://192.168.1.10:3000/ping?version=7');
       expect(request.headers['x-api-key'], 'secret');
     });
 
@@ -68,12 +68,12 @@ void main() {
       );
 
       expect(requests.map((r) => r.url.toString()), [
-        'http://nas.local/ping?version=6',
-        'https://host.example/agent/ping?version=6',
+        'http://nas.local/ping?version=7',
+        'https://host.example/agent/ping?version=7',
       ]);
     });
 
-    test('dashboardStats: GET /dashboard/stats?version=6', () async {
+    test('dashboardStats: GET /dashboard/stats?version=7', () async {
       respond = (_) async => _json({
         'data': {
           'vehicles': 1,
@@ -100,7 +100,7 @@ void main() {
       expect(request.method, 'GET');
       expect(
         request.url.toString(),
-        'http://192.168.1.10:3000/dashboard/stats?version=6',
+        'http://192.168.1.10:3000/dashboard/stats?version=7',
       );
       expect(request.headers['x-api-key'], 'secret');
     });
@@ -128,7 +128,7 @@ void main() {
       expect(request.url.queryParameters, isEmpty);
       expect(request.headers['x-api-key'], 'secret');
       expect(request.headers['content-type'], startsWith('application/json'));
-      expect(jsonDecode(request.body), {'version': '6', 'data': rows});
+      expect(jsonDecode(request.body), {'version': '7', 'data': rows});
     });
 
     test('postTable with no rows sends an empty data array', () async {
@@ -137,14 +137,14 @@ void main() {
       await api().postTable(_endpoint, 'vehicles', const []);
 
       expect(jsonDecode(requests.single.body), {
-        'version': '6',
+        'version': '7',
         'data': <Object?>[],
       });
     });
 
-    test('getTable: GET /backup/<table>?version=6', () async {
+    test('getTable: GET /backup/<table>?version=7', () async {
       respond = (_) async => _json({
-        'version': '6',
+        'version': '7',
         'data': [
           {'id': 'a', 'vehicle_id': 'v', 'vehicle_service_type_id': 't'},
         ],
@@ -161,7 +161,7 @@ void main() {
       expect(request.method, 'GET');
       expect(
         request.url.toString(),
-        'http://192.168.1.10:3000/backup/vehicle_service_reminders?version=6',
+        'http://192.168.1.10:3000/backup/vehicle_service_reminders?version=7',
       );
       expect(request.headers['x-api-key'], 'secret');
     });
@@ -181,7 +181,7 @@ void main() {
     test('409 is a version mismatch', () async {
       respond = (_) async => _json({
         'error': 'version_mismatch',
-        'expected': '6',
+        'expected': '7',
         'received': '5',
       }, 409);
 

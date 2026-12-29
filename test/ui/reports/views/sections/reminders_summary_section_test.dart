@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/domain/epoch_day.dart';
 import 'package:my_vehicles/domain/models/report_results.dart';
 import 'package:my_vehicles/domain/models/report_section.dart';
 import 'package:my_vehicles/domain/models/vehicle_service_reminder.dart';
@@ -12,22 +13,32 @@ import 'package:my_vehicles/ui/reports/views/sections/reminders_summary_section.
 import '../../../core/widgets/widget_test_app.dart';
 import '../../report_fixtures.dart';
 
-ReminderWithProgress _next({required int current, required int last}) =>
-    ReminderWithProgress(
-      reminder: const VehicleServiceReminder(
-        id: 'r1',
-        vehicleId: 'v1',
-        vehicleServiceTypeId: 't1',
-        every: 15000,
-      ),
-      vehicle: panda,
-      type: oilChange,
-      progress: ReminderProgress.compute(
-        currentOdometer: current,
-        lastServiceOdometer: last,
-        every: 15000,
-      ),
-    );
+ReminderWithProgress _next({
+  required int current,
+  required int last,
+  TimeProgress? time,
+}) => ReminderWithProgress(
+  reminder: VehicleServiceReminder(
+    id: 'r1',
+    vehicleId: 'v1',
+    vehicleServiceTypeId: 't1',
+    every: 15000,
+    interval: time == null
+        ? null
+        : const ReminderInterval(value: 1, unit: IntervalUnit.years),
+    createdAt: DateTime.utc(2024),
+  ),
+  vehicle: panda,
+  type: oilChange,
+  progress: ReminderProgress(
+    km: KmProgress.compute(
+      currentOdometer: current,
+      lastServiceOdometer: last,
+      every: 15000,
+    ),
+    time: time,
+  ),
+);
 
 void main() {
   Future<void> pump(
@@ -103,6 +114,35 @@ void main() {
     final remaining = tester.widget<Text>(find.text('Mancano 14.000 km'));
     final context = tester.element(find.byType(RemindersSummarySection));
     expect(remaining.style?.color, StatusColors.of(context).ok);
+  });
+
+  testWidgets('the next reminder tells the threshold that makes it urgent', (
+    tester,
+  ) async {
+    // 10% of its km, 20 days before its yearly due date.
+    final time = TimeProgress(
+      anchorDate: DateTime.utc(2024),
+      dueDate: DateTime.utc(2025),
+      today: toEpochDay(DateTime.utc(2024, 12, 12)),
+    );
+    await pump(
+      tester,
+      SectionReady(
+        RemindersSummary(
+          overdueCount: 0,
+          dueSoonCount: 1,
+          total: 1,
+          next: _next(current: 1500, last: 0, time: time),
+        ),
+      ),
+    );
+    expect(find.text('Mancano 20 giorni'), findsOneWidget);
+    expect(find.textContaining('km'), findsNothing);
+    final context = tester.element(find.byType(RemindersSummarySection));
+    expect(
+      tester.widget<Text>(find.text('Mancano 20 giorni')).style?.color,
+      StatusColors.of(context).warning,
+    );
   });
 
   testWidgets('every reminder overdue: no next row', (tester) async {

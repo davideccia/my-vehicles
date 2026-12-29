@@ -2036,6 +2036,40 @@ class $VehicleServiceRemindersTable extends VehicleServiceReminders
   late final GeneratedColumn<int> every = GeneratedColumn<int>(
     'every',
     aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _intervalValueMeta = const VerificationMeta(
+    'intervalValue',
+  );
+  @override
+  late final GeneratedColumn<int> intervalValue = GeneratedColumn<int>(
+    'interval_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<IntervalUnit?, String>
+  intervalUnit =
+      GeneratedColumn<String>(
+        'interval_unit',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<IntervalUnit?>(
+        $VehicleServiceRemindersTable.$converterintervalUnitn,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
@@ -2046,6 +2080,9 @@ class $VehicleServiceRemindersTable extends VehicleServiceReminders
     vehicleId,
     vehicleServiceTypeId,
     every,
+    intervalValue,
+    intervalUnit,
+    createdAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2088,8 +2125,23 @@ class $VehicleServiceRemindersTable extends VehicleServiceReminders
         _everyMeta,
         every.isAcceptableOrUnknown(data['every']!, _everyMeta),
       );
+    }
+    if (data.containsKey('interval_value')) {
+      context.handle(
+        _intervalValueMeta,
+        intervalValue.isAcceptableOrUnknown(
+          data['interval_value']!,
+          _intervalValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
-      context.missing(_everyMeta);
+      context.missing(_createdAtMeta);
     }
     return context;
   }
@@ -2118,6 +2170,21 @@ class $VehicleServiceRemindersTable extends VehicleServiceReminders
       every: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}every'],
+      ),
+      intervalValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_value'],
+      ),
+      intervalUnit: $VehicleServiceRemindersTable.$converterintervalUnitn
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}interval_unit'],
+            ),
+          ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
       )!,
     );
   }
@@ -2126,6 +2193,13 @@ class $VehicleServiceRemindersTable extends VehicleServiceReminders
   $VehicleServiceRemindersTable createAlias(String alias) {
     return $VehicleServiceRemindersTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<IntervalUnit, String, String>
+  $converterintervalUnit = const IntervalUnitConverter();
+  static JsonTypeConverter2<IntervalUnit?, String?, String?>
+  $converterintervalUnitn = JsonTypeConverter2.asNullable(
+    $converterintervalUnit,
+  );
 }
 
 class VehicleServiceReminderRow extends DataClass
@@ -2134,13 +2208,25 @@ class VehicleServiceReminderRow extends DataClass
   final String vehicleId;
   final String vehicleServiceTypeId;
 
-  /// Reminder interval in kilometres.
-  final int every;
+  /// Reminder interval in kilometres; null for a time-only reminder.
+  final int? every;
+
+  /// How many [intervalUnit]s between two services.
+  final int? intervalValue;
+
+  /// `DAYS`, `MONTHS` or `YEARS`.
+  final IntervalUnit? intervalUnit;
+
+  /// Epoch day the reminder was created.
+  final int createdAt;
   const VehicleServiceReminderRow({
     required this.id,
     required this.vehicleId,
     required this.vehicleServiceTypeId,
-    required this.every,
+    this.every,
+    this.intervalValue,
+    this.intervalUnit,
+    required this.createdAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2148,7 +2234,20 @@ class VehicleServiceReminderRow extends DataClass
     map['id'] = Variable<String>(id);
     map['vehicle_id'] = Variable<String>(vehicleId);
     map['vehicle_service_type_id'] = Variable<String>(vehicleServiceTypeId);
-    map['every'] = Variable<int>(every);
+    if (!nullToAbsent || every != null) {
+      map['every'] = Variable<int>(every);
+    }
+    if (!nullToAbsent || intervalValue != null) {
+      map['interval_value'] = Variable<int>(intervalValue);
+    }
+    if (!nullToAbsent || intervalUnit != null) {
+      map['interval_unit'] = Variable<String>(
+        $VehicleServiceRemindersTable.$converterintervalUnitn.toSql(
+          intervalUnit,
+        ),
+      );
+    }
+    map['created_at'] = Variable<int>(createdAt);
     return map;
   }
 
@@ -2157,7 +2256,16 @@ class VehicleServiceReminderRow extends DataClass
       id: Value(id),
       vehicleId: Value(vehicleId),
       vehicleServiceTypeId: Value(vehicleServiceTypeId),
-      every: Value(every),
+      every: every == null && nullToAbsent
+          ? const Value.absent()
+          : Value(every),
+      intervalValue: intervalValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intervalValue),
+      intervalUnit: intervalUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intervalUnit),
+      createdAt: Value(createdAt),
     );
   }
 
@@ -2172,7 +2280,11 @@ class VehicleServiceReminderRow extends DataClass
       vehicleServiceTypeId: serializer.fromJson<String>(
         json['vehicle_service_type_id'],
       ),
-      every: serializer.fromJson<int>(json['every']),
+      every: serializer.fromJson<int?>(json['every']),
+      intervalValue: serializer.fromJson<int?>(json['interval_value']),
+      intervalUnit: $VehicleServiceRemindersTable.$converterintervalUnitn
+          .fromJson(serializer.fromJson<String?>(json['interval_unit'])),
+      createdAt: serializer.fromJson<int>(json['created_at']),
     );
   }
   @override
@@ -2184,7 +2296,14 @@ class VehicleServiceReminderRow extends DataClass
       'vehicle_service_type_id': serializer.toJson<String>(
         vehicleServiceTypeId,
       ),
-      'every': serializer.toJson<int>(every),
+      'every': serializer.toJson<int?>(every),
+      'interval_value': serializer.toJson<int?>(intervalValue),
+      'interval_unit': serializer.toJson<String?>(
+        $VehicleServiceRemindersTable.$converterintervalUnitn.toJson(
+          intervalUnit,
+        ),
+      ),
+      'created_at': serializer.toJson<int>(createdAt),
     };
   }
 
@@ -2192,12 +2311,20 @@ class VehicleServiceReminderRow extends DataClass
     String? id,
     String? vehicleId,
     String? vehicleServiceTypeId,
-    int? every,
+    Value<int?> every = const Value.absent(),
+    Value<int?> intervalValue = const Value.absent(),
+    Value<IntervalUnit?> intervalUnit = const Value.absent(),
+    int? createdAt,
   }) => VehicleServiceReminderRow(
     id: id ?? this.id,
     vehicleId: vehicleId ?? this.vehicleId,
     vehicleServiceTypeId: vehicleServiceTypeId ?? this.vehicleServiceTypeId,
-    every: every ?? this.every,
+    every: every.present ? every.value : this.every,
+    intervalValue: intervalValue.present
+        ? intervalValue.value
+        : this.intervalValue,
+    intervalUnit: intervalUnit.present ? intervalUnit.value : this.intervalUnit,
+    createdAt: createdAt ?? this.createdAt,
   );
   VehicleServiceReminderRow copyWithCompanion(
     VehicleServiceRemindersCompanion data,
@@ -2209,6 +2336,13 @@ class VehicleServiceReminderRow extends DataClass
           ? data.vehicleServiceTypeId.value
           : this.vehicleServiceTypeId,
       every: data.every.present ? data.every.value : this.every,
+      intervalValue: data.intervalValue.present
+          ? data.intervalValue.value
+          : this.intervalValue,
+      intervalUnit: data.intervalUnit.present
+          ? data.intervalUnit.value
+          : this.intervalUnit,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
 
@@ -2218,13 +2352,24 @@ class VehicleServiceReminderRow extends DataClass
           ..write('id: $id, ')
           ..write('vehicleId: $vehicleId, ')
           ..write('vehicleServiceTypeId: $vehicleServiceTypeId, ')
-          ..write('every: $every')
+          ..write('every: $every, ')
+          ..write('intervalValue: $intervalValue, ')
+          ..write('intervalUnit: $intervalUnit, ')
+          ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, vehicleId, vehicleServiceTypeId, every);
+  int get hashCode => Object.hash(
+    id,
+    vehicleId,
+    vehicleServiceTypeId,
+    every,
+    intervalValue,
+    intervalUnit,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2232,7 +2377,10 @@ class VehicleServiceReminderRow extends DataClass
           other.id == this.id &&
           other.vehicleId == this.vehicleId &&
           other.vehicleServiceTypeId == this.vehicleServiceTypeId &&
-          other.every == this.every);
+          other.every == this.every &&
+          other.intervalValue == this.intervalValue &&
+          other.intervalUnit == this.intervalUnit &&
+          other.createdAt == this.createdAt);
 }
 
 class VehicleServiceRemindersCompanion
@@ -2240,30 +2388,42 @@ class VehicleServiceRemindersCompanion
   final Value<String> id;
   final Value<String> vehicleId;
   final Value<String> vehicleServiceTypeId;
-  final Value<int> every;
+  final Value<int?> every;
+  final Value<int?> intervalValue;
+  final Value<IntervalUnit?> intervalUnit;
+  final Value<int> createdAt;
   final Value<int> rowid;
   const VehicleServiceRemindersCompanion({
     this.id = const Value.absent(),
     this.vehicleId = const Value.absent(),
     this.vehicleServiceTypeId = const Value.absent(),
     this.every = const Value.absent(),
+    this.intervalValue = const Value.absent(),
+    this.intervalUnit = const Value.absent(),
+    this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   VehicleServiceRemindersCompanion.insert({
     required String id,
     required String vehicleId,
     required String vehicleServiceTypeId,
-    required int every,
+    this.every = const Value.absent(),
+    this.intervalValue = const Value.absent(),
+    this.intervalUnit = const Value.absent(),
+    required int createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        vehicleId = Value(vehicleId),
        vehicleServiceTypeId = Value(vehicleServiceTypeId),
-       every = Value(every);
+       createdAt = Value(createdAt);
   static Insertable<VehicleServiceReminderRow> custom({
     Expression<String>? id,
     Expression<String>? vehicleId,
     Expression<String>? vehicleServiceTypeId,
     Expression<int>? every,
+    Expression<int>? intervalValue,
+    Expression<String>? intervalUnit,
+    Expression<int>? createdAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2272,6 +2432,9 @@ class VehicleServiceRemindersCompanion
       if (vehicleServiceTypeId != null)
         'vehicle_service_type_id': vehicleServiceTypeId,
       if (every != null) 'every': every,
+      if (intervalValue != null) 'interval_value': intervalValue,
+      if (intervalUnit != null) 'interval_unit': intervalUnit,
+      if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2280,7 +2443,10 @@ class VehicleServiceRemindersCompanion
     Value<String>? id,
     Value<String>? vehicleId,
     Value<String>? vehicleServiceTypeId,
-    Value<int>? every,
+    Value<int?>? every,
+    Value<int?>? intervalValue,
+    Value<IntervalUnit?>? intervalUnit,
+    Value<int>? createdAt,
     Value<int>? rowid,
   }) {
     return VehicleServiceRemindersCompanion(
@@ -2288,6 +2454,9 @@ class VehicleServiceRemindersCompanion
       vehicleId: vehicleId ?? this.vehicleId,
       vehicleServiceTypeId: vehicleServiceTypeId ?? this.vehicleServiceTypeId,
       every: every ?? this.every,
+      intervalValue: intervalValue ?? this.intervalValue,
+      intervalUnit: intervalUnit ?? this.intervalUnit,
+      createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2309,6 +2478,19 @@ class VehicleServiceRemindersCompanion
     if (every.present) {
       map['every'] = Variable<int>(every.value);
     }
+    if (intervalValue.present) {
+      map['interval_value'] = Variable<int>(intervalValue.value);
+    }
+    if (intervalUnit.present) {
+      map['interval_unit'] = Variable<String>(
+        $VehicleServiceRemindersTable.$converterintervalUnitn.toSql(
+          intervalUnit.value,
+        ),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2322,6 +2504,9 @@ class VehicleServiceRemindersCompanion
           ..write('vehicleId: $vehicleId, ')
           ..write('vehicleServiceTypeId: $vehicleServiceTypeId, ')
           ..write('every: $every, ')
+          ..write('intervalValue: $intervalValue, ')
+          ..write('intervalUnit: $intervalUnit, ')
+          ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3439,7 +3624,10 @@ typedef $$VehicleServiceRemindersTableCreateCompanionBuilder =
       required String id,
       required String vehicleId,
       required String vehicleServiceTypeId,
-      required int every,
+      Value<int?> every,
+      Value<int?> intervalValue,
+      Value<IntervalUnit?> intervalUnit,
+      required int createdAt,
       Value<int> rowid,
     });
 typedef $$VehicleServiceRemindersTableUpdateCompanionBuilder =
@@ -3447,7 +3635,10 @@ typedef $$VehicleServiceRemindersTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> vehicleId,
       Value<String> vehicleServiceTypeId,
-      Value<int> every,
+      Value<int?> every,
+      Value<int?> intervalValue,
+      Value<IntervalUnit?> intervalUnit,
+      Value<int> createdAt,
       Value<int> rowid,
     });
 
@@ -3477,6 +3668,22 @@ class $$VehicleServiceRemindersTableFilterComposer
 
   ColumnFilters<int> get every => $composableBuilder(
     column: $table.every,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalValue => $composableBuilder(
+    column: $table.intervalValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<IntervalUnit?, IntervalUnit, String>
+  get intervalUnit => $composableBuilder(
+    column: $table.intervalUnit,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3509,6 +3716,21 @@ class $$VehicleServiceRemindersTableOrderingComposer
     column: $table.every,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get intervalValue => $composableBuilder(
+    column: $table.intervalValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intervalUnit => $composableBuilder(
+    column: $table.intervalUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$VehicleServiceRemindersTableAnnotationComposer
@@ -3533,6 +3755,20 @@ class $$VehicleServiceRemindersTableAnnotationComposer
 
   GeneratedColumn<int> get every =>
       $composableBuilder(column: $table.every, builder: (column) => column);
+
+  GeneratedColumn<int> get intervalValue => $composableBuilder(
+    column: $table.intervalValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<IntervalUnit?, String> get intervalUnit =>
+      $composableBuilder(
+        column: $table.intervalUnit,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
 class $$VehicleServiceRemindersTableTableManager
@@ -3584,13 +3820,19 @@ class $$VehicleServiceRemindersTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> vehicleId = const Value.absent(),
                 Value<String> vehicleServiceTypeId = const Value.absent(),
-                Value<int> every = const Value.absent(),
+                Value<int?> every = const Value.absent(),
+                Value<int?> intervalValue = const Value.absent(),
+                Value<IntervalUnit?> intervalUnit = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VehicleServiceRemindersCompanion(
                 id: id,
                 vehicleId: vehicleId,
                 vehicleServiceTypeId: vehicleServiceTypeId,
                 every: every,
+                intervalValue: intervalValue,
+                intervalUnit: intervalUnit,
+                createdAt: createdAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3598,13 +3840,19 @@ class $$VehicleServiceRemindersTableTableManager
                 required String id,
                 required String vehicleId,
                 required String vehicleServiceTypeId,
-                required int every,
+                Value<int?> every = const Value.absent(),
+                Value<int?> intervalValue = const Value.absent(),
+                Value<IntervalUnit?> intervalUnit = const Value.absent(),
+                required int createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => VehicleServiceRemindersCompanion.insert(
                 id: id,
                 vehicleId: vehicleId,
                 vehicleServiceTypeId: vehicleServiceTypeId,
                 every: every,
+                intervalValue: intervalValue,
+                intervalUnit: intervalUnit,
+                createdAt: createdAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -87,16 +87,24 @@ VehicleService service(
 VehicleServiceType serviceType(String id, String label) =>
     VehicleServiceType(id: id, icon: 'mdi-car-wrench', label: label);
 
+/// A reminder every [every] km and/or every [interval] (value, unit),
+/// created on [created].
 VehicleServiceReminder reminder(
   String id,
   String vehicleId,
   String typeId,
-  int every,
-) => VehicleServiceReminder(
+  int? every, {
+  (int, IntervalUnit)? interval,
+  (int, int, int) created = (2025, 1, 1),
+}) => VehicleServiceReminder(
   id: id,
   vehicleId: vehicleId,
   vehicleServiceTypeId: typeId,
   every: every,
+  interval: interval == null
+      ? null
+      : ReminderInterval(value: interval.$1, unit: interval.$2),
+  createdAt: DateTime.utc(created.$1, created.$2, created.$3),
 );
 
 // F3/F4 data.

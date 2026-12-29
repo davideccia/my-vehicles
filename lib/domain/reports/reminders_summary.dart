@@ -8,15 +8,20 @@ import 'ordering.dart';
 import 'report_scope.dart';
 
 /// Overdue and due-soon counts of the reminders in vehicle scope (period
-/// ignored) and the non-overdue one with the fewest km left (ties: vehicle
-/// name, then type label). Empty when the scope has no reminder.
+/// ignored, time thresholds counted on the report's `today`) and the
+/// non-overdue one with the highest overall [ReminderProgress.progress]
+/// (ties: vehicle name, then type label, then id). Empty when the scope has
+/// no reminder.
+///
+/// Each reminder counts once, by its overall [ReminderProgress.status]:
+/// the worse of its km and time thresholds.
 ReportSection<RemindersSummary> remindersSummarySection(ReportScope scope) {
   if (scope.reminders.isEmpty) return const SectionEmpty();
   var overdue = 0;
   var dueSoon = 0;
   ReminderWithProgress? next;
   for (final reminder in scope.reminders) {
-    final progress = scope.odometers.progressFor(reminder);
+    final progress = scope.reminderTracker.progressFor(reminder);
     switch (progress.status) {
       case ReminderStatus.overdue:
         overdue++;
@@ -45,8 +50,8 @@ ReportSection<RemindersSummary> remindersSummarySection(ReportScope scope) {
 }
 
 int _compareNext(ReminderWithProgress a, ReminderWithProgress b) {
-  final byKm = a.progress.remainingKm.compareTo(b.progress.remainingKm);
-  if (byKm != 0) return byKm;
+  final byProgress = b.progress.progress.compareTo(a.progress.progress);
+  if (byProgress != 0) return byProgress;
   final byVehicle = compareVehicleNames(a.vehicle, b.vehicle);
   if (byVehicle != 0) return byVehicle;
   final byLabel = (a.type?.label ?? '').compareTo(b.type?.label ?? '');

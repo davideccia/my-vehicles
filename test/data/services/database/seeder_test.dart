@@ -8,6 +8,7 @@ import 'package:my_vehicles/data/services/database/seeder.dart';
 import 'package:my_vehicles/domain/epoch_day.dart';
 import 'package:my_vehicles/domain/models/fuel_type.dart';
 import 'package:my_vehicles/domain/models/fuel_unit.dart';
+import 'package:my_vehicles/domain/models/interval_unit.dart';
 import 'package:my_vehicles/domain/models/vehicle_color_palette.dart';
 
 void main() {
@@ -46,27 +47,83 @@ void main() {
       toEpochDay(DateTime.utc(year, month, day));
 
   test(
-    'inserts 1 type, 2 vehicles, 2 reminders, 16 refuels, 2 services',
+    'inserts 3 types, 2 vehicles, 4 reminders, 16 refuels, 2 services',
     () async {
       await seedDatabase(db, now: DateTime(2026, 6, 20));
 
-      expect(await counts(), [1, 2, 2, 16, 2]);
+      expect(await counts(), [3, 2, 4, 16, 2]);
     },
   );
 
-  test('service type and reminders', () async {
+  Future<VehicleServiceTypeRow> type(String label) => (db.select(
+    db.vehicleServiceTypes,
+  )..where((t) => t.label.equals(label))).getSingle();
+
+  Future<List<VehicleServiceReminderRow>> remindersOf(String plate) async {
+    final id = (await vehicle(plate)).id;
+    return (db.select(db.vehicleServiceReminders)
+          ..where((r) => r.vehicleId.equals(id))
+          ..orderBy([(r) => OrderingTerm(expression: r.every)]))
+        .get();
+  }
+
+  test('service types', () async {
     await seedDatabase(db, now: DateTime(2026, 6, 20));
 
-    final type = await db.select(db.vehicleServiceTypes).getSingle();
-    expect(type.icon, 'mdi-car-wrench');
-    expect(type.label, 'Tagliando');
-    final reminders = await db.select(db.vehicleServiceReminders).get();
-    expect(reminders.map((r) => r.every), [10000, 10000]);
-    expect(reminders.map((r) => r.vehicleServiceTypeId), everyElement(type.id));
-    expect(reminders.map((r) => r.vehicleId).toSet(), {
-      (await vehicle('AA123BB')).id,
-      (await vehicle('CC456DD')).id,
-    });
+    expect((await type('Tagliando')).icon, 'mdi-car-wrench');
+    expect((await type('Revisione')).icon, 'verified');
+    expect((await type('Cambio pneumatici')).icon, 'tire_repair');
+  });
+
+  test('AA123BB: a km reminder (Tagliando every 10000 km) and a time one '
+      '(Revisione every 2 years)', () async {
+    await seedDatabase(db, now: DateTime(2026, 6, 20, 23, 30));
+    final tagliando = (await type('Tagliando')).id;
+    final revisione = (await type('Revisione')).id;
+    final vehicleId = (await vehicle('AA123BB')).id;
+    final reminders = await remindersOf('AA123BB');
+
+    // Ordered by every: the time-only reminder (null) first.
+    expect(reminders, [
+      VehicleServiceReminderRow(
+        id: reminders[0].id,
+        vehicleId: vehicleId,
+        vehicleServiceTypeId: revisione,
+        intervalValue: 2,
+        intervalUnit: IntervalUnit.years,
+        createdAt: day(2026, 6, 20),
+      ),
+      VehicleServiceReminderRow(
+        id: reminders[1].id,
+        vehicleId: vehicleId,
+        vehicleServiceTypeId: tagliando,
+        every: 10000,
+        createdAt: day(2026, 6, 20),
+      ),
+    ]);
+  });
+
+  test('CC456DD: a km reminder (Tagliando every 10000 km) and a mixed one '
+      '(Cambio pneumatici every 20000 km or 3 years)', () async {
+    await seedDatabase(db, now: DateTime(2026, 6, 20));
+    final reminders = await remindersOf('CC456DD');
+
+    // Ordered by every.
+    expect(reminders, hasLength(2));
+    expect(reminders[0].vehicleServiceTypeId, (await type('Tagliando')).id);
+    expect(reminders[0].every, 10000);
+    expect(reminders[0].intervalValue, isNull);
+    expect(reminders[0].intervalUnit, isNull);
+    expect(
+      reminders[1].vehicleServiceTypeId,
+      (await type('Cambio pneumatici')).id,
+    );
+    expect(reminders[1].every, 20000);
+    expect(reminders[1].intervalValue, 3);
+    expect(reminders[1].intervalUnit, IntervalUnit.years);
+    for (final r in reminders) {
+      expect(r.createdAt, day(2026, 6, 20));
+    }
   });
 
   test('vehicles', () async {
@@ -153,16 +210,16 @@ void main() {
 
   test('services: day 10 and day 8 of the previous month', () async {
     await seedDatabase(db, now: DateTime(2026, 6, 20));
-    final type = await db.select(db.vehicleServiceTypes).getSingle();
+    final tagliando = await type('Tagliando');
 
     final punto = await serviceOf((await vehicle('AA123BB')).id);
-    expect(punto.vehicleServiceTypeId, type.id);
+    expect(punto.vehicleServiceTypeId, tagliando.id);
     expect(punto.date, day(2026, 5, 10));
     expect(punto.amount, 150.0);
     expect(punto.odometer, 50000);
 
     final giulia = await serviceOf((await vehicle('CC456DD')).id);
-    expect(giulia.vehicleServiceTypeId, type.id);
+    expect(giulia.vehicleServiceTypeId, tagliando.id);
     expect(giulia.date, day(2026, 5, 8));
     expect(giulia.amount, 250.0);
     expect(giulia.odometer, 80000);
@@ -230,10 +287,10 @@ void main() {
     await seedDatabase(db, now: DateTime(2026, 6, 20));
     await seedDatabase(db, now: DateTime(2026, 6, 20));
 
-    expect(await counts(), [1, 2, 2, 16, 2]);
+    expect(await counts(), [3, 2, 4, 16, 2]);
     expect(
-      (await db.select(db.vehicleServiceTypes).getSingle()).label,
-      'Tagliando',
+      (await db.select(db.vehicleServiceTypes).get()).map((t) => t.label),
+      unorderedEquals(['Tagliando', 'Revisione', 'Cambio pneumatici']),
     );
   });
 }

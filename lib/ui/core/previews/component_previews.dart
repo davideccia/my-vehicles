@@ -4,9 +4,11 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/epoch_day.dart';
 import '../../../domain/models/fuel_type.dart';
 import '../../../domain/models/fuel_unit.dart';
 import '../../../domain/models/vehicle.dart';
+import '../../../domain/models/vehicle_service_reminder.dart';
 import '../../../domain/reminder_progress.dart';
 import '../app_icons.dart';
 import '../themes/dimens.dart';
@@ -200,14 +202,32 @@ Widget recordCardPreview() => const RecordCard(
   children: [TankGauge(level: 75)],
 );
 
-ReminderProgress _progress(int current) => ReminderProgress.compute(
-  currentOdometer: current,
-  lastServiceOdometer: 10000,
+final _reminder = VehicleServiceReminder(
+  id: 'r1',
+  vehicleId: 'v1',
+  vehicleServiceTypeId: 't1',
   every: 15000,
+  interval: const ReminderInterval(value: 1, unit: IntervalUnit.years),
+  createdAt: DateTime.utc(2025),
 );
 
-/// Reminder cards in the OK, due-soon and overdue states, under the
-/// [OverdueBanner].
+/// The km threshold at [current] km and a yearly time threshold [daysGone]
+/// days into its year (1 July 2025 due date).
+ReminderProgress _progress(int current, int daysGone) => ReminderProgress(
+  km: KmProgress.compute(
+    currentOdometer: current,
+    lastServiceOdometer: 10000,
+    every: 15000,
+  ),
+  time: TimeProgress.compute(
+    anchorDate: DateTime.utc(2024, 7),
+    interval: _reminder.interval!,
+    today: toEpochDay(DateTime.utc(2024, 7)) + daysGone,
+  ),
+);
+
+/// Reminder cards with km and time thresholds in the OK, due-soon and
+/// overdue states, under the [OverdueBanner].
 @AppPreview(name: 'Reminder progress')
 Widget reminderPreview() => SingleChildScrollView(
   child: Column(
@@ -215,11 +235,15 @@ Widget reminderPreview() => SingleChildScrollView(
     spacing: AppSpacing.md,
     children: [
       const OverdueBanner(),
-      for (final current in [18000, 23800, 25210])
+      for (final (current, daysGone) in [
+        (18000, 120),
+        (19000, 340),
+        (25210, 380),
+      ])
         Builder(
           builder: (context) {
-            final progress = _progress(current);
-            final status = ReminderStatus.of(progress);
+            final progress = _progress(current, daysGone);
+            final status = progress.status;
             return RecordCard(
               leading: const ServiceTypeIconTile(iconKey: 'oil_barrel'),
               title: Row(
@@ -237,7 +261,7 @@ Widget reminderPreview() => SingleChildScrollView(
                   ? Theme.of(context).colorScheme.error
                   : null,
               children: [
-                ReminderProgressBar(progress: progress, everyKm: 15000),
+                ReminderThresholds(reminder: _reminder, progress: progress),
                 Text(
                   'Ultima manutenzione: 10/03/2026',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(

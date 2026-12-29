@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../domain/models/fuel_type.dart';
 import '../../../domain/models/fuel_unit.dart';
+import '../../../domain/models/interval_unit.dart';
 
 /// Stores a [FuelType] as its wire name (`PETROL`, `DIESEL`), in the column
 /// and in drift's generated JSON alike.
@@ -29,4 +30,18 @@ class FuelUnitConverter extends TypeConverter<FuelUnit, String>
 
   @override
   String toSql(FuelUnit value) => value.wireName;
+}
+
+/// Stores an [IntervalUnit] as its wire name (`DAYS`, `MONTHS`, `YEARS`), in
+/// the column and in drift's generated JSON alike.
+class IntervalUnitConverter extends TypeConverter<IntervalUnit, String>
+    with JsonTypeConverter<IntervalUnit, String> {
+  /// Creates the converter.
+  const IntervalUnitConverter();
+
+  @override
+  IntervalUnit fromSql(String fromDb) => IntervalUnit.fromWireName(fromDb);
+
+  @override
+  String toSql(IntervalUnit value) => value.wireName;
 }

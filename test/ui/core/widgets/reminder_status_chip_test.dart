@@ -8,27 +8,27 @@ import 'package:my_vehicles/ui/core/widgets/reminder_status_chip.dart';
 
 import 'widget_test_app.dart';
 
-ReminderProgress _at(int current) => ReminderProgress.compute(
+KmProgress _at(int current) => KmProgress.compute(
   currentOdometer: current,
   lastServiceOdometer: 0,
   every: 10000,
 );
 
 void main() {
-  group('ReminderStatus.of', () {
+  group('KmProgress.status', () {
     test('below 90% is ok', () {
-      expect(ReminderStatus.of(_at(0)), ReminderStatus.ok);
-      expect(ReminderStatus.of(_at(8999)), ReminderStatus.ok);
+      expect(_at(0).status, ReminderStatus.ok);
+      expect(_at(8999).status, ReminderStatus.ok);
     });
 
     test('from 90% until overdue is due soon', () {
-      expect(ReminderStatus.of(_at(9000)), ReminderStatus.dueSoon);
-      expect(ReminderStatus.of(_at(9999)), ReminderStatus.dueSoon);
+      expect(_at(9000).status, ReminderStatus.dueSoon);
+      expect(_at(9999).status, ReminderStatus.dueSoon);
     });
 
     test('reaching the recommended odometer is overdue', () {
-      expect(ReminderStatus.of(_at(10000)), ReminderStatus.overdue);
-      expect(ReminderStatus.of(_at(12000)), ReminderStatus.overdue);
+      expect(_at(10000).status, ReminderStatus.overdue);
+      expect(_at(12000).status, ReminderStatus.overdue);
     });
   });
 

@@ -26,7 +26,8 @@ import 'data/repositories/result_helpers.dart';
 import 'helpers/fake_backup_agent.dart';
 
 /// Every table with rows covering each column, nullable ones both set and
-/// omitted (as the app serializes nulls), keyed by table name.
+/// omitted (as the app serializes nulls; reminders write them as null),
+/// keyed by table name. The reminders are km only, time only and mixed.
 final Map<String, List<Map<String, Object?>>> _dataset = {
   'vehicles': [
     {
@@ -102,9 +103,33 @@ final Map<String, List<Map<String, Object?>>> _dataset = {
       'vehicle_id': 'v1',
       'vehicle_service_type_id': 'st1',
       'every': 15000,
+      'interval_value': null,
+      'interval_unit': null,
+      'created_at': 20000,
+    },
+    {
+      'id': 'rem2',
+      'vehicle_id': 'v1',
+      'vehicle_service_type_id': 'st2',
+      'every': null,
+      'interval_value': 2,
+      'interval_unit': 'YEARS',
+      'created_at': 20100,
+    },
+    {
+      'id': 'rem3',
+      'vehicle_id': 'v2',
+      'vehicle_service_type_id': 'st1',
+      'every': 15000,
+      'interval_value': 1,
+      'interval_unit': 'YEARS',
+      'created_at': 20200,
     },
   ],
 };
+
+/// The epoch day the tests use as today.
+const _today = 20816;
 
 final int _datasetSize = _dataset.values.fold(0, (sum, t) => sum + t.length);
 
@@ -154,7 +179,7 @@ void main() {
     late AppDatabase database;
     late http.Client client;
 
-    Future<void> start({String schemaVersion = '6'}) async {
+    Future<void> start({String schemaVersion = '7'}) async {
       agent = await FakeBackupAgent.start(schemaVersion: schemaVersion);
       database = AppDatabase(NativeDatabase.memory());
       client = realHttpClient();
@@ -168,7 +193,7 @@ void main() {
 
     BackupRepositoryRemote repository() => BackupRepositoryRemote(
       api: BackupApi(client: client, schemaVersion: kBackupSchemaVersion),
-      store: BackupStore(database),
+      store: BackupStore(database, today: () => _today),
     );
 
     BackupEndpoint endpoint({String apiKey = 'secret'}) =>
@@ -195,7 +220,7 @@ void main() {
             refuels: 2,
             services: 2,
             serviceTypes: 2,
-            serviceReminders: 1,
+            serviceReminders: 3,
           ),
         );
 
@@ -233,8 +258,27 @@ void main() {
       expect(agent.rows('vehicle_refuels'), isEmpty);
     });
 
-    test('a schema version mismatch fails every call with 409', () async {
-      await start(schemaVersion: '7');
+    test('restore gives today to a reminder the agent holds without '
+        'created_at', () async {
+      await start();
+      okValue(await repository().backup(endpoint()));
+      // A row stored by the agent before v7, then migrated.
+      agent.tables['vehicle_service_reminders']!['rem1']!.remove('created_at');
+
+      okValue(await repository().restore(endpoint()));
+
+      final reminders = (await _localTables(
+        database,
+      ))['vehicle_service_reminders']!;
+      expect(reminders.first, {
+        ..._dataset['vehicle_service_reminders']!.first,
+        'created_at': _today,
+      });
+      expect(reminders.skip(1), _dataset['vehicle_service_reminders']!.skip(1));
+    });
+
+    test('a v6 agent fails every call with 409', () async {
+      await start(schemaVersion: '6');
       final repo = repository();
 
       expect(
@@ -295,7 +339,7 @@ void main() {
     /// Impostazioni tab.
     Future<void> pumpSettings(
       WidgetTester tester, {
-      String schemaVersion = '6',
+      String schemaVersion = '7',
     }) async {
       agent = (await tester.runAsync(
         () => FakeBackupAgent.start(schemaVersion: schemaVersion),
@@ -438,7 +482,7 @@ void main() {
     testWidgets('a schema version mismatch shows the 409 message', (
       tester,
     ) async {
-      await pumpSettings(tester, schemaVersion: '7');
+      await pumpSettings(tester, schemaVersion: '6');
 
       await connect(tester);
       await waitFor(

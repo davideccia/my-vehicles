@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../domain/epoch_day.dart';
 import '../backup/backup_api_models.dart';
 import 'app_database.dart';
 import 'backup_mappers.dart';
@@ -24,9 +25,17 @@ enum BackupTable {
 /// JSON form.
 class BackupStore {
   /// Creates a store over the database `db`.
-  BackupStore(this._db);
+  ///
+  /// [today] returns the epoch day of the device's local calendar date (the
+  /// real clock by default): the `created_at` of restored reminders that
+  /// have none.
+  BackupStore(this._db, {int Function()? today})
+    : _today = today ?? _localToday;
+
+  static int _localToday() => toEpochDay(DateTime.now());
 
   final AppDatabase _db;
+  final int Function() _today;
 
   /// All rows of every [BackupTable], as one consistent snapshot, keyed in
   /// upload order.
@@ -67,9 +76,10 @@ class BackupStore {
     final vehicles = parse(BackupTable.vehicles, vehicleFromBackupJson);
     final refuels = parse(BackupTable.vehicleRefuels, refuelFromBackupJson);
     final services = parse(BackupTable.vehicleServices, serviceFromBackupJson);
+    final today = _today();
     final reminders = parse(
       BackupTable.vehicleServiceReminders,
-      reminderFromBackupJson,
+      (json) => reminderFromBackupJson(json, today: today),
     );
 
     final db = _db;

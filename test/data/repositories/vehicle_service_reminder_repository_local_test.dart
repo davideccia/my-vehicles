@@ -13,6 +13,7 @@ VehicleServiceReminder _reminder({String vehicleId = 'v1'}) =>
       vehicleId: vehicleId,
       vehicleServiceTypeId: 'st1',
       every: 10000,
+      createdAt: DateTime.utc(2026, 12, 1),
     );
 
 void main() {
@@ -57,6 +58,52 @@ void main() {
 
       expect(await all(), isEmpty);
     });
+  });
+
+  group('cadences', () {
+    final cases = {
+      'km only': _reminder(),
+      'time only': _reminder().copyWith(
+        every: null,
+        interval: const ReminderInterval(value: 2, unit: IntervalUnit.years),
+      ),
+      'km and time': _reminder().copyWith(
+        every: 15000,
+        interval: const ReminderInterval(value: 1, unit: IntervalUnit.years),
+      ),
+    };
+    for (final MapEntry(key: name, value: reminder) in cases.entries) {
+      test('$name round-trips through add and watchPage', () async {
+        final added = okValue(await repo.add(reminder));
+
+        expect(added, reminder.copyWith(id: added.id));
+        expect(await all(), [added]);
+      });
+    }
+
+    test('update can switch a km reminder to time only', () async {
+      final added = okValue(await repo.add(_reminder()));
+      final timeOnly = added.copyWith(
+        every: null,
+        interval: const ReminderInterval(value: 30, unit: IntervalUnit.days),
+      );
+
+      okValue(await repo.update(timeOnly));
+
+      expect(await all(), [timeOnly]);
+    });
+  });
+
+  test('update keeps the stored createdAt', () async {
+    final added = okValue(await repo.add(_reminder()));
+
+    okValue(
+      await repo.update(
+        added.copyWith(every: 15000, createdAt: DateTime.utc(2030)),
+      ),
+    );
+
+    expect(await all(), [added.copyWith(every: 15000)]);
   });
 
   test('add stores the reminder under a new id, ignoring its own', () async {

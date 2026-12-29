@@ -3,8 +3,10 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../domain/epoch_day.dart';
 import '../../../domain/models/fuel_type.dart';
 import '../../../domain/models/fuel_unit.dart';
+import '../../../domain/models/interval_unit.dart';
 import 'converters.dart';
 import 'daos/vehicle_dao.dart';
 import 'daos/vehicle_refuel_dao.dart';
@@ -17,9 +19,10 @@ part 'app_database.g.dart';
 
 /// The schema version sent to and checked by the backup server.
 ///
-/// It is the Kotlin app's Room version and independent of drift's
+/// Version 6 was the Kotlin app's Room version; version 7 adds the
+/// time-based reminder fields. Independent of drift's
 /// [AppDatabase.schemaVersion]: the server answers 409 to any other value.
-const int kBackupSchemaVersion = 6;
+const int kBackupSchemaVersion = 7;
 
 /// Whether the database file lives in the app support directory.
 ///
@@ -35,7 +38,8 @@ bool databaseInSupportDirectory(TargetPlatform platform) => switch (platform) {
   TargetPlatform.fuchsia => false,
 };
 
-/// The local SQLite database: the v6 layout of the Kotlin app.
+/// The local SQLite database: the v6 layout of the Kotlin app plus the
+/// time-based reminder columns (backup schema v7).
 @DriftDatabase(
   tables: [
     Vehicles,
@@ -57,7 +61,17 @@ class AppDatabase extends _$AppDatabase {
   /// tests), or by default the app database `myvehicles.sqlite`: in the app
   /// support directory on desktop, drift_flutter's default location
   /// (the app documents directory) on mobile, wasm storage on web.
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openDefault());
+  ///
+  /// [today] returns the epoch day of the device's local calendar date
+  /// (the real clock by default); the upgrade to schema 2 stamps it as the
+  /// `created_at` of the existing reminders.
+  AppDatabase([QueryExecutor? executor, int Function() today = _localToday])
+    : _today = today,
+      super(executor ?? _openDefault());
+
+  static int _localToday() => toEpochDay(DateTime.now());
+
+  final int Function() _today;
 
   static QueryExecutor _openDefault() => driftDatabase(
     name: 'myvehicles',
@@ -74,11 +88,30 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
 
-  /// Fresh install: version 1 creates the v6 layout directly.
+  /// Version 1 is the v6 layout; version 2 adds the time-based reminder
+  /// columns. A fresh install creates the latest layout directly.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration =>
-      MigrationStrategy(onCreate: (m) => m.createAll());
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await _addReminderIntervals(m);
+    },
+  );
+
+  /// Rebuilds `vehicle_service_reminders`, as SQLite can't drop the
+  /// NOT NULL of `every`: existing rows keep `every` (always km in v6),
+  /// get no calendar interval and today as `created_at`.
+  Future<void> _addReminderIntervals(Migrator m) {
+    final table = vehicleServiceReminders;
+    return m.alterTable(
+      TableMigration(
+        table,
+        columnTransformer: {table.createdAt: Constant(_today())},
+        newColumns: [table.intervalValue, table.intervalUnit, table.createdAt],
+      ),
+    );
+  }
 }

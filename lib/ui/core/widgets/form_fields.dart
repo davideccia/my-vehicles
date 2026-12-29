@@ -24,6 +24,7 @@ String? fieldErrorText(AppLocalizations l10n, FieldError? error) =>
       FieldError.required => l10n.errorRequiredField,
       FieldError.notPositive => l10n.errorNotPositive,
       FieldError.invalidYear => l10n.errorInvalidYear,
+      FieldError.tooLarge => l10n.errorTooLarge,
     };
 
 /// An outlined text field with a floating [label] and the error state while

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:my_vehicles/data/repositories/vehicle_refuel_repository_local.dart';
@@ -10,6 +11,7 @@ import 'package:my_vehicles/data/repositories/vehicle_service_reminder_repositor
 import 'package:my_vehicles/data/repositories/vehicle_service_repository_local.dart';
 import 'package:my_vehicles/data/repositories/vehicle_service_type_repository_local.dart';
 import 'package:my_vehicles/data/services/database/app_database.dart';
+import 'package:my_vehicles/domain/epoch_day.dart';
 import 'package:my_vehicles/domain/models/vehicle_service_reminder.dart';
 import 'package:my_vehicles/domain/models/vehicle_service_type.dart';
 import 'package:my_vehicles/domain/reminder_progress.dart';
@@ -27,6 +29,9 @@ T _value<T>(Result<T> result) => switch (result) {
 };
 
 void main() {
+  // The ViewModel listens to the app lifecycle through the binding.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late AppDatabase db;
   late VehicleRepositoryLocal vehicles;
   late VehicleServiceTypeRepositoryLocal types;
@@ -36,6 +41,8 @@ void main() {
   late String fiat;
   late String panda;
   late String oil;
+  // 31 January 2025, the device's local date the ViewModel reads.
+  late int today;
 
   RemindersViewModel build({
     VehicleServiceReminderRepository? reminderRepository,
@@ -43,6 +50,7 @@ void main() {
     bool loadAllPages = false,
   }) {
     final viewModel = RemindersViewModel(
+      today: () => today,
       reminderRepository: reminderRepository ?? reminders,
       vehicleRepository: vehicles,
       serviceTypeRepository: types,
@@ -61,9 +69,21 @@ void main() {
         vehicleId: vehicleId,
         vehicleServiceTypeId: oil,
         every: every,
+        createdAt: DateTime.utc(2025),
+      );
+
+  /// A time-only reminder created on 1 January 2025, every [months].
+  VehicleServiceReminder monthly(String vehicleId, {int months = 1}) =>
+      VehicleServiceReminder(
+        id: '',
+        vehicleId: vehicleId,
+        vehicleServiceTypeId: oil,
+        interval: ReminderInterval(value: months, unit: IntervalUnit.months),
+        createdAt: DateTime.utc(2025),
       );
 
   setUp(() async {
+    today = toEpochDay(DateTime.utc(2025, 1, 31));
     db = AppDatabase(NativeDatabase.memory());
     vehicles = VehicleRepositoryLocal(database: db);
     types = VehicleServiceTypeRepositoryLocal(database: db);
@@ -224,17 +244,19 @@ void main() {
       await pumpEventQueue();
       expect(
         viewModel.progressFor(stored),
-        ReminderProgress.compute(
-          currentOdometer: 0,
-          lastServiceOdometer: 0,
-          every: 10000,
+        ReminderProgress(
+          km: KmProgress.compute(
+            currentOdometer: 0,
+            lastServiceOdometer: 0,
+            every: 10000,
+          ),
         ),
       );
       expect(viewModel.anyOverdue, isFalse);
 
       await refuels.add(testRefuel(vehicleId: fiat, odometer: 4000));
       await pumpEventQueue();
-      expect(viewModel.progressFor(stored).currentOdometer, 4000);
+      expect(viewModel.progressFor(stored).km?.currentOdometer, 4000);
       expect(viewModel.progressFor(stored).progress, closeTo(0.4, 1e-9));
 
       await services.add(
@@ -244,11 +266,43 @@ void main() {
         ).copyWith(vehicleServiceTypeId: oil),
       );
       await pumpEventQueue();
-      final progress = viewModel.progressFor(stored);
+      final progress = viewModel.progressFor(stored).km!;
       expect(progress.currentOdometer, 6000);
       expect(progress.lastServiceOdometer, 6000);
       expect(progress.recommendedOdometer, 16000);
       expect(progress.isOverdue, isFalse);
+    });
+
+    test('counts a time reminder on the injected today', () async {
+      final stored = _value(await reminders.add(monthly(fiat)));
+      final viewModel = build();
+      await pumpEventQueue();
+
+      final time = viewModel.progressFor(stored).time!;
+      expect(time.dueDate, DateTime.utc(2025, 2));
+      expect(time.daysLeft, 1);
+      expect(viewModel.progressFor(stored).status, ReminderStatus.dueSoon);
+      expect(viewModel.overdueCount, 0);
+    });
+
+    test('anchors a time reminder on the vehicle purchase date', () async {
+      final bought = _value(
+        await vehicles.add(
+          testVehicle().copyWith(
+            plateNumber: 'CC222CC',
+            purchaseDate: () => DateTime.utc(2024, 12, 15),
+          ),
+        ),
+      ).id;
+      final stored = _value(await reminders.add(monthly(bought)));
+      final viewModel = build();
+      await pumpEventQueue();
+
+      expect(
+        viewModel.progressFor(stored).time!.dueDate,
+        DateTime.utc(2025, 1, 15),
+      );
+      expect(viewModel.anyOverdue, isTrue);
     });
 
     test('anyOverdue once a loaded reminder reaches its odometer', () async {
@@ -269,6 +323,49 @@ void main() {
         isFalse,
         reason: 'only the reminders listed count',
       );
+    });
+  });
+
+  group('day change', () {
+    test('refreshToday recomputes once the day has changed', () async {
+      final stored = _value(await reminders.add(monthly(fiat)));
+      final viewModel = build();
+      await pumpEventQueue();
+      expect(viewModel.anyOverdue, isFalse);
+      var notified = 0;
+      viewModel.addListener(() => notified++);
+
+      viewModel.refreshToday();
+      expect(notified, 0, reason: 'same day: nothing to recompute');
+
+      today++; // 1 February: the due day itself.
+      viewModel.refreshToday();
+      expect(notified, 1);
+      expect(viewModel.progressFor(stored).isOverdue, isTrue);
+      expect(viewModel.anyOverdue, isTrue);
+      expect(viewModel.overdueCount, 1);
+      expect(viewModel.remindersByUrgency.single.id, stored.id);
+    });
+
+    test('the app coming back to the foreground refreshes today', () async {
+      final binding = TestWidgetsFlutterBinding.instance
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final stored = _value(await reminders.add(monthly(fiat)));
+      final viewModel = build();
+      await pumpEventQueue();
+      expect(viewModel.progressFor(stored).isOverdue, isFalse);
+
+      today += 3;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      expect(
+        viewModel.progressFor(stored).isOverdue,
+        isFalse,
+        reason: 'not yet resumed',
+      );
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+      expect(viewModel.progressFor(stored).time!.overdueByDays, 2);
+      expect(viewModel.overdueCount, 1);
     });
   });
 
@@ -306,6 +403,24 @@ void main() {
     expect(viewModel.overdueCount, 2);
     expect(viewModel.remindersByUrgency, isNot(same(before)));
     expect(viewModel.remindersByUrgency.last.id, ok.id);
+  });
+
+  test('a mixed reminder ranks by its more urgent threshold', () async {
+    // Half of its km, but 1 day from its 1-month due date (1 February).
+    final mixed = _value(
+      await reminders.add(monthly(fiat).copyWith(every: 10000)),
+    );
+    final half = _value(await reminders.add(reminder(fiat)));
+    await refuels.add(testRefuel(vehicleId: fiat, odometer: 5000));
+    final viewModel = build();
+    await pumpEventQueue();
+    expect(viewModel.progressFor(mixed).km!.progress, closeTo(0.5, 1e-9));
+    expect(viewModel.remindersByUrgency.map((r) => r.id), [mixed.id, half.id]);
+
+    today++;
+    viewModel.refreshToday();
+    expect(viewModel.overdueCount, 1, reason: 'due by time, not by km');
+    expect(viewModel.remindersByUrgency.first.id, mixed.id);
   });
 
   test('add, edit and delete go through the repository', () async {

@@ -1,7 +1,8 @@
 /// The latest service of one kind done on one vehicle.
 ///
-/// Reminders compare [lastOdometer] plus their interval with the vehicle's
-/// current odometer.
+/// Reminders compare [lastOdometer] plus their km interval with the
+/// vehicle's current odometer, and count their time interval from
+/// [lastDate].
 class const ServiceTypeLastService({
   /// The id of the vehicle.
   required final String vehicleId,

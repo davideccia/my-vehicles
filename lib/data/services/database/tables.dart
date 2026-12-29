@@ -1,6 +1,7 @@
 // The five tables of the Kotlin Room schema v6, with the exact table and
-// column names: the backup JSON uses them as keys, so a rename breaks
-// restore compatibility (guarded by test/data/services/database/schema_test.dart).
+// column names, plus the time-based reminder columns of backup schema v7: the
+// backup JSON uses the names as keys, so a rename breaks restore compatibility
+// (guarded by test/data/services/database/schema_test.dart).
 //
 // Ids are app-generated UUID v4 strings. Dates are epoch-day integers (see
 // lib/domain/epoch_day.dart). There are no foreign keys: integrity between
@@ -100,15 +101,28 @@ class VehicleServices extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// `vehicle_service_reminders`.
+/// `vehicle_service_reminders`: a km interval ([every]), a calendar interval
+/// ([intervalValue] and [intervalUnit], both set or both null), or both.
+///
+/// The app enforces that at least one interval is set.
 @DataClassName('VehicleServiceReminderRow')
 class VehicleServiceReminders extends Table {
   TextColumn get id => text()();
   TextColumn get vehicleId => text()();
   TextColumn get vehicleServiceTypeId => text()();
 
-  /// Reminder interval in kilometres.
-  IntColumn get every => integer()();
+  /// Reminder interval in kilometres; null for a time-only reminder.
+  IntColumn get every => integer().nullable()();
+
+  /// How many [intervalUnit]s between two services.
+  IntColumn get intervalValue => integer().nullable()();
+
+  /// `DAYS`, `MONTHS` or `YEARS`.
+  TextColumn get intervalUnit =>
+      text().nullable().map(const IntervalUnitConverter())();
+
+  /// Epoch day the reminder was created.
+  IntColumn get createdAt => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

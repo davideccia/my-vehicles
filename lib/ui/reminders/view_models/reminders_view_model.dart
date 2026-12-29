@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener, ChangeNotifier;
 
 import '../../../data/repositories/vehicle_refuel_repository.dart';
 import '../../../data/repositories/vehicle_repository.dart';
 import '../../../data/repositories/vehicle_service_reminder_repository.dart';
 import '../../../data/repositories/vehicle_service_repository.dart';
 import '../../../data/repositories/vehicle_service_type_repository.dart';
+import '../../../domain/epoch_day.dart';
 import '../../../domain/models/service_type_last_service.dart';
 import '../../../domain/models/vehicle_max_odometer.dart';
 import '../../../domain/models/vehicle_service_reminder.dart';
@@ -20,9 +21,15 @@ import '../../core/view_models/vehicle_filter.dart';
 ///
 /// Holds the reminders of the selected vehicle (all vehicles when
 /// [vehicleFilter] is null) a page at a time, the vehicles and service types
-/// for labels, and the odometer data that drives each reminder's
+/// for labels, and the odometer and date data that drive each reminder's
 /// [progressFor]. Everything is live: a new refuel or service updates the
 /// progress without a reload.
+///
+/// Time thresholds are counted on [today], the device's local date. It is
+/// read again when the app comes back to the foreground (and on
+/// [refreshToday]): when the day has changed, the progress is recomputed
+/// and listeners are notified. There is no timer, so an app left open in
+/// the foreground across midnight catches up on its next resume.
 ///
 /// With [loadAllPages] it keeps loading pages until none are left, for
 /// views that need the whole set (the Manutenzioni badge and supporting
@@ -37,7 +44,10 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
     required VehicleServiceRepository serviceRepository,
     int pageSize = 20,
     this.loadAllPages = false,
-  }) {
+    int Function()? today,
+  }) : _today = today ?? _localToday,
+       _day = (today ?? _localToday)() {
+    _lifecycle = AppLifecycleListener(onResume: refreshToday);
     add = Command1(_reminderRepository.add);
     edit = Command1(_reminderRepository.update);
     delete = Command1(_reminderRepository.delete);
@@ -51,6 +61,7 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
       _listen(vehicleRepository.watchAll(), (v) {
         updateVehicles(v);
         _vehiclesLoading = false;
+        _updateTracker();
       }),
       _listen(serviceTypeRepository.watchAll(), (t) {
         _serviceTypes = t;
@@ -59,20 +70,30 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
       }),
       _listen(refuelRepository.watchMaxOdometerByVehicle(), (m) {
         _maxRefuelOdometers = m;
-        _updateOdometers();
+        _updateTracker();
       }),
       _listen(serviceRepository.watchMaxOdometerByVehicle(), (m) {
         _maxServiceOdometers = m;
-        _updateOdometers();
+        _updateTracker();
       }),
       _listen(serviceRepository.watchLastServiceByVehicleAndType(), (s) {
         _lastServices = s;
-        _updateOdometers();
+        _updateTracker();
       }),
     ];
   }
 
+  static int _localToday() => toEpochDay(DateTime.now());
+
   final VehicleServiceReminderRepository _reminderRepository;
+
+  /// Reads the device's local date as an epoch day.
+  final int Function() _today;
+
+  /// The epoch day the progress is computed for.
+  int _day;
+
+  late final AppLifecycleListener _lifecycle;
 
   /// Whether every page is loaded, one after the other, instead of one
   /// page per [loadMore].
@@ -85,11 +106,7 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
   List<VehicleMaxOdometer> _maxRefuelOdometers = const [];
   List<VehicleMaxOdometer> _maxServiceOdometers = const [];
   List<ServiceTypeLastService> _lastServices = const [];
-  ReminderOdometers _odometers = ReminderOdometers(
-    maxRefuelOdometers: const [],
-    maxServiceOdometers: const [],
-    lastServices: const [],
-  );
+  late ReminderTracker _tracker = _buildTracker();
 
   /// The reminders loaded so far for [vehicleFilter], live.
   List<VehicleServiceReminder> get reminders => _reminders.items;
@@ -148,27 +165,45 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
   /// are left.
   void loadMore() => _reminders.loadMore();
 
-  /// How far [reminder]'s vehicle has gone towards its next service.
-  ReminderProgress progressFor(VehicleServiceReminder reminder) =>
-      _odometers.progressFor(reminder);
+  /// The epoch day time thresholds are counted on: the device's local date
+  /// when last read (see [refreshToday]).
+  int get today => _day;
 
-  /// Whether any loaded reminder is overdue.
-  bool get anyOverdue => _odometers.anyOverdue(reminders);
+  /// Reads today's date again and, when the day has changed, recomputes
+  /// every reminder's progress and notifies listeners.
+  ///
+  /// Called when the app comes back to the foreground.
+  void refreshToday() {
+    final day = _today();
+    if (day == _day) return;
+    _day = day;
+    _updateTracker();
+    notifyListeners();
+  }
+
+  /// How far [reminder] has gone towards its next service, by km, by time
+  /// or both.
+  ReminderProgress progressFor(VehicleServiceReminder reminder) =>
+      _tracker.progressFor(reminder);
+
+  /// Whether any loaded reminder is overdue on any threshold.
+  bool get anyOverdue => _tracker.anyOverdue(reminders);
 
   /// The latest service of [reminder]'s kind on its vehicle, if any (the
   /// "last service" date).
   ServiceTypeLastService? lastServiceFor(VehicleServiceReminder reminder) =>
-      _odometers.lastServiceFor(reminder);
+      _tracker.lastServiceFor(reminder);
 
-  /// How many loaded reminders are overdue (the Promemoria badge).
+  /// How many loaded reminders are overdue on any threshold (the
+  /// Promemoria badge).
   int get overdueCount =>
       reminders.where((r) => progressFor(r).isOverdue).length;
 
   /// The loaded reminders, most urgent first: overdue ones, then by
-  /// [ReminderProgress.progress] descending; ties keep the list order (the
-  /// Services supporting pane).
+  /// overall [ReminderProgress.progress] descending (the higher of km and
+  /// time); ties keep the list order (the Services supporting pane).
   ///
-  /// Sorted once per change of the reminders or the odometer data.
+  /// Sorted once per change of the reminders, the odometer data or the day.
   List<VehicleServiceReminder> get remindersByUrgency =>
       _remindersByUrgency ??= _rankByUrgency();
 
@@ -198,14 +233,18 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
       (limit) =>
           _reminderRepository.watchPage(vehicleId: vehicleId, limit: limit);
 
-  void _updateOdometers() {
+  void _updateTracker() {
     _remindersByUrgency = null;
-    _odometers = ReminderOdometers(
-      maxRefuelOdometers: _maxRefuelOdometers,
-      maxServiceOdometers: _maxServiceOdometers,
-      lastServices: _lastServices,
-    );
+    _tracker = _buildTracker();
   }
+
+  ReminderTracker _buildTracker() => ReminderTracker(
+    maxRefuelOdometers: _maxRefuelOdometers,
+    maxServiceOdometers: _maxServiceOdometers,
+    lastServices: _lastServices,
+    vehicles: allVehicles,
+    today: _day,
+  );
 
   StreamSubscription<List<T>> _listen<T>(
     Stream<List<T>> stream,
@@ -224,6 +263,7 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _reminders.dispose();
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());

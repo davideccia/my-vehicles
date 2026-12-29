@@ -73,6 +73,22 @@ class VehicleServiceReminderDao extends DatabaseAccessor<AppDatabase>
   Future<bool> replace(Insertable<VehicleServiceReminderRow> reminder) =>
       update(vehicleServiceReminders).replace(reminder);
 
+  /// Overwrites the reminder with the same id as [reminder], except its
+  /// `created_at`, which is set once on insert.
+  ///
+  /// Returns `false` when no such reminder exists.
+  Future<bool> updateKeepingCreatedAt(
+    VehicleServiceReminderRow reminder,
+  ) async {
+    final changes = reminder
+        .toCompanion(false)
+        .copyWith(createdAt: const Value.absent());
+    final updated = await (update(
+      vehicleServiceReminders,
+    )..where((r) => r.id.equals(reminder.id))).write(changes);
+    return updated > 0;
+  }
+
   /// Deletes the reminder with [id]; returns the number of rows deleted.
   Future<int> deleteById(String id) =>
       (delete(vehicleServiceReminders)..where((r) => r.id.equals(id))).go();

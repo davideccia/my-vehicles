@@ -1,14 +1,15 @@
 # AGENTS.md
 
-My Vehicles: a vehicle maintenance tracker (vehicles, refuels, services, service types, odometer reminders, reports, settings with self-hosted backup/restore). This repo is a from-scratch **Flutter rewrite** of the Kotlin/Jetpack Compose app at `github.com/davideccia/my-vehicles-an`, cloned read-only at `~/Downloads/my-vehicles-an` (clone it there if missing). The Kotlin code is the behaviour spec; where its own docs (`DB.md`, `AGENTS.md`) disagree with its code, the code wins.
+My Vehicles: a vehicle maintenance tracker (vehicles, refuels, services, service types, km and time-based reminders, reports, settings with self-hosted backup/restore). This repo is a from-scratch **Flutter rewrite** of the Kotlin/Jetpack Compose app at `github.com/davideccia/my-vehicles-an`, cloned read-only at `~/Downloads/my-vehicles-an` (clone it there if missing). The Kotlin code is the behaviour spec; where its own docs (`DB.md`, `AGENTS.md`) disagree with its code, the code wins.
 
 ## Status
 
 The rewrite is feature-complete for Android and web (every Kotlin feature, reports redesigned). iOS and desktop (macOS, Windows, Linux) have their platform setup in place but are deferred: not yet built or verified on a device.
 
 **Decisions to keep:**
-- No in-place upgrade from the Kotlin app: the Flutter app has its own applicationId `com.davideccia.myvehicles` and installs side by side; users move data with backup (Kotlin) → restore (Flutter). drift starts at `schemaVersion = 1` with the v6 table layout; on desktop the DB lives in the app support directory.
+- No in-place upgrade from the Kotlin app: the Flutter app has its own applicationId `com.davideccia.myvehicles` and installs side by side; users move data with backup (Kotlin) → restore (Flutter). drift started at `schemaVersion = 1` with the v6 table layout and is now at 2 (time-based reminders; upgrades tested in `migration_test.dart`); on desktop the DB lives in the app support directory.
 - Deliberate deviations from Kotlin, each covered by a test: service types can't be deleted while services or reminders use them; prices, liters and amounts must be > 0 and the vehicle year within 1886..current year + 1; edits still skip the odometer check (parity); editing the backup URL or API key resets every backup state.
+- Beyond Kotlin: a service reminder has a km threshold (`every`), a calendar interval (`interval_value` + `interval_unit` `DAYS`/`MONTHS`/`YEARS`, max 10 years) or both, due at whichever comes first. The time anchor is the last service of that type, else the vehicle's purchase date, else the reminder's `created_at`; due soon from 90% of the interval, overdue from the due date itself. "Today" is injected as an epoch-day `int Function()`; the reminders ViewModel re-reads it on app resume.
 - Brand palette always (no dynamic colour); charts with `fl_chart`; backup API key stored in `shared_preferences`.
 
 **Out of scope:** attachments and Android Auto/CarPlay.
@@ -30,7 +31,7 @@ dart run build_runner build   # after editing drift tables/DAO annotations (the 
 ## Conventions that are easy to get wrong
 
 - Material comes from the decoupled `material_ui` package: import `package:material_ui/material_ui.dart`, as `lib/main.dart` does. Before adding a package, check it is built on `material_ui` (no Material types from `package:flutter/material.dart` in its API: they are distinct classes, e.g. a second `Theme`). `go_router` does so from 18.0. Known harmless cases: `provider`'s dependency `nested` imports `flutter/material.dart` internally but exposes no Material types; `fl_chart` (reports charts) imports it `show Theme` only in `CandlestickChart`, which the app doesn't use, and exposes no Material types.
-- The DB layout mirrors the Kotlin Room schema v6 exactly (table/column names, enum names stored as `PETROL`/`DIESEL`/`LITERS`, dates as **epoch-day** integers built in UTC). Backup JSON is snake_case rows of these tables and the server checks schema version `"6"`, so a rename breaks restore compatibility.
+- The DB layout mirrors the Kotlin Room schema v6 (table/column names, enum names stored as `PETROL`/`DIESEL`/`LITERS`, dates as **epoch-day** integers built in UTC). The only additions are the reminder columns `interval_value`, `interval_unit`, `created_at` (and a nullable `every`). Backup JSON is snake_case rows of these tables and the server (`my_vehicles-backup-agent` ≥ 0.3.0) checks schema version `"7"`, so a rename breaks restore compatibility and app and server upgrade together.
 - Integrity is app-enforced: there are no DB foreign keys or cascades. A vehicle can't be deleted while refuels, services or reminders reference it.
 - Italian is the default locale (template ARB); English is the second. Prices are always `€`, dates always `dd/MM/yyyy`.
 - **Same features, Flutter best practices for everything else**: every Kotlin feature must exist and stored data stays compatible. Architecture, structure, naming, packages and visual design follow Flutter/Dart best practices, not the Kotlin code. The look is defined by the theme tokens in `lib/ui/core/themes/` and the shared widgets in `lib/ui/core/widgets/`; reuse them. For UI work, load the `ui-ux-pro-max` skill.

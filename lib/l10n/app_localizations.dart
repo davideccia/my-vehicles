@@ -1914,6 +1914,126 @@ abstract class AppLocalizations {
     String fuel,
     String services,
   );
+
+  /// Reminder form: the time interval field, next to the unit dropdown.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni (tempo)'**
+  String get labelEveryTime;
+
+  /// No description provided for @labelIntervalUnit.
+  ///
+  /// In it, this message translates to:
+  /// **'Unità'**
+  String get labelIntervalUnit;
+
+  /// No description provided for @intervalUnitDays.
+  ///
+  /// In it, this message translates to:
+  /// **'giorni'**
+  String get intervalUnitDays;
+
+  /// No description provided for @intervalUnitMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'mesi'**
+  String get intervalUnitMonths;
+
+  /// No description provided for @intervalUnitYears.
+  ///
+  /// In it, this message translates to:
+  /// **'anni'**
+  String get intervalUnitYears;
+
+  /// Reminder form error when both the km and the time interval are empty.
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci almeno un intervallo: in km, di tempo o entrambi'**
+  String get errorNoReminderThreshold;
+
+  /// No description provided for @errorTooLarge.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore troppo alto'**
+  String get errorTooLarge;
+
+  /// Reminder form: the time interval is above the unit's limit; interval is e.g. '120 mesi'.
+  ///
+  /// In it, this message translates to:
+  /// **'Al massimo {interval}'**
+  String errorIntervalTooLarge(String interval);
+
+  /// No description provided for @reminderIntervalDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 giorno} other{{count} giorni}}'**
+  String reminderIntervalDays(int count);
+
+  /// No description provided for @reminderIntervalMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 mese} other{{count} mesi}}'**
+  String reminderIntervalMonths(int count);
+
+  /// No description provided for @reminderIntervalYears.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
+  String reminderIntervalYears(int count);
+
+  /// No description provided for @reminderEveryInterval.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni {interval}'**
+  String reminderEveryInterval(String interval);
+
+  /// A reminder due at whichever comes first, e.g. 'Ogni 15.000 km o 1 anno'.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni {km} km o {interval}'**
+  String reminderEveryKmOrInterval(int km, String interval);
+
+  /// No description provided for @reminderDueAtKm.
+  ///
+  /// In it, this message translates to:
+  /// **'Scade a {km} km'**
+  String reminderDueAtKm(int km);
+
+  /// No description provided for @reminderDueOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Scade il {date}'**
+  String reminderDueOn(String date);
+
+  /// No description provided for @reminderDueToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Scade oggi'**
+  String get reminderDueToday;
+
+  /// No description provided for @reminderDaysLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Manca 1 giorno} other{Mancano {count} giorni}}'**
+  String reminderDaysLeft(int count);
+
+  /// No description provided for @reminderMonthsLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Manca 1 mese} other{Mancano {count} mesi}}'**
+  String reminderMonthsLeft(int count);
+
+  /// No description provided for @reminderOverdueByDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Scaduto da 1 giorno} other{Scaduto da {count} giorni}}'**
+  String reminderOverdueByDays(int count);
+
+  /// No description provided for @reminderOverdueByMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Scaduto da 1 mese} other{Scaduto da {count} mesi}}'**
+  String reminderOverdueByMonths(int count);
 }
 
 class _AppLocalizationsDelegate

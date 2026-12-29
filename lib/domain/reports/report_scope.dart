@@ -143,9 +143,9 @@ class ReportScope {
     for (final s in services) (s.vehicleId, s.vehicleServiceTypeId): s,
   };
 
-  /// Current odometers and last services as the Reminders screen sees them
-  /// (`ReminderOdometers`), computed from the rows in scope.
-  late final ReminderOdometers odometers = ReminderOdometers(
+  /// Reminder progress as the Reminders screen computes it
+  /// ([ReminderTracker]), from the rows in scope and [today].
+  late final ReminderTracker reminderTracker = ReminderTracker(
     maxRefuelOdometers: _maxOdometers(
       refuels.map((r) => (r.vehicleId, r.odometer)),
     ),
@@ -162,6 +162,8 @@ class ReportScope {
           lastAmount: s.amount,
         ),
     ],
+    vehicles: vehicles,
+    today: today,
   );
 }
 

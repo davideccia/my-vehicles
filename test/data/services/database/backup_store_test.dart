@@ -60,7 +60,12 @@ Map<String, Object?> _reminder(String id, String vehicleId) => {
   'vehicle_id': vehicleId,
   'vehicle_service_type_id': 'st1',
   'every': 10000,
+  'interval_value': null,
+  'interval_unit': null,
+  'created_at': 20000,
 };
+
+const _today = 20816;
 
 /// A complete backup of one vehicle and everything it references.
 Map<BackupTable, BackupRows> _fullBackup(String vehicleId, String plate) =>
@@ -80,7 +85,7 @@ void main() {
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    store = BackupStore(db);
+    store = BackupStore(db, today: () => _today);
   });
 
   tearDown(() => db.close());
@@ -106,6 +111,47 @@ void main() {
 
     expect(count, 5);
     expect(await store.readAll(), backup);
+  });
+
+  test('restoreAll round-trips time-only and mixed reminders', () async {
+    final backup = _backup(
+      reminders: [
+        {
+          ..._reminder('time', 'v1'),
+          'every': null,
+          'interval_value': 2,
+          'interval_unit': 'YEARS',
+        },
+        {
+          ..._reminder('mixed', 'v1'),
+          'interval_value': 1,
+          'interval_unit': 'YEARS',
+        },
+      ],
+    );
+
+    await store.restoreAll(backup);
+
+    expect(await store.readAll(), backup);
+  });
+
+  test('restoreAll gives v6 reminders (no created_at) today', () async {
+    await store.restoreAll(
+      _backup(
+        reminders: [
+          {
+            'id': 'rem',
+            'vehicle_id': 'v1',
+            'vehicle_service_type_id': 'st1',
+            'every': 10000,
+          },
+        ],
+      ),
+    );
+
+    final reminder =
+        (await store.readAll())[BackupTable.vehicleServiceReminders]!.single;
+    expect(reminder, {..._reminder('rem', 'v1'), 'created_at': _today});
   });
 
   test('restoreAll accepts Gson-style integer-valued doubles', () async {

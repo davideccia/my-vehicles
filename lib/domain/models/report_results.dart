@@ -573,7 +573,8 @@ class const ReminderWithProgress({
 
 /// Whether any maintenance is due.
 class const RemindersSummary({
-  /// Reminders whose recommended odometer has been reached.
+  /// Reminders with a threshold reached: the recommended odometer or the
+  /// due date.
   required final int overdueCount,
 
   /// Reminders at [ReminderStatus.dueSoon].
@@ -582,7 +583,7 @@ class const RemindersSummary({
   /// Reminders in scope.
   required final int total,
 
-  /// The non-overdue reminder with the fewest km left, null when every
-  /// reminder is overdue.
+  /// The most advanced non-overdue reminder (highest overall
+  /// [ReminderProgress.progress]), null when every reminder is overdue.
   required final ReminderWithProgress? next,
 });

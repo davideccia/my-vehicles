@@ -15,8 +15,8 @@ import '../../core/widgets/vehicle_name_line.dart';
 /// One reminder in the Promemoria list.
 ///
 /// Type-icon tile, type label (the vehicle name when the type is gone) with
-/// the status chip, `ColorDot` + vehicle label with plate; the progress bar
-/// with the km left / overdue and the interval; then the last service date
+/// the overall status chip (the worse of km and time), `ColorDot` + vehicle
+/// label with plate; the [ReminderThresholds]; then the last service date
 /// when there is one. Overdue cards get an `error` outline.
 class ReminderCard extends StatelessWidget {
   /// Creates the card of [reminder] at [progress].
@@ -56,7 +56,7 @@ class ReminderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final status = ReminderStatus.of(progress);
+    final status = progress.status;
     final lastDate = lastServiceDate;
     return RecordCard(
       leading: ServiceTypeIconTile(iconKey: serviceType?.icon),
@@ -79,7 +79,7 @@ class ReminderCard extends StatelessWidget {
       onEdit: onEdit,
       onDelete: onDelete,
       children: [
-        ReminderProgressBar(progress: progress, everyKm: reminder.every),
+        ReminderThresholds(reminder: reminder, progress: progress),
         if (lastDate != null)
           Text(
             '${l10n.reminderLastServicePrefix} ${context.formatters.date(lastDate)}',
@@ -91,7 +91,7 @@ class ReminderCard extends StatelessWidget {
 }
 
 /// A reminder in the Manutenzioni supporting pane: the [ReminderCard] header
-/// and progress bar without the menu or the last-service line; tapping it calls
+/// and thresholds without the menu or the last-service line; tapping it calls
 /// [onTap] (opens the Promemoria list).
 class ReminderSummaryCard extends StatelessWidget {
   /// Creates the summary of [reminder] at [progress].
@@ -123,7 +123,7 @@ class ReminderSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final status = ReminderStatus.of(progress);
+    final status = progress.status;
     final label =
         serviceType?.label ??
         VehicleNameLine.nameOf(l10n, vehicle, reminder.vehicleId);
@@ -169,7 +169,7 @@ class ReminderSummaryCard extends StatelessWidget {
                   ),
                 ],
               ),
-              ReminderProgressBar(progress: progress, everyKm: reminder.every),
+              ReminderThresholds(reminder: reminder, progress: progress),
             ],
           ),
         ),

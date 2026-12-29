@@ -5,6 +5,7 @@ import 'package:my_vehicles/data/services/database/app_database.dart';
 import 'package:my_vehicles/data/services/database/daos/vehicle_service_reminder_dao.dart';
 import 'package:my_vehicles/domain/models/fuel_type.dart';
 import 'package:my_vehicles/domain/models/fuel_unit.dart';
+import 'package:my_vehicles/domain/models/interval_unit.dart';
 
 VehicleServiceReminderRow _reminder({
   String id = 'rem1',
@@ -15,6 +16,7 @@ VehicleServiceReminderRow _reminder({
   vehicleId: vehicleId,
   vehicleServiceTypeId: 'st1',
   every: every,
+  createdAt: 20000,
 );
 
 void main() {
@@ -84,6 +86,76 @@ void main() {
     });
   });
 
+  group('cadences', () {
+    for (final row in const [
+      VehicleServiceReminderRow(
+        id: 'km',
+        vehicleId: 'v1',
+        vehicleServiceTypeId: 'st1',
+        every: 10000,
+        createdAt: 20000,
+      ),
+      VehicleServiceReminderRow(
+        id: 'time',
+        vehicleId: 'v1',
+        vehicleServiceTypeId: 'st1',
+        intervalValue: 2,
+        intervalUnit: IntervalUnit.years,
+        createdAt: 20001,
+      ),
+      VehicleServiceReminderRow(
+        id: 'both',
+        vehicleId: 'v1',
+        vehicleServiceTypeId: 'st1',
+        every: 15000,
+        intervalValue: 1,
+        intervalUnit: IntervalUnit.years,
+        createdAt: 20002,
+      ),
+    ]) {
+      test('a ${row.id} reminder round-trips', () async {
+        await dao.insert(row);
+
+        expect(await loadPage(), [row]);
+      });
+    }
+
+    test(
+      'updateKeepingCreatedAt changes every column but created_at',
+      () async {
+        await dao.insert(_reminder());
+
+        final updated = await dao.updateKeepingCreatedAt(
+          const VehicleServiceReminderRow(
+            id: 'rem1',
+            vehicleId: 'v1',
+            vehicleServiceTypeId: 'st2',
+            intervalValue: 6,
+            intervalUnit: IntervalUnit.months,
+            createdAt: 99999,
+          ),
+        );
+
+        expect(updated, isTrue);
+        expect(await loadPage(), const [
+          VehicleServiceReminderRow(
+            id: 'rem1',
+            vehicleId: 'v1',
+            vehicleServiceTypeId: 'st2',
+            intervalValue: 6,
+            intervalUnit: IntervalUnit.months,
+            createdAt: 20000,
+          ),
+        ]);
+      },
+    );
+
+    test('updateKeepingCreatedAt of a missing id changes nothing', () async {
+      expect(await dao.updateKeepingCreatedAt(_reminder()), isFalse);
+      expect(await loadPage(), isEmpty);
+    });
+  });
+
   group('VehicleServiceReminderDao', () {
     setUp(() async {
       await dao.insert(_reminder(id: 'r3'));
@@ -127,6 +199,7 @@ void main() {
           vehicleId: 'v1',
           vehicleServiceTypeId: 'st2',
           every: 5000,
+          createdAt: 20000,
         ),
       );
       expect(await dao.countByServiceTypeId('st1'), 3);

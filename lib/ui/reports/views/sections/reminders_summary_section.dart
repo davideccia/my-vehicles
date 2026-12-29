@@ -4,6 +4,7 @@ import '../../../../domain/models/report_results.dart';
 import '../../../../domain/models/report_section.dart';
 import '../../../../domain/reminder_progress.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/reminder_texts.dart';
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
 import '../../../core/widgets/reminder_status_chip.dart';
@@ -14,8 +15,9 @@ import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
 /// Promemoria: status chips (overdue, due soon, or Tutti in regola) with "su
-/// N", the next reminder due (type tile · type · vehicle · "Mancano X km"
-/// in its status colour), then the "Vedi promemoria ›" link calling
+/// N", the next reminder due (type tile · type · vehicle · the distance of
+/// its most urgent threshold, "Mancano X km" or "Mancano N giorni", in its
+/// status colour), then the "Vedi promemoria ›" link calling
 /// [onSeeReminders].
 ///
 /// Empty: "Nessun promemoria", "… per questo veicolo" for one vehicle.
@@ -166,7 +168,8 @@ class _StatusCountChip extends StatelessWidget {
 }
 
 /// The next reminder due: type tile, "Prossimo", type · vehicle, and the
-/// km left in the status colour (with `schedule` when due soon).
+/// distance of the threshold that makes it urgent (km or time, see
+/// [urgentThreshold]) in the status colour (with `schedule` when due soon).
 class _NextReminder extends StatelessWidget {
   const _NextReminder(this.next);
 
@@ -213,7 +216,13 @@ class _NextReminder extends StatelessWidget {
                       ),
                     Flexible(
                       child: Text(
-                        l10n.reminderRemaining(next.progress.remainingKm),
+                        switch (urgentThreshold(next.progress)) {
+                          final threshold? => thresholdDistanceText(
+                            l10n,
+                            threshold,
+                          ),
+                          null => '',
+                        },
                         style: AppTextStyles.figureSmall.copyWith(
                           color: accent,
                         ),

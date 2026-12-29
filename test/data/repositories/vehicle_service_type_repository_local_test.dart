@@ -90,6 +90,7 @@ void main() {
         vehicleId: 'v1',
         vehicleServiceTypeId: type.id,
         every: 10000,
+        createdAt: 20000,
       ),
     );
 

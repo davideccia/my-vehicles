@@ -64,9 +64,9 @@ ReportSection<List<LastServiceRow>> lastServicesSection(ReportScope scope) {
         daysSince: _nonNegative(scope.today - toEpochDay(s.date)),
         kmSince: switch (s.odometer) {
           final odometer?
-              when scope.odometers.currentOdometerFor(s.vehicleId) >=
+              when scope.reminderTracker.currentOdometerFor(s.vehicleId) >=
                   odometer =>
-            scope.odometers.currentOdometerFor(s.vehicleId) - odometer,
+            scope.reminderTracker.currentOdometerFor(s.vehicleId) - odometer,
           _ => null,
         },
       ),

@@ -65,6 +65,9 @@ Map<String, Object?> _reminder(String id, String vehicleId) => {
   'vehicle_id': vehicleId,
   'vehicle_service_type_id': 'st1',
   'every': 10000,
+  'interval_value': null,
+  'interval_unit': null,
+  'created_at': 20000,
 };
 
 /// One vehicle and everything it references, keyed by table name.
@@ -108,7 +111,7 @@ class _FakeAgent {
         tables[table] = rows;
         return _json({'upserted_count': rows.length, 'deleted_count': 0}, 201);
       case ('GET', ['backup', final table]):
-        return _json({'version': '6', 'data': tables[table] ?? []});
+        return _json({'version': '7', 'data': tables[table] ?? []});
     }
     return http.Response('', 404);
   });
@@ -145,7 +148,7 @@ void main() {
     store = BackupStore(db);
     agent = _FakeAgent();
     repository = BackupRepositoryRemote(
-      api: BackupApi(client: agent.client, schemaVersion: 6),
+      api: BackupApi(client: agent.client, schemaVersion: 7),
       store: store,
     );
   });
@@ -180,7 +183,7 @@ void main() {
       expect(agent.calls, [for (final t in _tables) 'POST /backup/$t']);
       expect(agent.tables, _dataset('v1', 'AA123BB'));
       for (final request in agent.requests) {
-        expect(jsonDecode(request.body), containsPair('version', '6'));
+        expect(jsonDecode(request.body), containsPair('version', '7'));
       }
     });
 

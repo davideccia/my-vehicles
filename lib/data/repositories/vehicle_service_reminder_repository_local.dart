@@ -40,7 +40,9 @@ class VehicleServiceReminderRepositoryLocal
 
   @override
   Future<Result<void>> update(VehicleServiceReminder reminder) => guarded(
-    () => _db.vehicleServiceReminderDao.replace(reminderToRow(reminder)),
+    () => _db.vehicleServiceReminderDao.updateKeepingCreatedAt(
+      reminderToRow(reminder),
+    ),
   );
 
   @override

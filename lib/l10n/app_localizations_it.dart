@@ -1147,4 +1147,141 @@ class AppLocalizationsIt extends AppLocalizations {
   ) {
     return '$vehicle: $total, $share del totale; carburante $fuel, manutenzioni $services';
   }
+
+  @override
+  String get labelEveryTime => 'Ogni (tempo)';
+
+  @override
+  String get labelIntervalUnit => 'Unità';
+
+  @override
+  String get intervalUnitDays => 'giorni';
+
+  @override
+  String get intervalUnitMonths => 'mesi';
+
+  @override
+  String get intervalUnitYears => 'anni';
+
+  @override
+  String get errorNoReminderThreshold =>
+      'Inserisci almeno un intervallo: in km, di tempo o entrambi';
+
+  @override
+  String get errorTooLarge => 'Valore troppo alto';
+
+  @override
+  String errorIntervalTooLarge(String interval) {
+    return 'Al massimo $interval';
+  }
+
+  @override
+  String reminderIntervalDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni',
+      one: '1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderIntervalMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesi',
+      one: '1 mese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderIntervalYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anni',
+      one: '1 anno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderEveryInterval(String interval) {
+    return 'Ogni $interval';
+  }
+
+  @override
+  String reminderEveryKmOrInterval(int km, String interval) {
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Ogni $kmString km o $interval';
+  }
+
+  @override
+  String reminderDueAtKm(int km) {
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Scade a $kmString km';
+  }
+
+  @override
+  String reminderDueOn(String date) {
+    return 'Scade il $date';
+  }
+
+  @override
+  String get reminderDueToday => 'Scade oggi';
+
+  @override
+  String reminderDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mancano $count giorni',
+      one: 'Manca 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mancano $count mesi',
+      one: 'Manca 1 mese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdueByDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Scaduto da $count giorni',
+      one: 'Scaduto da 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdueByMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Scaduto da $count mesi',
+      one: 'Scaduto da 1 mese',
+    );
+    return '$_temp0';
+  }
 }

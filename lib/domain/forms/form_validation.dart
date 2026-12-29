@@ -31,6 +31,11 @@ enum FieldError {
   /// The vehicle year is empty, unparsable or out of range
   /// ("Anno non valido").
   invalidYear,
+
+  /// The number is above the field's maximum (e.g. a reminder interval
+  /// longer than its unit's `IntervalUnit.maxValue`); the form knows the
+  /// limit to show.
+  tooLarge,
 }
 
 /// The outcome of validating a form input: [ValidForm] or [InvalidForm].

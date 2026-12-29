@@ -114,6 +114,7 @@ void main() {
           vehicleId: vehicleId,
           vehicleServiceTypeId: type.id,
           every: 10000,
+          createdAt: DateTime.utc(2025),
         ),
       );
 

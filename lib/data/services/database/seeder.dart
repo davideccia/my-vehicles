@@ -6,6 +6,7 @@ import '../../../domain/epoch_day.dart';
 import '../../../domain/models/fuel_type.dart';
 import '../../../domain/models/fuel_unit.dart';
 import '../../../domain/models/vehicle_color_palette.dart';
+import '../../../domain/models/vehicle_service_reminder.dart';
 import 'app_database.dart';
 
 /// One seeded refuel: day of month, odometer (km), litres, €/L, total €.
@@ -42,9 +43,15 @@ const List<_Refuel> _giuliaRefuels = [
 
 const List<int> _tankStatuses = [25, 50, 75, 100];
 
-/// Replaces all data in [db] with a demo data set: one "Tagliando" service type
-/// and two vehicles, each with a 10000 km reminder, 8 refuels over the two
-/// months before [now] and one service.
+/// Replaces all data in [db] with a demo data set: three service types
+/// ("Tagliando", "Revisione", "Cambio pneumatici") and two vehicles, each
+/// with 8 refuels over the two months before [now] and one Tagliando
+/// service.
+///
+/// The reminders cover the three cadences, all created on [now]'s date:
+/// AA123BB has a Tagliando every 10000 km and a Revisione every 2 years,
+/// CC456DD a Tagliando every 10000 km and a Cambio pneumatici every
+/// 20000 km or 3 years.
 ///
 /// Runs in one transaction. [now] defaults to the current local date and
 /// [random] (picking colours and tank levels) to a fresh [Random]; inject
@@ -62,17 +69,50 @@ Future<void> seedDatabase(AppDatabase db, {DateTime? now, Random? random}) {
   String color() =>
       kVehicleColorPalette[rng.nextInt(kVehicleColorPalette.length)];
 
+  final createdAt = toEpochDay(today);
+
   final typeId = uuid.v4();
-  final type = VehicleServiceTypeRow(
-    id: typeId,
-    icon: 'mdi-car-wrench',
-    label: 'Tagliando',
-  );
+  final inspectionTypeId = uuid.v4();
+  final tyresTypeId = uuid.v4();
+  final types = [
+    VehicleServiceTypeRow(
+      id: typeId,
+      icon: 'mdi-car-wrench',
+      label: 'Tagliando',
+    ),
+    VehicleServiceTypeRow(
+      id: inspectionTypeId,
+      icon: 'verified',
+      label: 'Revisione',
+    ),
+    VehicleServiceTypeRow(
+      id: tyresTypeId,
+      icon: 'tire_repair',
+      label: 'Cambio pneumatici',
+    ),
+  ];
 
   final vehicles = <VehicleRow>[];
   final reminders = <VehicleServiceReminderRow>[];
   final refuels = <VehicleRefuelRow>[];
   final services = <VehicleServiceRow>[];
+
+  /// Adds a reminder for the last added vehicle.
+  void addReminder({
+    required String typeId,
+    int? every,
+    ReminderInterval? interval,
+  }) => reminders.add(
+    VehicleServiceReminderRow(
+      id: uuid.v4(),
+      vehicleId: vehicles.last.id,
+      vehicleServiceTypeId: typeId,
+      every: every,
+      intervalValue: interval?.value,
+      intervalUnit: interval?.unit,
+      createdAt: createdAt,
+    ),
+  );
 
   void addVehicle({
     required String plate,
@@ -99,14 +139,6 @@ Future<void> seedDatabase(AppDatabase db, {DateTime? now, Random? random}) {
         purchaseDate: toEpochDay(purchaseDate),
         purchaseOdometer: 0,
         color: color(),
-      ),
-    );
-    reminders.add(
-      VehicleServiceReminderRow(
-        id: uuid.v4(),
-        vehicleId: vehicleId,
-        vehicleServiceTypeId: typeId,
-        every: 10000,
       ),
     );
     for (final (day, odometer, liters, unit, total) in refuelSeries) {
@@ -147,6 +179,11 @@ Future<void> seedDatabase(AppDatabase db, {DateTime? now, Random? random}) {
     serviceAmount: 150.0,
     serviceOdometer: 50000,
   );
+  addReminder(typeId: typeId, every: 10000);
+  addReminder(
+    typeId: inspectionTypeId,
+    interval: const ReminderInterval(value: 2, unit: IntervalUnit.years),
+  );
   addVehicle(
     plate: 'CC456DD',
     brand: 'Alfa Romeo',
@@ -159,6 +196,12 @@ Future<void> seedDatabase(AppDatabase db, {DateTime? now, Random? random}) {
     serviceAmount: 250.0,
     serviceOdometer: 80000,
   );
+  addReminder(typeId: typeId, every: 10000);
+  addReminder(
+    typeId: tyresTypeId,
+    every: 20000,
+    interval: const ReminderInterval(value: 3, unit: IntervalUnit.years),
+  );
 
   return db.transaction(() async {
     for (final table in db.allTables) {
@@ -166,7 +209,7 @@ Future<void> seedDatabase(AppDatabase db, {DateTime? now, Random? random}) {
     }
     await db.batch((batch) {
       batch
-        ..insert(db.vehicleServiceTypes, type)
+        ..insertAll(db.vehicleServiceTypes, types)
         ..insertAll(db.vehicles, vehicles)
         ..insertAll(db.vehicleServiceReminders, reminders)
         ..insertAll(db.vehicleRefuels, refuels)

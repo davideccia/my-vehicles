@@ -606,35 +606,115 @@ void main() {
   });
 
   group('reminders summary', () {
+    // Today is 2026-12-28. Vehicle C: bought 2025-06-01, at 11 900 km.
+    final types = [serviceType('t1', 'Tagliando'), serviceType('t2', 'Gomme')];
+    final services = [
+      service('s', 'C', (2026, 1, 20), odometer: 11200, typeId: 't1'),
+    ];
+    // 11 900 − 11 200 = 700 of 1 000: ok, 300 km left.
+    final kmOk = reminder('m1', 'C', 't1', 1000);
+    // From the t1 service on 2026-01-20, due 2027-01-20: 342 of 365 days
+    // (93.7%), due soon, 23 days left.
+    final timeDueSoon = reminder(
+      'm4',
+      'C',
+      't1',
+      null,
+      interval: (1, IntervalUnit.years),
+    );
     final data = _data(
       vehicles: [vehicleC],
       refuels: refuelsC,
-      services: [
-        service('s', 'C', (2026, 1, 20), odometer: 11200, typeId: 't1'),
-      ],
-      serviceTypes: [
-        serviceType('t1', 'Tagliando'),
-        serviceType('t2', 'Gomme'),
-      ],
+      services: services,
+      serviceTypes: types,
       reminders: [
-        // 11 900 − 11 200 = 700 of 1 000: ok, 300 km left.
-        reminder('m1', 'C', 't1', 1000),
+        kmOk,
         // No service: 11 900 of 12 000 = 99%: due soon, 100 km left.
         reminder('m2', 'C', 't2', 12000),
         // 11 900 of 10 000: overdue.
         reminder('m3', 'C', 't3', 10000),
+        timeDueSoon,
+        // No t2 service: from the purchase on 2025-06-01, due 2026-12-01:
+        // overdue.
+        reminder('m5', 'C', 't2', null, interval: (18, IntervalUnit.months)),
+        // 700 of 5 000 km is ok, but 6 months from 2026-01-20 ended on
+        // 2026-07-20: overdue.
+        reminder('m6', 'C', 't1', 5000, interval: (6, IntervalUnit.months)),
         reminder('orphan', 'Z', 't1', 1000),
       ],
     );
 
-    test('counts and the next non-overdue reminder', () {
+    test('counts km and time thresholds, the worse one per reminder', () {
       final summary = _build(data).reminders.dataOrNull!;
-      expect(summary.total, 3);
-      expect(summary.overdueCount, 1);
-      expect(summary.dueSoonCount, 1);
+      expect(summary.total, 6);
+      expect(summary.overdueCount, 3);
+      expect(summary.dueSoonCount, 2);
+    });
+
+    test('the next reminder is the most advanced non-overdue one', () {
+      final summary = _build(data).reminders.dataOrNull!;
       expect(summary.next!.reminder.id, 'm2');
-      expect(summary.next!.progress.remainingKm, 100);
+      expect(summary.next!.progress.km!.remainingKm, 100);
       expect(summary.next!.type!.label, 'Gomme');
+    });
+
+    test('a time reminder can be the next one', () {
+      final summary = _build(
+        _data(
+          vehicles: [vehicleC],
+          refuels: refuelsC,
+          services: services,
+          serviceTypes: types,
+          reminders: [kmOk, timeDueSoon],
+        ),
+      ).reminders.dataOrNull!;
+      expect(summary.dueSoonCount, 1);
+      expect(summary.next!.reminder.id, 'm4');
+      expect(summary.next!.progress.time!.dueDate, DateTime.utc(2027, 1, 20));
+      expect(summary.next!.progress.time!.daysLeft, 23);
+    });
+
+    test('counts time from the report day', () {
+      final summary = _build(
+        _data(
+          vehicles: [vehicleC],
+          refuels: refuelsC,
+          services: services,
+          serviceTypes: types,
+          reminders: [timeDueSoon],
+        ),
+        today: day(2027, 1, 20),
+      ).reminders.dataOrNull!;
+      expect(summary.overdueCount, 1);
+      expect(summary.next, isNull);
+    });
+
+    test('a vehicle without purchase date counts from the creation day', () {
+      // Vehicle E has no purchase date and no service: one month from
+      // 2026-12-15 is 2027-01-15, 13 of 31 days gone.
+      final summary = _build(
+        _data(
+          vehicles: [vehicleE],
+          serviceTypes: types,
+          reminders: [
+            reminder(
+              'n1',
+              'E',
+              't1',
+              null,
+              interval: (1, IntervalUnit.months),
+              created: (2026, 12, 15),
+            ),
+          ],
+        ),
+      ).reminders.dataOrNull!;
+      expect(summary.overdueCount, 0);
+      expect(
+        summary.next!.progress.time!.anchorDate,
+        DateTime.utc(2026, 12, 15),
+      );
+      expect(summary.next!.progress.time!.dueDate, DateTime.utc(2027, 1, 15));
+      expect(summary.next!.progress.time!.daysLeft, 18);
     });
 
     test('scope without reminders: Empty', () {

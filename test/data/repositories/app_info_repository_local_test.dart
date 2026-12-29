@@ -9,7 +9,7 @@ import 'result_helpers.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('reads the version and adds backup schema 6', () async {
+  test('reads the version and adds backup schema 7', () async {
     PackageInfo.setMockInitialValues(
       appName: 'My Vehicles',
       packageName: 'com.example',
@@ -21,7 +21,7 @@ void main() {
 
     expect(
       okValue(await repository.load()),
-      const AppInfo(version: '1.2.3', backupSchemaVersion: 6),
+      const AppInfo(version: '1.2.3', backupSchemaVersion: 7),
     );
   });
 
@@ -30,10 +30,10 @@ void main() {
       service: _FailingAppInfoService(),
     );
 
-    expect(repository.backupSchemaVersion, 6);
+    expect(repository.backupSchemaVersion, 7);
     expect(
       okValue(await repository.load()),
-      const AppInfo(version: null, backupSchemaVersion: 6),
+      const AppInfo(version: null, backupSchemaVersion: 7),
     );
   });
 }

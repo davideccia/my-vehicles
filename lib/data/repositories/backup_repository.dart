@@ -12,8 +12,8 @@ import '../../utils/result.dart';
 /// The app provides `BackupRepositoryRemote`, over the `BackupApi` HTTP
 /// service and the local `BackupStore`:
 ///
-/// - [ping]: `GET /ping?version=6`, the server `timestamp` verbatim.
-/// - [dashboardStats]: `GET /dashboard/stats?version=6`.
+/// - [ping]: `GET /ping?version=7`, the server `timestamp` verbatim.
+/// - [dashboardStats]: `GET /dashboard/stats?version=7`.
 /// - [backup]: the five `POST /backup/{table}` in upload order, fail-fast;
 ///   the sum of the `upserted_count`s.
 /// - [restore]: download the five tables first, then replace the local

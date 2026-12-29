@@ -101,13 +101,22 @@ VehicleServiceType serviceTypeFromRow(VehicleServiceTypeRow row) =>
 VehicleServiceTypeRow serviceTypeToRow(VehicleServiceType type) =>
     VehicleServiceTypeRow(id: type.id, icon: type.icon, label: type.label);
 
-/// The domain model of [row].
+/// The domain model of [row]; its interval is null unless both
+/// `interval_value` and `interval_unit` are set.
 VehicleServiceReminder reminderFromRow(VehicleServiceReminderRow row) =>
     VehicleServiceReminder(
       id: row.id,
       vehicleId: row.vehicleId,
       vehicleServiceTypeId: row.vehicleServiceTypeId,
       every: row.every,
+      interval: switch ((row.intervalValue, row.intervalUnit)) {
+        (final int value, final IntervalUnit unit) => ReminderInterval(
+          value: value,
+          unit: unit,
+        ),
+        _ => null,
+      },
+      createdAt: fromEpochDay(row.createdAt),
     );
 
 /// The row of [reminder].
@@ -117,4 +126,7 @@ VehicleServiceReminderRow reminderToRow(VehicleServiceReminder reminder) =>
       vehicleId: reminder.vehicleId,
       vehicleServiceTypeId: reminder.vehicleServiceTypeId,
       every: reminder.every,
+      intervalValue: reminder.interval?.value,
+      intervalUnit: reminder.interval?.unit,
+      createdAt: toEpochDay(reminder.createdAt),
     );

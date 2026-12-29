@@ -19,7 +19,8 @@ void main() {
     okValue(await repository.replaceWithDemoData());
 
     expect(await db.select(db.vehicles).get(), hasLength(2));
-    expect(await db.select(db.vehicleServiceTypes).get(), hasLength(1));
+    expect(await db.select(db.vehicleServiceTypes).get(), hasLength(3));
+    expect(await db.select(db.vehicleServiceReminders).get(), hasLength(4));
   });
 
   test('running it twice keeps one demo set', () async {

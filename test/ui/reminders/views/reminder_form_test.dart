@@ -44,12 +44,16 @@ const _serviceType2 = VehicleServiceType(
   label: 'Tyres',
 );
 
-const _existing = VehicleServiceReminder(
+final _existing = VehicleServiceReminder(
   id: 'rem1',
   vehicleId: 'v1',
   vehicleServiceTypeId: 'st1',
   every: 10000,
+  createdAt: DateTime.utc(2024, 5, 20),
 );
+
+/// The form's clock: 1 March 2025, late in the evening.
+DateTime _now() => DateTime(2025, 3, 1, 22, 30);
 
 typedef _Launcher = ({Object? Function() result, bool Function() completed});
 
@@ -61,6 +65,7 @@ Future<_Launcher> _open(
   List<VehicleServiceType> serviceTypes = const [_serviceType],
   FormSubmitCallback<VehicleServiceReminder>? onSubmit,
   Locale locale = const Locale('en'),
+  DateTime Function() clock = _now,
 }) async {
   final launcher = await pumpDialogLauncher(
     tester,
@@ -71,6 +76,7 @@ Future<_Launcher> _open(
       reminder: reminder,
       vehicleId: vehicleId,
       onSubmit: onSubmit,
+      clock: clock,
     ),
     locale: locale,
   );
@@ -80,6 +86,16 @@ Future<_Launcher> _open(
 }
 
 final Finder _every = find.widgetWithText(TextField, 'Every (km)');
+final Finder _intervalValue = find.widgetWithText(TextField, 'Every (time)');
+const _noThreshold = 'Enter at least one interval: in km, in time or both';
+
+Future<void> _chooseUnit(WidgetTester tester, String from, String to) async {
+  await tester.ensureVisible(find.text(from).first);
+  await tester.tap(find.text(from).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(to).last);
+  await tester.pumpAndSettle();
+}
 
 Future<void> _tapSubmit(WidgetTester tester, String label) async {
   await tester.ensureVisible(find.widgetWithText(TextButton, label));
@@ -138,19 +154,26 @@ void main() {
   });
 
   group('every', () {
-    testWidgets('empty is required, shown only after submit', (tester) async {
+    testWidgets('both intervals empty: one form error, only after submit', (
+      tester,
+    ) async {
       final launcher = await _open(tester);
-      expect(find.text('Required field'), findsNothing);
+      expect(find.text(_noThreshold), findsNothing);
       await _tapSubmit(tester, 'Add');
-      expect(find.text('Required field'), findsOneWidget);
+      expect(find.text(_noThreshold), findsOneWidget);
+      expect(find.text('Required field'), findsNothing);
       expect(launcher.completed(), isFalse);
+
+      await tester.enterText(_intervalValue, '6');
+      await tester.pump();
+      expect(find.text(_noThreshold), findsNothing);
     });
 
     testWidgets('0 is rejected', (tester) async {
       final launcher = await _open(tester);
       await tester.enterText(_every, '0');
       await _tapSubmit(tester, 'Add');
-      expect(find.text('Required field'), findsOneWidget);
+      expect(find.text('Enter a value greater than zero'), findsOneWidget);
       expect(launcher.completed(), isFalse);
     });
 
@@ -158,7 +181,7 @@ void main() {
       final launcher = await _open(tester, reminder: _existing);
       await tester.enterText(_every, '0');
       await _tapSubmit(tester, 'Save');
-      expect(find.text('Required field'), findsOneWidget);
+      expect(find.text('Enter a value greater than zero'), findsOneWidget);
       expect(launcher.completed(), isFalse);
     });
 
@@ -180,9 +203,90 @@ void main() {
       await tester.pump();
       expect(find.text('abc'), findsNothing);
       await _tapSubmit(tester, 'Add');
-      expect(find.text('Required field'), findsOneWidget);
+      expect(find.text(_noThreshold), findsOneWidget);
       expect(launcher.completed(), isFalse);
     });
+  });
+
+  group('time interval', () {
+    testWidgets('months by default; a time-only reminder', (tester) async {
+      final launcher = await _open(tester);
+      expect(find.text('months'), findsOneWidget);
+      await tester.enterText(_intervalValue, '6');
+      await _tapSubmit(tester, 'Add');
+
+      final reminder = launcher.result()! as VehicleServiceReminder;
+      expect(reminder.every, isNull);
+      expect(
+        reminder.interval,
+        const ReminderInterval(value: 6, unit: IntervalUnit.months),
+      );
+    });
+
+    testWidgets('km and years together', (tester) async {
+      final launcher = await _open(tester);
+      await tester.enterText(_every, '15000');
+      await tester.enterText(_intervalValue, '1');
+      await _chooseUnit(tester, 'months', 'years');
+      await _tapSubmit(tester, 'Add');
+
+      final reminder = launcher.result()! as VehicleServiceReminder;
+      expect(reminder.every, 15000);
+      expect(
+        reminder.interval,
+        const ReminderInterval(value: 1, unit: IntervalUnit.years),
+      );
+    });
+
+    testWidgets('above the unit limit: "At most" the limit', (tester) async {
+      final launcher = await _open(tester, locale: const Locale('it'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Ogni (tempo)'),
+        '121',
+      );
+      await _tapSubmit(tester, 'Aggiungi');
+      expect(find.text('Al massimo 120 mesi'), findsOneWidget);
+      expect(launcher.completed(), isFalse);
+
+      await _chooseUnit(tester, 'mesi', 'giorni');
+      expect(find.text('Al massimo 120 mesi'), findsNothing);
+      await _tapSubmit(tester, 'Aggiungi');
+      expect(launcher.completed(), isTrue);
+    });
+
+    testWidgets('0 is not positive', (tester) async {
+      final launcher = await _open(tester);
+      await tester.enterText(_intervalValue, '0');
+      await _tapSubmit(tester, 'Add');
+      expect(find.text('Enter a value greater than zero'), findsOneWidget);
+      expect(launcher.completed(), isFalse);
+    });
+
+    testWidgets('edit prefills the time block and keeps createdAt', (
+      tester,
+    ) async {
+      final existing = _existing.copyWith(
+        every: null,
+        interval: const ReminderInterval(value: 2, unit: IntervalUnit.years),
+      );
+      final launcher = await _open(tester, reminder: existing);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('years'), findsOneWidget);
+      await _tapSubmit(tester, 'Save');
+      expect(launcher.result(), existing);
+    });
+  });
+
+  testWidgets('a new reminder is created on the clock\'s local date', (
+    tester,
+  ) async {
+    final launcher = await _open(tester);
+    await tester.enterText(_every, '10000');
+    await _tapSubmit(tester, 'Add');
+    expect(
+      (launcher.result()! as VehicleServiceReminder).createdAt,
+      DateTime.utc(2025, 3),
+    );
   });
 
   testWidgets('vehicle and service type come from the dropdowns, the types '
@@ -299,6 +403,10 @@ void main() {
         locale: const Locale('it'),
       );
       await _tapSubmit(tester, 'Aggiungi');
+      expect(
+        find.text('Inserisci almeno un intervallo: in km, di tempo o entrambi'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   });
