@@ -43,4 +43,15 @@ class const Report({
 
   /// §4.11.
   required final ReportSection<RemindersSummary> reminders,
-});
+}) {
+  /// The days the report actually covers, for showing the period's range:
+  /// [bounds] when bounded, else the range of the chart [buckets] (for All
+  /// time, the earliest record in vehicle scope to the later of today and
+  /// the latest record, §2.3); null when an unbounded period has no records.
+  PeriodBounds? get effectiveBounds {
+    if (bounds case PeriodBounds(from: _?, to: _?)) return bounds;
+    final all = buckets.buckets;
+    if (all.isEmpty) return null;
+    return PeriodBounds(from: all.first.from, to: all.last.to);
+  }
+}
