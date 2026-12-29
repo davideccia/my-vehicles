@@ -15,6 +15,7 @@ class ToggleRow extends StatelessWidget {
     required this.onChanged,
     this.enabled = true,
     this.subtitle,
+    this.icon,
     this.contentPadding = EdgeInsets.zero,
     super.key,
   });
@@ -33,6 +34,10 @@ class ToggleRow extends StatelessWidget {
 
   /// A one-line explanation under [label], if any.
   final String? subtitle;
+
+  /// A decorative icon before [label], if any (Settings rows, like the
+  /// Lingua field's globe); not announced by screen readers.
+  final IconData? icon;
 
   /// The space around the label and the switch; none by default, to line
   /// up with the form fields.
@@ -53,6 +58,10 @@ class ToggleRow extends StatelessWidget {
       ),
       subtitle: switch (subtitle) {
         final subtitle? => Text(subtitle),
+        null => null,
+      },
+      secondary: switch (icon) {
+        final icon? => Icon(icon),
         null => null,
       },
     );

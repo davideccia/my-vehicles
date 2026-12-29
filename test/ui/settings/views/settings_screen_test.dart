@@ -144,6 +144,21 @@ void main() {
       expect(notifications, lessThan(backup));
     });
 
+    testWidgets('fits at text scale 2 on a 320dp phone', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpScreen(tester, size: const Size(320, 3000));
+
+      expect(tester.takeException(), isNull);
+      final card = tester.getRect(
+        find.ancestor(of: toggle, matching: find.byType(Card)),
+      );
+      final hint = tester.getRect(
+        find.text('Una notifica alle 10:00 per ogni promemoria scaduto'),
+      );
+      expect(card.contains(hint.bottomRight - const Offset(1, 1)), isTrue);
+    });
+
     testWidgets('is hidden where notifications are not supported', (
       tester,
     ) async {
