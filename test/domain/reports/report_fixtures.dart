@@ -99,7 +99,7 @@ VehicleServiceReminder reminder(
   every: every,
 );
 
-// F3/F4 data (docs/06-reports.md §6).
+// F3/F4 data.
 
 /// Vehicle C: purchase 2025-06-01 at 8 000.
 final vehicleC = vehicle('C', purchase: (2025, 6, 1), purchaseOdometer: 8000);

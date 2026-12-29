@@ -1,4 +1,4 @@
-// Whole-app flows (roadmap Step 4.17): the real router, providers and
+// Whole-app flows: the real router, providers and
 // ViewModels over an in-memory drift database, driven through the UI.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -8,9 +8,8 @@ import 'status_colors.dart';
 import 'typography.dart';
 
 /// The app [ThemeData]s built from the design tokens of
-/// `docs/07-design-system.md` (§2–§6, component list in §9).
 ///
-/// Brand palette on every platform (decision D7): there is no dynamic
+/// Brand palette on every platform: there is no dynamic
 /// colour, both themes come from the hand-tuned schemes in [AppColors].
 abstract final class AppTheme {
   /// Light theme: cream paper, ink type, amber accent.
@@ -35,7 +34,7 @@ abstract final class AppTheme {
   );
 
   /// Edge-to-edge system bars for a theme of [brightness]: transparent bars,
-  /// icons contrasting with the page (§7).
+  /// icons contrasting with the page.
   static SystemUiOverlayStyle systemOverlayStyle(Brightness brightness) {
     final darkIcons = brightness == Brightness.light;
     return SystemUiOverlayStyle(

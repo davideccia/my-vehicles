@@ -1,5 +1,4 @@
-/// Where service money goes and when each service was last done
-/// (`docs/06-reports.md` §4.8, §4.9).
+/// Where service money goes and when each service was last done.
 library;
 
 import '../epoch_day.dart';

@@ -3,9 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
 
-/// The one hero figure of the screen, the period's total spend
-/// (`docs/07-design-system.md` §11.6): `displaySmall` 36/44 weight 600 with
-/// proportional figures.
+/// The one hero figure of the screen, the period's total spend: `displaySmall`
+/// 36/44 weight 600 with proportional figures.
 class HeroFigure extends StatelessWidget {
   /// Creates the hero showing [text], e.g. `€6.819,92`.
   const HeroFigure(this.text, {super.key});
@@ -18,7 +17,7 @@ class HeroFigure extends StatelessWidget {
       Text(text, style: AppTextStyles.figureHero);
 }
 
-/// A section key figure (§11.6): 24/32 weight 600, tabular, e.g.
+/// A section key figure: 24/32 weight 600, tabular, e.g.
 /// `11.237 km` or `15,38 km/L`. Units stay in the same style.
 class KeyFigure extends StatelessWidget {
   /// Creates a key figure showing [text].

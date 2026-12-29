@@ -20,7 +20,7 @@ import '../../core/view_models/vehicle_filter.dart';
 /// services of that filter, every vehicle for the filter picker and names,
 /// and every service type for labels and icons. Only [add] checks the
 /// odometer (through [AddServiceUseCase]); [edit] and [delete] go straight
-/// to the repository (roadmap D4).
+/// to the repository.
 class ServicesViewModel extends ChangeNotifier with VehicleFilter {
   /// Creates the ViewModel and starts watching services, vehicles and
   /// service types.

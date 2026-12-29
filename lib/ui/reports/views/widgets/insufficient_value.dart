@@ -6,8 +6,7 @@ import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
 import '../report_icons.dart';
 
-/// The one-line explanation of each [InsufficientReason]
-/// (`docs/07-design-system.md` §11.6, §11.11).
+/// The one-line explanation of each [InsufficientReason].
 extension InsufficientReasonText on InsufficientReason {
   /// The reason line, e.g. "Una sola lettura del contachilometri: ne
   /// servono due".
@@ -22,7 +21,7 @@ extension InsufficientReasonText on InsufficientReason {
   };
 }
 
-/// How a per-vehicle value reads in a fleet row (§11.6): its figure or
+/// How a per-vehicle value reads in a fleet row: its figure or
 /// "–", and the reason line of an Insufficient value.
 extension ReportSectionRowText<T> on ReportSection<T> {
   /// [format] of the data when ready, else [InsufficientFigure.dash].
@@ -79,7 +78,7 @@ class InsufficientFigure extends StatelessWidget {
 }
 
 /// A row figure: [text] in [style], read as "Non disponibile" when it is
-/// the [InsufficientFigure.dash] (§11.8).
+/// the [InsufficientFigure.dash].
 class ReportFigureText extends StatelessWidget {
   /// Creates the figure showing [text].
   const ReportFigureText(this.text, {this.style, this.textAlign, super.key});
@@ -143,7 +142,7 @@ class ReportNote extends StatelessWidget {
 }
 
 /// An Insufficient key figure: [InsufficientFigure] over the [ReportNote]
-/// with [reason]'s text (§11.6). In fleet rows use the parts instead: the
+/// with [reason]'s text. In fleet rows use the parts instead: the
 /// reason as the row subtitle and `–` as its value.
 class InsufficientValue extends StatelessWidget {
   /// Creates the "–" + reason block.

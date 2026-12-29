@@ -26,7 +26,7 @@ const double _barHeight = 8;
 /// Gap between two segments, in the card colour.
 const double _segmentGap = 2;
 
-/// A meter-list row (`docs/07-design-system.md` §11.4): [leading] (a
+/// A meter-list row: [leading] (a
 /// 12dp ColorDot or `SeriesSwatch`) · [label] · end-aligned [value]
 /// (`titleSmall` 600 tabular, optionally preceded by a muted
 /// [valueDetail], e.g. a share), then an 8dp horizontal bar of [segments]
@@ -133,7 +133,7 @@ class MeterRow extends StatelessWidget {
 }
 
 /// The thin 8dp bar splitting one whole into [segments] (Spesa: fuel vs
-/// services; §11.4), rounded at both ends, no text: the legend rows beside
+/// services), rounded at both ends, no text: the legend rows beside
 /// it carry the figures. Builds nothing when the total is 0. Announced
 /// with [semanticsLabel] (names and shares).
 class SegmentedBar extends StatelessWidget {

@@ -6,7 +6,7 @@ import '../themes/dimens.dart';
 import '../themes/typography.dart';
 
 /// The card every list record sits in: vehicles, refuels, services, service
-/// types and reminders (`docs/07-design-system.md` §6.2, decision 3).
+/// types and reminders (decision 3).
 ///
 /// The whole card is a button that edits the record ([onEdit], announced
 /// with [editLabel], e.g. `cdEditRefuel`); a trailing `more_vert` button

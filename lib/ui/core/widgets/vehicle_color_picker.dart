@@ -7,7 +7,7 @@ import '../themes/dimens.dart';
 import '../vehicle_colors.dart';
 import 'color_dot.dart';
 
-/// The vehicle colour picker (`docs/07-design-system.md` §6.6, decision 9):
+/// The vehicle colour picker (decision 9):
 /// a labelled row of the 9 [kVehicleColorPalette] swatches, 36dp in 48dp
 /// touch targets, scrolling horizontally when the window is narrow.
 ///

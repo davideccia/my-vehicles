@@ -6,7 +6,7 @@ import 'color_dot.dart';
 
 /// The 40dp circle that leads a vehicle's or refuel's record card: the
 /// vehicle colour with a `directions_car` glyph in black or white by
-/// luminance (`docs/07-design-system.md` §2.6, §6.2).
+/// luminance.
 ///
 /// Takes the stored hex so a malformed or missing value (deleted vehicle)
 /// falls back to `#4CAF50` like everywhere else.

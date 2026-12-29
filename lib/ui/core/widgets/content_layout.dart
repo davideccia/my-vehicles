@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/dimens.dart';
 
-/// Content width and margins per window size class
-/// (`docs/07-design-system.md` §7), shared by every list screen.
+/// Content width and margins per window size class, shared by every list
+/// screen.
 ///
 /// Compact: full width, margin 16. Medium: max 640, margin 24. Expanded:
 /// max 720, margin 24. Large: max 840, gutters 32. Grids (Vehicles from
 /// expanded) use only [margin].
 ///
-/// Edge to edge (`07` §7), the margin grows by [sideInset], so content
+/// Edge to edge, the margin grows by [sideInset], so content
 /// never sits under a display cutout or a side navigation bar (landscape
 /// phones).
 @immutable

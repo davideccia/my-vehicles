@@ -3,8 +3,7 @@ import '../../domain/models/backup_error.dart';
 import '../../domain/models/dashboard_stats.dart';
 import '../../utils/result.dart';
 
-/// The self-hosted backup agent, as the Settings screen needs it
-/// (`docs/03-backup-settings-i18n.md` §1).
+/// The self-hosted backup agent, as the Settings screen needs it.
 ///
 /// Every method takes the [BackupEndpoint] read from the settings at call
 /// time and fails with a [BackupError] (or another `Exception` for
@@ -16,12 +15,12 @@ import '../../utils/result.dart';
 /// - [ping]: `GET /ping?version=6`, the server `timestamp` verbatim.
 /// - [dashboardStats]: `GET /dashboard/stats?version=6`.
 /// - [backup]: the five `POST /backup/{table}` in upload order, fail-fast;
-///   the sum of the `upserted_count`s (§1.5).
+///   the sum of the `upserted_count`s.
 /// - [restore]: download the five tables first, then replace the local
 ///   data in one transaction (`BackupStore.restoreAll`); the number of rows
-///   imported (§1.6).
+///   imported.
 ///
-/// Status mapping (§1.4): 409 → [BackupVersionMismatch], other non-2xx →
+/// Status mapping: 409 → [BackupVersionMismatch], other non-2xx →
 /// [BackupServerError], empty 2xx body → [BackupEmptyResponse], network or
 /// timeout → [BackupUnreachable]; a malformed body or row →
 /// [FormatException].

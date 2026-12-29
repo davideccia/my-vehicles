@@ -12,8 +12,7 @@ import 'chart_data.dart';
 import 'chart_frame.dart';
 
 /// Stacked columns, one per bucket, with the [series] stacked bottom-up
-/// (Andamento della spesa: fuel then services;
-/// `docs/07-design-system.md` §11.4–§11.5, §11.8).
+/// (Andamento della spesa: fuel then services).
 ///
 /// Takes plain values: [buckets] labels and one value per bucket in each
 /// series (0 for an empty bucket, never a gap). The y-axis is zero-based
@@ -46,7 +45,7 @@ class SpendColumnsChart extends StatelessWidget {
   /// The gap between stacked segments, in the card colour.
   static const double segmentGap = 2;
 
-  /// The opacity of the columns outside the selected bucket (§11.5).
+  /// The opacity of the columns outside the selected bucket.
   static const double dimmedOpacity = 0.45;
 
   /// The x-axis buckets.

@@ -15,15 +15,14 @@ import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import 'backup_states.dart';
 
-/// State and actions of the Settings screen (`docs/04-ui.md` §2.7,
-/// `docs/03-backup-settings-i18n.md` §1.7).
+/// State and actions of the Settings screen.
 ///
 /// Language and theme come live from the [SettingsRepository]. The backup
 /// URL and API key are read once from the stored settings, then owned
 /// here while the screen is open: each edit updates them at once (for
 /// validation) and is persisted in the background.
 ///
-/// The backup section runs the four state machines of §1.7 ([pingState],
+/// The backup section runs the four state machines ([pingState],
 /// [statsState], [backupState], [restoreState]) against the
 /// [BackupRepository]. Every edit of the URL or the key resets all four
 /// (the Kotlin app skips the restore reset on URL edits; resetting it too
@@ -332,7 +331,7 @@ class SettingsViewModel extends ChangeNotifier {
   );
 
   /// Ping, then [run] as [lastStep], publishing each transition through
-  /// [update] (§1.7).
+  /// [update].
   Future<Result<void>> _runOperation({
     required OperationStepKey lastStep,
     required Future<Result<int>> Function(BackupEndpoint) run,

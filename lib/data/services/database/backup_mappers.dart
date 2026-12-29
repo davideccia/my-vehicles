@@ -1,5 +1,4 @@
-/// Rows <-> backup JSON, in the wire format of the Kotlin app's Gson
-/// (docs/01-data-layer.md §2.4).
+/// Rows <-> backup JSON, in the wire format of the Kotlin app's Gson.
 ///
 /// The keys are the SQL column names (drift's `use_sql_column_name_as_json_key`
 /// in build.yaml), dates are epoch-day ints and enums their wire names (the

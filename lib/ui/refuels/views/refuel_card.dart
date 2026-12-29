@@ -10,14 +10,13 @@ import '../../core/widgets/record_card.dart';
 import '../../core/widgets/tank_gauge.dart';
 import '../../core/widgets/vehicle_avatar.dart';
 
-/// One refuel in the Rifornimenti list (`docs/07-design-system.md` §6.2).
+/// One refuel in the Rifornimenti list.
 ///
 /// Header: the vehicle's avatar, its [vehicleLabel] over
 /// `date · odometer`, the total price over the quantity in the vehicle's
 /// unit. Under it the place (when set) and the [TankGauge] (only when the
 /// refuel has a tank level). A refuel of a deleted vehicle ([vehicle] null)
-/// falls back to the raw vehicle id, colour `#4CAF50` and unit "L"
-/// (`docs/04-ui.md` §2).
+/// falls back to the raw vehicle id, colour `#4CAF50` and unit "L".
 class RefuelCard extends StatelessWidget {
   /// Creates the card of [refuel].
   const RefuelCard({

@@ -2,7 +2,7 @@
 <resources>
     <!-- Theme applied to the Android Window while the process is starting (system dark mode on).
          SplashScreen API (minSdk 35): the M-tornante symbol on the brand colour,
-         no wordmark, no animation (docs/07-design-system.md §8). The system
+         no wordmark, no animation. The system
          removes the splash when Flutter draws its first frame. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>

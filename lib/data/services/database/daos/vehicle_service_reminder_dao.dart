@@ -52,7 +52,7 @@ class VehicleServiceReminderDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// The number of reminders of service type [typeId] (guards service-type
-  /// deletion, roadmap D4).
+  /// deletion).
   Future<int> countByServiceTypeId(String typeId) {
     final count = vehicleServiceReminders.id.count();
     final query = selectOnly(vehicleServiceReminders)

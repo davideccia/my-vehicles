@@ -12,8 +12,7 @@ import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
-/// Rifornimenti (`docs/06-reports.md` §4.7, `docs/07-design-system.md`
-/// §11.2): how often and how much fuel is bought.
+/// Rifornimenti: how often and how much fuel is bought.
 ///
 /// One vehicle: a 2×2 grid (refuels, average interval, total quantity,
 /// quantity and spend per refuel); a single refuel has no interval, so it

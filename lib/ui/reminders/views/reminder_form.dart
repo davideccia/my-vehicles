@@ -35,7 +35,7 @@ Future<VehicleServiceReminder?> showReminderForm(
   ),
 );
 
-/// The service reminder form (`docs/04-ui.md` §3.5): vehicle, service type
+/// The service reminder form: vehicle, service type
 /// (with its icon) and the interval in km.
 ///
 /// A new reminder starts on the first vehicle and the first service type.

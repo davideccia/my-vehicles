@@ -17,7 +17,7 @@ import '../../core/view_models/vehicle_filter.dart';
 /// Holds a vehicle filter (`null` = every vehicle, not persisted), the paged
 /// refuels of that filter and every vehicle for the filter picker and
 /// names. Only [add] checks the odometer (through [AddRefuelUseCase]);
-/// [edit] and [delete] go straight to the repository (roadmap D4).
+/// [edit] and [delete] go straight to the repository.
 class RefuelsViewModel extends ChangeNotifier with VehicleFilter {
   /// Creates the ViewModel and starts watching refuels and vehicles.
   RefuelsViewModel({

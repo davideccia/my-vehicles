@@ -28,7 +28,7 @@ Future<Vehicle?> showVehicleForm(
   builder: (_) => VehicleForm(vehicle: vehicle, onSubmit: onSubmit),
 );
 
-/// The vehicle form (`docs/04-ui.md` §3.1): colour, plate (upper case while
+/// The vehicle form: colour, plate (upper case while
 /// typing), brand, model, fuel type and unit, year, purchase odometer and
 /// an optional, clearable purchase date.
 ///

@@ -83,7 +83,7 @@ flutter:
       fonts:
         - asset: assets/fonts/SpaceGrotesk-var.ttf
 
-  # Brand marks, copied unchanged from brand/kit (docs/07-design-system.md §8).
+  # Brand marks, copied unchanged from brand/kit.
   assets:
     - assets/brand/
 

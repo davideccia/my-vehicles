@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_icons.dart';
 
 /// An outlined text field with a leading [icon] and a trailing clear button
-/// while it holds text (the backup URL and API key fields,
-/// `docs/07-design-system.md` §6.11).
+/// while it holds text (the backup URL and API key fields).
 ///
 /// Uncontrolled: it starts from [initialValue] and reports every edit,
 /// clearing included, through [onChanged]. A new [initialValue] that

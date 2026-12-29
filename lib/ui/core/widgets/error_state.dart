@@ -3,9 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../app_icons.dart';
 import '../themes/dimens.dart';
 
-/// What a list shows when it failed to load
-/// (`docs/07-design-system.md` §6.7): a centred `error` icon and the list's
-/// loading-error [message] (e.g. `refuelsLoadingError`), both in
+/// What a list shows when it failed to load: a centred `error` icon and the
+/// list's loading-error [message] (e.g. `refuelsLoadingError`), both in
 /// `onSurfaceVariant`; with [actionLabel] and [onAction], a tonal `refresh`
 /// button under them (e.g. Report's "Riprova").
 class ErrorState extends StatelessWidget {

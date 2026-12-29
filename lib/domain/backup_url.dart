@@ -1,6 +1,5 @@
-/// Whether [url] can be the base URL of the backup agent
-/// (`docs/03-backup-settings-i18n.md` §1.8): non-blank, an `http` or
-/// `https` scheme and a host, e.g. `http://192.168.1.10:3000` or
+/// Whether [url] can be the base URL of the backup agent: non-blank, an `http`
+/// or `https` scheme and a host, e.g. `http://192.168.1.10:3000` or
 /// `https://host.example/path`.
 ///
 /// A host without a scheme (`192.168.1.10:3000`) is invalid. Surrounding

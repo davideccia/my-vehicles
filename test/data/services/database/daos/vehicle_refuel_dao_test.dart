@@ -1,5 +1,4 @@
-// Port of the Kotlin VehicleRefuelDaoTest plus the Step 1.8 additions
-// (docs/01-data-layer.md §1.8).
+// Port of the Kotlin VehicleRefuelDaoTest plus new checks.
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

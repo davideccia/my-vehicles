@@ -50,8 +50,7 @@ class VehicleRefuelDao extends DatabaseAccessor<AppDatabase>
   /// Every refuel, unpaged, ordered `vehicle_id, date, odometer, id`
   /// (a null odometer first); re-emits on every change to the table.
   ///
-  /// The reports read these rows and aggregate them in Dart
-  /// (`docs/06-reports.md` §3.1).
+  /// The reports read these rows and aggregate them in Dart.
   Stream<List<VehicleRefuelRow>> watchAllChronological() =>
       (select(vehicleRefuels)..orderBy([
             (r) => OrderingTerm.asc(r.vehicleId),

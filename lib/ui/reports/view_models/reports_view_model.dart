@@ -13,7 +13,7 @@ import '../../../domain/reports/record_days.dart' as record_days;
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
-/// The load state of the Reports screen (`docs/06-reports.md` §3.4).
+/// The load state of the Reports screen.
 sealed class ReportsState {
   const ReportsState();
 }
@@ -33,7 +33,7 @@ final class ReportsError extends ReportsState {
   final Object error;
 }
 
-/// There are no vehicles at all: one empty state, no sections (§2.1).
+/// There are no vehicles at all: one empty state, no sections.
 final class ReportsNoVehicles extends ReportsState {
   /// The no-vehicles state.
   const ReportsNoVehicles();

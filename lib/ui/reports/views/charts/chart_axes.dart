@@ -1,5 +1,5 @@
 /// Grid, baseline and y-axis titles shared by the fl_chart plots of the
-/// report charts (`docs/07-design-system.md` §11.4).
+/// report charts.
 library;
 
 import 'package:fl_chart/fl_chart.dart';

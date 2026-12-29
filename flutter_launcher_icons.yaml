@@ -1,5 +1,5 @@
-# App icons for iOS, macOS and Windows (docs/05-platform-build.md Steps 5.10-5.11).
-# Android keeps the hand-copied brand kit resources (Step 5.4); web is handled in Step 5.12.
+# App icons for iOS, macOS and Windows.
+# Android keeps the hand-copied brand kit resources; web has its own icons in web/.
 #
 # flutter_launcher_icons can't be a dev_dependency (its cli_util pin conflicts
 # with flutter_svg), so run it as a global tool from the repo root:

@@ -55,7 +55,7 @@ Map<String, Color> _roles(ColorScheme s) => {
   'surfaceTint': s.surfaceTint,
 };
 
-/// `docs/07-design-system.md` §2.2.
+/// The light palette.
 const _lightSpec = {
   'primary': 0xFF1E2A30,
   'onPrimary': 0xFFFFFFFF,
@@ -105,7 +105,7 @@ const _lightSpec = {
   'surfaceTint': 0x00000000,
 };
 
-/// `docs/07-design-system.md` §2.3 (fixed roles as in light).
+/// The dark palette; fixed roles as in light.
 const _darkSpec = {
   'primary': 0xFFBBC8D0,
   'onPrimary': 0xFF263238,
@@ -172,7 +172,7 @@ double _contrast(Color a, Color b) {
 const _text = 4.5;
 const _graphic = 3.0;
 
-/// One §2.4 row: foreground, background, documented ratio, threshold.
+/// One contrast row: foreground, background, documented ratio, threshold.
 typedef _Pair = (String, Color, Color, double, double);
 
 List<_Pair> _pairs(ColorScheme s, StatusColors st, {required bool light}) {
@@ -275,7 +275,7 @@ List<_Pair> _pairs(ColorScheme s, StatusColors st, {required bool light}) {
       light ? 10.72 : 6.74,
       _graphic,
     ),
-    // §2.5 status colours.
+    // Status colours.
     if (light) ('ok on surface', st.ok, s.surface, 5.60, _text),
     ('ok on card', st.ok, card, light ? 6.12 : 9.46, _text),
     (
@@ -310,19 +310,22 @@ void main() {
     ('dark', AppColors.dark, _darkSpec),
   ]) {
     group('$name ColorScheme', () {
-      test('every role is set to its §2 value (no fallback, no fromSeed)', () {
-        final roles = _roles(scheme);
-        expect(roles.keys, unorderedEquals(spec.keys));
-        for (final MapEntry(:key, :value) in spec.entries) {
-          expect(
-            roles[key]!.toARGB32(),
-            value,
-            reason:
-                '$name.$key is '
-                '0x${roles[key]!.toARGB32().toRadixString(16).toUpperCase()}',
-          );
-        }
-      });
+      test(
+        'every role is set to its palette value (no fallback, no fromSeed)',
+        () {
+          final roles = _roles(scheme);
+          expect(roles.keys, unorderedEquals(spec.keys));
+          for (final MapEntry(:key, :value) in spec.entries) {
+            expect(
+              roles[key]!.toARGB32(),
+              value,
+              reason:
+                  '$name.$key is '
+                  '0x${roles[key]!.toARGB32().toRadixString(16).toUpperCase()}',
+            );
+          }
+        },
+      );
 
       test('brightness is $name', () {
         expect(
@@ -354,7 +357,7 @@ void main() {
     ('light', AppColors.light, StatusColors.light),
     ('dark', AppColors.dark, StatusColors.dark),
   ]) {
-    group('$name contrast (§2.4, §2.5)', () {
+    group('$name contrast', () {
       for (final (pair, fg, bg, documented, min) in _pairs(
         scheme,
         status,
@@ -370,7 +373,7 @@ void main() {
           expect(
             ratio,
             closeTo(documented, 0.02),
-            reason: '§2.4 documents $documented:1 for $pair',
+            reason: 'the design system documents $documented:1 for $pair',
           );
         });
       }
@@ -382,7 +385,7 @@ void main() {
       _contrast(AppColors.light.outlineVariant, AppColors.light.surface),
       lessThan(_graphic),
     );
-    // Amber on cream: never text (§1; documented as 1.9:1, it computes 1.72:1).
+    // Amber on cream: never text (documented as 1.9:1, it computes 1.72:1).
     expect(_contrast(AppColors.amber, AppColors.cream), lessThan(_graphic));
   });
 }

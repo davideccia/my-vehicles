@@ -7,7 +7,7 @@ import '../themes/dimens.dart';
 import '../themes/typography.dart';
 
 /// A refuel's tank level as four segments, each covering 25 points
-/// (`docs/07-design-system.md` §6.3; the Kotlin `TankStatusBar`).
+/// (the Kotlin `TankStatusBar`).
 ///
 /// Height 8, gap 4, `surfaceContainerHighest` track with a `primary` fill
 /// from [segmentFill]. A leading tank icon and the trailing percentage mean

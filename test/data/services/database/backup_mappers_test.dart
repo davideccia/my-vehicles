@@ -1,5 +1,5 @@
 // Backup JSON must stay byte-compatible with what the Kotlin app's Gson
-// uploads (docs/01-data-layer.md §2.4): snake_case keys, epoch-day ints, enum
+// uploads: snake_case keys, epoch-day ints, enum
 // names, null fields omitted.
 import 'dart:convert';
 

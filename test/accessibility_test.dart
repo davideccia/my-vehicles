@@ -1,4 +1,4 @@
-// Accessibility and polish checks (roadmap Step 4.18) on the whole app: the
+// Accessibility and polish checks on the whole app: the
 // real router, providers and screens over an in-memory database filled with
 // the demo data set, visited tab by tab in light and dark, at 2x text, right
 // to left and behind edge-to-edge system bars.

@@ -1,4 +1,4 @@
-/// Whether any maintenance is due (`docs/06-reports.md` §4.11).
+/// Whether any maintenance is due.
 library;
 
 import '../models/report_results.dart';

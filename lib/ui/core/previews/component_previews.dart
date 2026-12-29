@@ -1,5 +1,5 @@
 /// Widget Previewer entries for the shared components in
-/// `lib/ui/core/widgets/` (roadmap Step 4.6), with sample data.
+/// `lib/ui/core/widgets/`, with sample data.
 library;
 
 import 'package:material_ui/material_ui.dart';

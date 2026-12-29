@@ -3,8 +3,7 @@ import '../../../../domain/formatters.dart';
 import '../../../../domain/models/report_period.dart';
 import '../../../core/l10n/l10n.dart';
 
-/// The display names of the report periods (`docs/07-design-system.md`
-/// §11.1).
+/// The display names of the report periods.
 extension ReportPeriodLabels on ReportPeriod {
   /// The period's name, e.g. Ultimi 12 mesi; Personalizzato for a
   /// [CustomPeriod].

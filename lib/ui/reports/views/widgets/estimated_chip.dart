@@ -4,10 +4,9 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/dimens.dart';
 import '../report_icons.dart';
 
-/// The neutral "Stimato" chip of a naive consumption figure
-/// (`docs/07-design-system.md` §11.6): 24dp outlined, radius 8, `info` 16 +
-/// the label in `labelMedium onSurfaceVariant`, in a 48dp touch target.
-/// Tapping it opens the consumption help (pass
+/// The neutral "Stimato" chip of a naive consumption figure: 24dp outlined,
+/// radius 8, `info` 16 + the label in `labelMedium onSurfaceVariant`, in a 48dp
+/// touch target. Tapping it opens the consumption help (pass
 /// `() => showConsumptionHelpDialog(context)`). Not a warning colour: an
 /// estimate is not a fault.
 class EstimatedChip extends StatelessWidget {

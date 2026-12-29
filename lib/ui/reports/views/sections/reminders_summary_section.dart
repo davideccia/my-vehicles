@@ -13,8 +13,7 @@ import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
-/// Promemoria (`docs/06-reports.md` §4.11, `docs/07-design-system.md`
-/// §11.2): status chips (overdue, due soon, or Tutti in regola) with "su
+/// Promemoria: status chips (overdue, due soon, or Tutti in regola) with "su
 /// N", the next reminder due (type tile · type · vehicle · "Mancano X km"
 /// in its status colour), then the "Vedi promemoria ›" link calling
 /// [onSeeReminders].

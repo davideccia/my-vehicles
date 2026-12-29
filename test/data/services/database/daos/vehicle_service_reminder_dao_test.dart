@@ -1,5 +1,4 @@
-// Port of the Kotlin VehicleServiceReminderDaoTest plus the checks Step 1.11
-// adds.
+// Port of the Kotlin VehicleServiceReminderDaoTest plus new checks.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/services/database/app_database.dart';

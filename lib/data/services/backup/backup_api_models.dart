@@ -1,5 +1,5 @@
-/// Wire models of the backup agent API (`docs/03-backup-settings-i18n.md`
-/// §1.2): the response bodies, with their snake_case keys mapped by hand.
+/// Wire models of the backup agent API: the response bodies, with their
+/// snake_case keys mapped by hand.
 ///
 /// Each `fromJson` validates the shape it needs and throws a
 /// [FormatException] otherwise; keys it does not need are ignored.

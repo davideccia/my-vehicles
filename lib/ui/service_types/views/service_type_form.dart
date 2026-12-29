@@ -24,7 +24,7 @@ Future<VehicleServiceType?> showServiceTypeForm(
   builder: (_) => ServiceTypeForm(serviceType: serviceType, onSubmit: onSubmit),
 );
 
-/// The service type form (`docs/04-ui.md` §3.4): a required name, saved
+/// The service type form: a required name, saved
 /// trimmed, and the icon from a [ServiceIconPicker] (search, grid, scrolled
 /// to the current icon on open).
 ///

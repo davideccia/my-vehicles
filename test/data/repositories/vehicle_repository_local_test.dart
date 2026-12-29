@@ -1,5 +1,5 @@
 // Port of the Kotlin VehicleRepositoryTest, plus the delete guard and
-// duplicate-plate mapping of Step 1.13 and the row <-> model mapping.
+// duplicate-plate mapping and the row <-> model mapping.
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/isolate.dart';
 import 'package:drift/native.dart';

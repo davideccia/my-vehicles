@@ -7,8 +7,7 @@ import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/primary_action.dart';
 import 'app_destination.dart';
 
-/// The app chrome around the five tab branches
-/// (`docs/07-design-system.md` §7, `docs/04-ui.md` §1).
+/// The app chrome around the five tab branches.
 ///
 /// The window width (`MediaQuery.sizeOf`) picks the navigation:
 /// - below [AppBreakpoints.medium]: a bottom [NavigationBar]; each screen
@@ -87,7 +86,7 @@ class _AdaptiveShellState extends State<AdaptiveShell> {
                 child: PrimaryActionScope(
                   slot: _slots[index],
                   // Snackbars of a branch's screens float in that screen's
-                  // Scaffold (moving its FAB up, `07` §6.10), not in the
+                  // Scaffold (moving its FAB up), not in the
                   // shell's.
                   child: ScaffoldMessenger(child: child),
                 ),

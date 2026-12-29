@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Convert the Kotlin app's Android strings.xml files to Flutter ARB files.
 
-Run once (Step 3.2 of docs/00-roadmap.md), from the repo root:
+Run once, from the repo root:
 
     python3 -I tool/xml_to_arb.py \
         ~/Downloads/my-vehicles-an/app/src/main/res/values/strings.xml \
         ~/Downloads/my-vehicles-an/app/src/main/res/values-en/strings.xml \
         lib/l10n
-
-Rules: docs/03-backup-settings-i18n.md section 3.1.
 """
 
 import json

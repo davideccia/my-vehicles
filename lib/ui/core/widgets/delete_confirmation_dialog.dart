@@ -5,7 +5,7 @@ import '../l10n/l10n.dart';
 import 'confirm_dialog.dart';
 
 /// Asks to confirm deleting a record: "Conferma eliminazione", confirm
-/// "Elimina" in `error`, cancel "Annulla" (`docs/04-ui.md` §3.6).
+/// "Elimina" in `error`, cancel "Annulla".
 ///
 /// Pops `true` on Elimina, `false` on Annulla, `null` when dismissed.
 class DeleteConfirmationDialog extends StatelessWidget {

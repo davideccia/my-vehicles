@@ -1,4 +1,4 @@
-/// Real fuel consumption (`docs/06-reports.md` §4.5).
+/// Real fuel consumption.
 library;
 
 import '../epoch_day.dart';
@@ -125,7 +125,7 @@ Consumption _sum(ConsumptionMethod method, List<ConsumptionSample> samples) {
   );
 }
 
-/// The consumption section (§4.5): one row per vehicle with refuels in the
+/// The consumption section: one row per vehicle with refuels in the
 /// period (by name) and, for a single vehicle, a trend per chart bucket
 /// using the period's method. Empty when the scope has no refuel in the
 /// period; a single vehicle without a sample is Insufficient.

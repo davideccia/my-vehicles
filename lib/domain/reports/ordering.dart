@@ -1,4 +1,4 @@
-/// Deterministic ordering of report records (`docs/06-reports.md` §3.2).
+/// Deterministic ordering of report records.
 library;
 
 import '../models/vehicle.dart';

@@ -1,10 +1,10 @@
 /// The presentation model of a multi-step operation (backup, restore) shown
-/// by `StepProgressDialog` (`docs/03-backup-settings-i18n.md` §1.7).
+/// by `StepProgressDialog`.
 library;
 
 import 'package:flutter/foundation.dart';
 
-/// The status of one step: `Running | Success | Error(message)` (§1.7).
+/// The status of one step: `Running | Success | Error(message)`.
 @immutable
 sealed class StepStatus {
   const StepStatus();

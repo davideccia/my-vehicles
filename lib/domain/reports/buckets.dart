@@ -1,4 +1,4 @@
-/// Chart buckets of a report period (`docs/06-reports.md` §2.3).
+/// Chart buckets of a report period.
 library;
 
 import 'dart:math' as math;

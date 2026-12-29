@@ -1,4 +1,4 @@
-// Port of the Kotlin VehicleRefuelViewModelOdometerTest (Step 2.25).
+// Port of the Kotlin VehicleRefuelViewModelOdometerTest.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:my_vehicles/data/repositories/vehicle_refuel_repository.dart';

@@ -1,4 +1,4 @@
-/// What fuel costs (`docs/06-reports.md` §4.6).
+/// What fuel costs.
 library;
 
 import '../epoch_day.dart';

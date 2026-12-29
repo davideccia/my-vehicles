@@ -5,7 +5,7 @@ import '../themes/dimens.dart';
 /// The title of a section inside a screen (Settings: Lingua, Tema, Backup).
 ///
 /// `titleSmall` in `primary`, inset by [AppSpacing.sm], announced as a
-/// heading (`docs/07-design-system.md` §6.11).
+/// heading.
 class SectionTitle extends StatelessWidget {
   /// Creates a section title showing [text].
   const SectionTitle(this.text, {super.key});

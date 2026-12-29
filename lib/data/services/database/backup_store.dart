@@ -20,8 +20,8 @@ enum BackupTable {
   final String tableName;
 }
 
-/// Every database operation of backup and restore
-/// (docs/01-data-layer.md §1.6), on whole tables in backup JSON form.
+/// Every database operation of backup and restore, on whole tables in backup
+/// JSON form.
 class BackupStore {
   /// Creates a store over the database `db`.
   BackupStore(this._db);

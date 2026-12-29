@@ -1,4 +1,4 @@
-/// The app's route paths (`docs/04-ui.md` §1).
+/// The app's route paths.
 ///
 /// Views navigate with these constants and go_router's `context.go` /
 /// `context.pop`; only `router.dart` maps them to screens.

@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_icons.dart';
 import '../themes/dimens.dart';
 
-/// What a list shows when it has nothing to show
-/// (`docs/07-design-system.md` §6.7).
+/// What a list shows when it has nothing to show.
 ///
 /// A centred column, at most [maxWidth] wide: a 96dp `secondaryContainer`
 /// circle with the feature [icon], the [message] in `titleMedium` and, when

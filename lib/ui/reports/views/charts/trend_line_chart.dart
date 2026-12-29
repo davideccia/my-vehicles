@@ -14,8 +14,7 @@ import 'chart_frame.dart';
 
 /// One or two lines over the buckets, with dots, gaps where a bucket has
 /// no value and an optional dashed [referenceValue] line (km/L per bucket
-/// with the period average; avg €/L per fuel group;
-/// `docs/07-design-system.md` §11.4–§11.5, §11.8).
+/// with the period average; avg €/L per fuel group).
 ///
 /// Takes plain values: [buckets] labels and one nullable value per bucket
 /// in each series (null is a gap, never 0). The y-axis is fitted to the

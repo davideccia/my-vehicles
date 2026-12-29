@@ -17,8 +17,7 @@ import 'backup_messages.dart';
 import 'clearable_text_field.dart';
 import 'restore_confirm_dialog.dart';
 
-/// The Backup section of Settings (`docs/04-ui.md` §2.7,
-/// `docs/07-design-system.md` §6.11): its title over one card with the
+/// The Backup section of Settings: its title over one card with the
 /// agent URL and API key, the connection test, the remote stats and the
 /// backup and restore buttons.
 ///

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// OK and warning colours for reminder and step status
-/// (`docs/07-design-system.md` §2.5); `error` comes from the [ColorScheme].
+/// OK and warning colours for reminder and step status; `error` comes from the
+/// [ColorScheme].
 ///
 /// Status is never shown by colour alone: every use pairs it with an icon
 /// and a text. Read it with `StatusColors.of(context)`.

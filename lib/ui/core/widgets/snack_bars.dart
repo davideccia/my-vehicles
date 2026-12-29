@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Shows [message] in a snackbar (`docs/07-design-system.md` §6.10),
+/// Shows [message] in a snackbar,
 /// replacing the one on screen.
 ///
 /// Inside the shell each branch has its own [ScaffoldMessenger], so the

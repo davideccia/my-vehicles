@@ -4,12 +4,11 @@ import '../../../core/themes/dimens.dart';
 import '../../../core/widgets/section_title.dart';
 import '../charts/chart_frame.dart';
 
-/// The static outlined card every report section sits in
-/// (`docs/07-design-system.md` §11.1): a header row with a 20dp [icon] in
-/// `onSurfaceVariant`, the [title] in `titleMedium` announced as a heading,
-/// optional trailing 40dp icon buttons ([actions]: `TableToggleButton`,
-/// `ConsumptionHelpButton`), then [child]. No ripple: the card itself is
-/// not a button.
+/// The static outlined card every report section sits in: a header row with a
+/// 20dp [icon] in `onSurfaceVariant`, the [title] in `titleMedium` announced as
+/// a heading, optional trailing 40dp icon buttons ([actions]:
+/// `TableToggleButton`, `ConsumptionHelpButton`), then [child]. No ripple: the
+/// card itself is not a button.
 class ReportSectionCard extends StatelessWidget {
   /// Creates a section card.
   const ReportSectionCard({
@@ -39,7 +38,7 @@ class ReportSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      // Chart tooltips stay inside the card (§11.5).
+      // Chart tooltips stay inside the card.
       child: ChartTooltipBounds(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -84,7 +83,7 @@ class ReportSectionCard extends StatelessWidget {
 
 /// A group heading over the sections (Spese, Carburante e km,
 /// Manutenzione): a `SectionTitle` (`titleSmall` in `primary`, heading
-/// semantics) with the group's top margin (§11.1).
+/// semantics) with the group's top margin.
 class ReportGroupHeading extends StatelessWidget {
   /// Creates a heading showing [text].
   const ReportGroupHeading(this.text, {super.key});

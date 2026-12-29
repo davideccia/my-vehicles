@@ -23,9 +23,8 @@ class DropdownOption<T> {
   final Widget? leading;
 }
 
-/// A full-width, read-only select field over a fixed list of options
-/// (`docs/07-design-system.md` §6.6): the form dropdowns for vehicle,
-/// service type, fuel type and language.
+/// A full-width, read-only select field over a fixed list of options: the form
+/// dropdowns for vehicle, service type, fuel type and language.
 ///
 /// A thin [DropdownMenu] with the design's settings: full width
 /// (`expandedInsets: EdgeInsets.zero`), no typing, optional leading widgets

@@ -93,7 +93,7 @@ void main() {
       expect(() => en.monthName(13), throwsRangeError);
     });
 
-    group('report formats (06 §3.5)', () {
+    group('report formats', () {
       test('moneyGrouped groups thousands, also with four digits', () {
         expect(it.moneyGrouped(6819.92), '€6.819,92');
         expect(en.moneyGrouped(6819.92), '€6,819.92');

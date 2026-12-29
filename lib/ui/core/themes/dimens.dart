@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Spacing tokens on a 4dp grid (`docs/07-design-system.md` §4.1). Widgets
+/// Spacing tokens on a 4dp grid. Widgets
 /// use these, never literals.
 abstract final class AppSpacing {
   /// Icon ↔ badge, gauge internal.
@@ -31,7 +31,7 @@ abstract final class AppSpacing {
   static const double minTouchTarget = 48;
 }
 
-/// Corner radius tokens (§4.2).
+/// Corner radius tokens.
 abstract final class AppRadius {
   /// Gauge segments, progress bar ends, tooltips.
   static const double xs = 4;
@@ -67,7 +67,7 @@ abstract final class AppRadius {
   static const full = StadiumBorder();
 }
 
-/// Elevation levels in dp (§4.3): flat by default, shadows only on things
+/// Elevation levels in dp: flat by default, shadows only on things
 /// that float.
 abstract final class AppElevation {
   /// Page, cards, app bar at rest, navigation bar/rail.
@@ -83,7 +83,7 @@ abstract final class AppElevation {
   static const double level3 = 6;
 }
 
-/// Motion tokens (§4.4). Honour `MediaQuery.disableAnimationsOf(context)`
+/// Motion tokens. Honour `MediaQuery.disableAnimationsOf(context)`
 /// with [durationOf].
 abstract final class AppMotion {
   /// Small state changes: switch, checkbox.
@@ -105,7 +105,7 @@ abstract final class AppMotion {
   static const tabFade = Duration(milliseconds: 150);
 
   /// How long a full-screen load stays blank before its spinner appears,
-  /// so near-instant local loads never flash one (§6.7).
+  /// so near-instant local loads never flash one.
   static const loadingDelay = Duration(milliseconds: 300);
 
   /// M3 standard easing.
@@ -125,9 +125,9 @@ abstract final class AppMotion {
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 }
 
-/// Window-width breakpoints, the M3 window size classes
-/// (`docs/07-design-system.md` §7). Measure the window with
-/// `MediaQuery.sizeOf(context).width`, never the device type or orientation.
+/// Window-width breakpoints, the M3 window size classes. Measure the window
+/// with `MediaQuery.sizeOf(context).width`, never the device type or
+/// orientation.
 abstract final class AppBreakpoints {
   /// From here up the window is medium: navigation rail, dialog forms, the
   /// primary action in the rail instead of a floating FAB.
@@ -141,7 +141,7 @@ abstract final class AppBreakpoints {
   static const double large = 1200;
 }
 
-/// Maximum content widths per window size class (§7). Compact windows use
+/// Maximum content widths per window size class. Compact windows use
 /// the full width.
 abstract final class AppContentWidth {
   /// Medium windows: lists and the one-column Settings.
@@ -156,11 +156,11 @@ abstract final class AppContentWidth {
   /// Two-column layouts (Settings from expanded).
   static const double twoColumn = 1080;
 
-  /// The two-column Reports grid (expanded and wider, §11.3).
+  /// The two-column Reports grid (expanded and wider).
   static const double reportsGrid = 1200;
 }
 
-/// Icon sizes (§5). Icons default to [standard] through the theme.
+/// Icon sizes. Icons default to [standard] through the theme.
 abstract final class AppIconSize {
   /// Default glyph size.
   static const double standard = 24;

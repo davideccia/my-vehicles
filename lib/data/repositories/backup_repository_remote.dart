@@ -31,7 +31,7 @@ class BackupRepositoryRemote implements BackupRepository {
   };
 
   /// Reads every local table as one snapshot, then uploads them one by one
-  /// in [BackupTable] order (§1.5). Fail-fast: the first failure is
+  /// in [BackupTable] order. Fail-fast: the first failure is
   /// returned and the tables already uploaded stay replaced on the server.
   @override
   Future<Result<int>> backup(BackupEndpoint endpoint) async {
@@ -56,7 +56,7 @@ class BackupRepositoryRemote implements BackupRepository {
   }
 
   /// Downloads every table first, then replaces the local data in one
-  /// transaction (§1.6). Any download, parsing or database failure leaves
+  /// transaction. Any download, parsing or database failure leaves
   /// the local data as it was.
   @override
   Future<Result<int>> restore(BackupEndpoint endpoint) async {

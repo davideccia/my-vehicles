@@ -58,7 +58,7 @@ class VehicleServiceTypeRepositoryLocal
   }
 
   /// The first record kind still using service type [id], or `null` when
-  /// it can be deleted (roadmap D4).
+  /// it can be deleted.
   Future<DeleteServiceTypeError?> _deleteBlocker(String id) async {
     if (await _db.vehicleServiceDao.countByServiceTypeId(id) > 0) {
       return const ServiceTypeHasServicesError();

@@ -21,7 +21,7 @@ Map<String, TextStyle?> _styles(TextTheme t) => {
   'labelSmall': t.labelSmall,
 };
 
-/// `docs/07-design-system.md` §3.2: size, line height, tracking.
+/// The type scale: size, line height, tracking.
 const _scale = {
   'displayLarge': (57.0, 64.0, -0.5),
   'displayMedium': (45.0, 52.0, -0.25),
@@ -53,7 +53,7 @@ void main() {
       ('AppTheme.light', AppTheme.light().textTheme),
       ('AppTheme.dark', AppTheme.dark().textTheme),
     ]) {
-      test('$name: every role is SpaceGrotesk 500 on the §3.2 scale', () {
+      test('$name: every role is SpaceGrotesk 500 on the type scale', () {
         for (final MapEntry(:key, :value) in _styles(theme).entries) {
           final style = value!;
           final (size, line, tracking) = _scale[key]!;

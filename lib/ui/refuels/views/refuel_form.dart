@@ -37,7 +37,7 @@ Future<VehicleRefuel?> showRefuelForm(
   ),
 );
 
-/// The refuel form (`docs/04-ui.md` §3.2): vehicle, date, unit and total
+/// The refuel form: vehicle, date, unit and total
 /// price, quantity, odometer, optional place and optional tank level.
 ///
 /// The quantity is computed from the prices until the user types in it
@@ -207,8 +207,7 @@ class _RefuelFormState extends State<RefuelForm>
   }
 }
 
-/// The tank level switch and, while on, the slider with the gauge preview
-/// (`docs/07-design-system.md` §6.3).
+/// The tank level switch and, while on, the slider with the gauge preview.
 class _TankLevelSection extends StatelessWidget {
   const _TankLevelSection({
     required this.enabled,

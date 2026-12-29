@@ -1,4 +1,4 @@
-// Port of the Kotlin VehicleServiceViewModelOdometerTest (Step 2.26).
+// Port of the Kotlin VehicleServiceViewModelOdometerTest.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:my_vehicles/data/repositories/vehicle_service_repository.dart';

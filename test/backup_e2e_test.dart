@@ -1,4 +1,4 @@
-// End-to-end backup and restore (roadmap Step 3.17) against a fake backup
+// End-to-end backup and restore against a fake backup
 // agent on a real loopback socket: the repository over a real HTTP client
 // and an in-memory database, then the whole app on the Settings screen.
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -209,7 +209,7 @@ void main() {
         }
         expect(restored, _dataset);
 
-        // Every request carried the key; uploads went in the §1.5 order.
+        // Every request carried the key; uploads went in table order.
         expect(agent.requests.map((r) => r.apiKey), everyElement('secret'));
         expect(
           [

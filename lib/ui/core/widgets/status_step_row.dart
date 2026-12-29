@@ -7,8 +7,7 @@ import '../themes/status_colors.dart';
 import 'inline_spinner.dart';
 import 'step_progress.dart';
 
-/// One step of a backup or restore in the step progress dialog
-/// (`docs/07-design-system.md` §6.9, `docs/04-ui.md` §4).
+/// One step of a backup or restore in the step progress dialog.
 ///
 /// A 20dp status box (spinner while running, `check_circle` in
 /// `StatusColors.ok` on success, `error` in `error` on failure) beside the

@@ -20,12 +20,11 @@ import '../../core/widgets/snack_bars.dart';
 import '../view_models/service_types_view_model.dart';
 import 'service_type_form.dart';
 
-/// The Tipologie sub-screen of the Manutenzioni tab (`docs/04-ui.md` §2.4,
-/// `docs/07-design-system.md` §6.1, §6.2).
+/// The Tipologie sub-screen of the Manutenzioni tab.
 ///
 /// Small pinned app bar with back; every service type (not paged) as a
 /// compact card with its icon tile and name. Deleting a type that services
-/// or reminders still use fails (roadmap D4(2)) and shows the reason in a
+/// or reminders still use fails and shows the reason in a
 /// snackbar.
 class ServiceTypesScreen extends StatelessWidget {
   /// Creates the Tipologie screen driven by [viewModel].

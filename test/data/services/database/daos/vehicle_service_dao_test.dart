@@ -1,5 +1,4 @@
-// Port of the Kotlin VehicleServiceDaoTest plus the Step 1.10 additions
-// (docs/01-data-layer.md §1.8).
+// Port of the Kotlin VehicleServiceDaoTest plus new checks.
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -292,7 +291,7 @@ void main() {
     });
 
     test('on a date tie, picks the highest odometer, then the highest id '
-        '(reports order, docs/06-reports.md §3.2)', () async {
+        '(reports order)', () async {
       await dao.insert(
         service(id: 'z', date: 100, amount: 20, odometer: const Value(2000)),
       );

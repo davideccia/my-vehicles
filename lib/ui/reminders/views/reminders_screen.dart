@@ -22,15 +22,14 @@ import '../view_models/reminders_view_model.dart';
 import 'reminder_card.dart';
 import 'reminder_form.dart';
 
-/// The Promemoria sub-screen of the Manutenzioni tab (`docs/04-ui.md`
-/// §2.5, `docs/07-design-system.md` §6.1, §6.4).
+/// The Promemoria sub-screen of the Manutenzioni tab.
 ///
 /// Small app bar with back; vehicle filter chips (its own filter, not the
 /// services one); the overdue banner when a listed reminder is overdue;
 /// the reminders a page at a time, loading the next page when the list end
 /// is reached. The FAB is hidden while the empty state carries the add
 /// action. A new reminder starts on the filtered vehicle. With no vehicle
-/// the list offers to add one (`07` §6.7); with no service type it points
+/// the list offers to add one; with no service type it points
 /// to Tipologie, since a reminder needs both.
 class RemindersScreen extends StatefulWidget {
   /// Creates the Promemoria screen driven by [viewModel].
@@ -225,6 +224,6 @@ enum _ListState {
     return vm.serviceTypes.isEmpty ? noServiceTypes : empty;
   }
 
-  /// The empty states carry their action themselves (`07` §6.5).
+  /// The empty states carry their action themselves.
   bool get showsFab => this == list || this == filteredEmpty;
 }

@@ -1,4 +1,4 @@
-/// The biggest single expenses (`docs/06-reports.md` §4.10).
+/// The biggest single expenses.
 library;
 
 import '../models/report_results.dart';

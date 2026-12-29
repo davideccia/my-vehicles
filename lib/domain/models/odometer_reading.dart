@@ -10,8 +10,7 @@ enum OdometerReadingSource {
   purchase,
 }
 
-/// One known odometer value of a vehicle on a day
-/// (`docs/06-reports.md` §3.3).
+/// One known odometer value of a vehicle on a day.
 class const OdometerReading({
   /// The epoch day of the reading.
   required final int date,

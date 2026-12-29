@@ -13,10 +13,8 @@
 </p>
 
 > [!NOTE]
-> **Work in progress.** The data layer, domain logic, ViewModels, localization and
-> settings are done and tested; the UI, backup/restore, reports and release builds
-> are being built phase by phase. See the [roadmap](docs/00-roadmap.md) for the
-> build order and current status.
+> Android and web are feature-complete. iOS and desktop have their platform
+> setup in place but are not yet built or verified on a device.
 
 ## Features
 
@@ -31,8 +29,7 @@
   vehicle's highest known reading (purchase, refuels, services).
 - **Reminders** — "every N km" per vehicle and service type, with progress,
   remaining/overdue kilometres and an overdue warning.
-- **Reports** — redesigned from scratch (phase R of the roadmap), not a port of
-  the old screens.
+- **Reports** — redesigned from scratch, not a port of the old screens.
 - **Self-hosted backup & restore** — sync to your own backup agent on the LAN:
   connection test with schema-version check, remote dashboard stats, full backup
   and confirmed restore with step progress.
@@ -46,7 +43,6 @@ names, enum wire values, dates as epoch-day integers), and backup JSON uses the
 same snake_case rows and schema version `"6"`. There is no in-place upgrade from
 the Android app: install the Flutter app fresh and move your data with
 **backup (Kotlin app) → restore (Flutter app)** through the backup agent.
-The full wire contract is in [docs/03-backup-settings-i18n.md](docs/03-backup-settings-i18n.md).
 
 ## Tech stack
 
@@ -60,7 +56,7 @@ The full wire contract is in [docs/03-backup-settings-i18n.md](docs/03-backup-se
 | Localization | `flutter_localizations` + `intl`, ARB files (Italian template, English) |
 | Backup | `http` against the self-hosted agent |
 | Settings | `shared_preferences` |
-| Theming | `dynamic_color` + stored theme mode |
+| Theming | Brand palette (no dynamic colour) + stored theme mode |
 | Tests | `flutter_test` + `mocktail`, plus an architecture guard test |
 
 ## Architecture
@@ -108,30 +104,16 @@ flutter test test/path/to/file_test.dart       # one file
 flutter test --name "substring of test name"   # one test
 ```
 
-## Documentation
+## Releases
 
-| Doc | Contents |
-|---|---|
-| [docs/00-roadmap.md](docs/00-roadmap.md) | Build order, open decisions, feature-parity checklist |
-| [docs/01-data-layer.md](docs/01-data-layer.md) | Drift schema, DAO SQL, seeder |
-| [docs/02-domain-logic.md](docs/02-domain-logic.md) | Validation, odometer rules, ViewModels |
-| [docs/03-backup-settings-i18n.md](docs/03-backup-settings-i18n.md) | Backup API contract, settings, ARB conversion |
-| [docs/04-ui.md](docs/04-ui.md) | Navigation, screens, dialogs |
-| [docs/05-platform-build.md](docs/05-platform-build.md) | Platform config, signing, release |
-| [brand/README.md](brand/README.md) | Logo kit (M-tornante), palette, usage guidelines |
+`make release` bumps the version in `pubspec.yaml`, runs the checks and commits
+`chore(release): X.Y.Z version`. Pushing that commit to `main` makes GitHub
+Actions tag it `X.Y.Z`, create the release and attach the signed APK
+(`.github/workflows/`). Signing uses the repository secrets
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
+`ANDROID_KEY_PASSWORD`.
 
-The Kotlin app is the behaviour spec: where its docs disagree with its code, the
-code wins. Architecture, naming and visual design follow Flutter best practices
-and the design system defined in roadmap Step 4.0, not the Kotlin source.
+## Brand
 
-## Roadmap status
-
-| Phase | Scope | Status |
-|---|---|---|
-| 0–1 | Foundations, data layer (drift tables, DAOs, repositories, seeder) | Done |
-| 2 | Domain logic, validators, ViewModels, DI wiring | Done |
-| 3 | Localization (it/en), settings store, locale + theme wiring | Done |
-| 4 | Design system, theme, shared components, screens and dialogs | Next |
-| 5 | Backup/restore client and end-to-end tests | Planned |
-| R | Reports, redesigned from scratch | Planned |
-| 6 | Platform builds and release — Android first, then iOS, desktop, web | Planned |
+[brand/README.md](brand/README.md): logo kit (M-tornante), palette, usage
+guidelines.

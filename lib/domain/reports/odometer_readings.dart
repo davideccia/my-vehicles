@@ -1,5 +1,4 @@
-/// Odometer readings of a vehicle and the km driven in a period
-/// (`docs/06-reports.md` §3.3).
+/// Odometer readings of a vehicle and the km driven in a period.
 library;
 
 import '../epoch_day.dart';

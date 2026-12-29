@@ -1,5 +1,4 @@
-/// The state of one report section or one per-vehicle value
-/// (`docs/06-reports.md` §3.4).
+/// The state of one report section or one per-vehicle value.
 library;
 
 /// Why a metric cannot be computed although records exist.

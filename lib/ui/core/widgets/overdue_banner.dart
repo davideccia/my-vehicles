@@ -5,7 +5,7 @@ import '../l10n/l10n.dart';
 import '../themes/dimens.dart';
 
 /// The banner on top of a reminder list when at least one reminder is
-/// overdue (`docs/07-design-system.md` §6.4): an `errorContainer` card with
+/// overdue: an `errorContainer` card with
 /// the `error` icon and `reminderOverdueAlertBanner`. Used by the
 /// Reminders list, the Services supporting pane and Reports.
 class OverdueBanner extends StatelessWidget {

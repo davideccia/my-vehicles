@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
 
-/// The 12dp rounded square that names a bar series next to its text
-/// (`docs/07-design-system.md` §11.4): identity never by colour alone.
+/// The 12dp rounded square that names a bar series next to its text: identity
+/// never by colour alone.
 class SeriesSwatch extends StatelessWidget {
   /// Creates a swatch of [color].
   const SeriesSwatch(this.color, {super.key});
@@ -24,7 +24,7 @@ class SeriesSwatch extends StatelessWidget {
 }
 
 /// The stroke of the dashed reference line (the period average) and of its
-/// legend key (`docs/07-design-system.md` §11.4).
+/// legend key.
 abstract final class ReferenceLineStroke {
   /// Line thickness.
   static const double width = 1.5;

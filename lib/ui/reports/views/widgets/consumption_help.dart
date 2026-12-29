@@ -5,8 +5,8 @@ import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
 import '../report_icons.dart';
 
-/// Shows "Come si calcola il consumo" (`docs/07-design-system.md` §11.6):
-/// full-to-full vs estimated, and the missing-refuel limit (`06` §4.5).
+/// Shows "Come si calcola il consumo":
+/// full-to-full vs estimated, and the missing-refuel limit.
 /// Opened by the Consumo header's [ConsumptionHelpButton] and by the
 /// `EstimatedChip`.
 Future<void> showConsumptionHelpDialog(BuildContext context) =>

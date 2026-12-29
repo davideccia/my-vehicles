@@ -2,15 +2,18 @@
 
 My Vehicles: a vehicle maintenance tracker (vehicles, refuels, services, service types, odometer reminders, reports, settings with self-hosted backup/restore). This repo is a from-scratch **Flutter rewrite** of the Kotlin/Jetpack Compose app at `github.com/davideccia/my-vehicles-an`, cloned read-only at `~/Downloads/my-vehicles-an` (clone it there if missing). The Kotlin code is the behaviour spec; where its own docs (`DB.md`, `AGENTS.md`) disagree with its code, the code wins.
 
-## Rewrite plan
+## Status
 
-- **Start every task from `docs/00-roadmap.md`**: build order, the doc that specifies each step, the skills to load per step, and the open decisions (D1–D5) to settle first.
-- Specs per area: `docs/01-data-layer.md` (drift schema, DAO SQL, seeder), `docs/02-domain-logic.md` (validation, odometer rules, ViewModels), `docs/03-backup-settings-i18n.md` (backup API contract, settings, ARB conversion), `docs/04-ui.md` (navigation, screens, dialogs, theme), `docs/05-platform-build.md` (Android config, signing, Makefile, upgrade path).
-- Tick a step's checkbox in its doc when it is done; record any decision in the roadmap's decisions table.
+The rewrite is feature-complete for Android and web (every Kotlin feature, reports redesigned). iOS and desktop (macOS, Windows, Linux) have their platform setup in place but are deferred: not yet built or verified on a device.
 
-**v1 scope:** attachments and Android Auto/CarPlay are out of scope. Reports are redesigned from scratch (roadmap phase R).
+**Decisions to keep:**
+- No in-place upgrade from the Kotlin app: the Flutter app has its own applicationId `com.davideccia.myvehicles` and installs side by side; users move data with backup (Kotlin) → restore (Flutter). drift starts at `schemaVersion = 1` with the v6 table layout; on desktop the DB lives in the app support directory.
+- Deliberate deviations from Kotlin, each covered by a test: service types can't be deleted while services or reminders use them; prices, liters and amounts must be > 0 and the vehicle year within 1886..current year + 1; edits still skip the odometer check (parity); editing the backup URL or API key resets every backup state.
+- Brand palette always (no dynamic colour); charts with `fl_chart`; backup API key stored in `shared_preferences`.
 
-**Platforms:** the app targets every Flutter platform, mobile first. Android ships first, then iOS, desktop and web, so shared code and packages stay portable (`docs/05-platform-build.md` §1.7).
+**Out of scope:** attachments and Android Auto/CarPlay.
+
+**Platforms:** the app targets every Flutter platform, mobile first, so shared code and packages stay portable.
 
 ## Commands
 
@@ -26,16 +29,15 @@ dart run build_runner build   # after editing drift tables/DAO annotations (the 
 
 ## Conventions that are easy to get wrong
 
-- Material comes from the decoupled `material_ui` package: import `package:material_ui/material_ui.dart`, as `lib/main.dart` does. Before adding a package, check it is built on `material_ui` (no Material types from `package:flutter/material.dart` in its API: they are distinct classes, e.g. a second `Theme`). `go_router` does so from 18.0. Known harmless cases: `provider`'s dependency `nested` imports `flutter/material.dart` internally but exposes no Material types; `fl_chart` (reports charts) imports it `show Theme` only in `CandlestickChart`, which the app doesn't use, and exposes no Material types (`docs/07-design-system.md` §11.9).
+- Material comes from the decoupled `material_ui` package: import `package:material_ui/material_ui.dart`, as `lib/main.dart` does. Before adding a package, check it is built on `material_ui` (no Material types from `package:flutter/material.dart` in its API: they are distinct classes, e.g. a second `Theme`). `go_router` does so from 18.0. Known harmless cases: `provider`'s dependency `nested` imports `flutter/material.dart` internally but exposes no Material types; `fl_chart` (reports charts) imports it `show Theme` only in `CandlestickChart`, which the app doesn't use, and exposes no Material types.
 - The DB layout mirrors the Kotlin Room schema v6 exactly (table/column names, enum names stored as `PETROL`/`DIESEL`/`LITERS`, dates as **epoch-day** integers built in UTC). Backup JSON is snake_case rows of these tables and the server checks schema version `"6"`, so a rename breaks restore compatibility.
 - Integrity is app-enforced: there are no DB foreign keys or cascades. A vehicle can't be deleted while refuels, services or reminders reference it.
 - Italian is the default locale (template ARB); English is the second. Prices are always `€`, dates always `dd/MM/yyyy`.
-- **Same features, Flutter best practices for everything else**: every Kotlin feature must exist (checklist at the end of `docs/00-roadmap.md`) and stored data stays compatible. Architecture, structure, naming, packages and visual design follow Flutter/Dart best practices and the per-step skills, not the Kotlin code; where a doc prescribes a Kotlin-shaped implementation, the best practice wins. The look comes from `docs/07-design-system.md` (roadmap Step 4.0). For UI work, load the `ui-ux-pro-max` skill.
-- Architecture: see the section below; it wins over the structure, file paths and wiring suggested in `docs/01`–`05`.
+- **Same features, Flutter best practices for everything else**: every Kotlin feature must exist and stored data stays compatible. Architecture, structure, naming, packages and visual design follow Flutter/Dart best practices, not the Kotlin code. The look is defined by the theme tokens in `lib/ui/core/themes/` and the shared widgets in `lib/ui/core/widgets/`; reuse them. For UI work, load the `ui-ux-pro-max` skill.
 
 ## Architecture
 
-Official Flutter architecture guide, as in its `compass_app` sample (skill `flutter-apply-architecture-best-practices`). Decided in roadmap Step 0.1.
+Official Flutter architecture guide, as in its `compass_app` sample (skill `flutter-apply-architecture-best-practices`).
 
 - **Layers**: UI (views + ViewModels) → domain (models, optional use cases) → data (repositories + services). Each layer uses only the one below it; views reach data only through their ViewModel.
 - **ViewModels** extend `ChangeNotifier`, take repositories/use cases by constructor, hold no `BuildContext`, and expose immutable state plus a `Command0`/`Command1` (`lib/utils/command.dart`) per user action. Views rebuild with `ListenableBuilder`. A ViewModel cancels its stream subscriptions in `dispose()`.
@@ -56,9 +58,9 @@ Official Flutter architecture guide, as in its `compass_app` sample (skill `flut
   lib/ui/core/themes/ core/widgets/  shared theme and widgets
   lib/ui/<feature>/view_models/ views/   vehicles, refuels, services, service_types, reminders, reports, settings, shell
   ```
-- **Portability** (every platform, `docs/05` §1.7): `lib/domain` is pure Dart; `lib/domain` and `lib/ui` stay free of `dart:io`. Platform-specific code sits behind an interface in `lib/data/services`, picked with `kIsWeb` / `defaultTargetPlatform`.
+- **Portability** (every platform): `lib/domain` is pure Dart; `lib/domain` and `lib/ui` stay free of `dart:io`. Platform-specific code sits behind an interface in `lib/data/services`, picked with `kIsWeb` / `defaultTargetPlatform`.
 - **Guard**: `test/architecture_test.dart` fails on any import that breaks these layer, portability or `material_ui` rules; when a rule here changes, change it there too.
 
 ## Skills
 
-Dart/Flutter skills live in `.agents/skills/` (mirrored in `.claude/skills/`, pinned by `skills-lock.json`). The roadmap maps them to steps.
+Dart/Flutter skills live in `.agents/skills/` (mirrored in `.claude/skills/`, pinned by `skills-lock.json`).

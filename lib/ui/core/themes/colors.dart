@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Brand colours and the two hand-tuned [ColorScheme]s of
-/// `docs/07-design-system.md` §2.
 ///
-/// Brand palette always, on every platform (decision D7): no dynamic colour
+/// Brand palette always, on every platform: no dynamic colour
 /// and no `ColorScheme.fromSeed`. Every role is set explicitly so no role
 /// falls back to another one.
 abstract final class AppColors {
@@ -17,7 +16,7 @@ abstract final class AppColors {
   /// text or a thin graphic on light surfaces (1.9:1 on cream).
   static const amber = Color(0xFFF2A93B);
 
-  /// Light scheme (§2.2).
+  /// Light scheme.
   static const light = ColorScheme(
     brightness: Brightness.light,
     primary: ink,
@@ -70,7 +69,7 @@ abstract final class AppColors {
     surfaceTint: Color(0x00000000),
   );
 
-  /// Dark scheme (§2.3). Fixed roles are the same as in [light].
+  /// Dark scheme. Fixed roles are the same as in [light].
   static const dark = ColorScheme(
     brightness: Brightness.dark,
     primary: Color(0xFFBBC8D0),

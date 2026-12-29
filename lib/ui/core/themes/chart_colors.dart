@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/fuel_type.dart';
 import 'colors.dart';
 
-/// Series and chart-chrome colours for the Reports charts and bars
-/// (`docs/07-design-system.md` §11.4).
+/// Series and chart-chrome colours for the Reports charts and bars.
 ///
 /// Two series hues only, validated against the card surface
 /// (`surfaceContainerLow`) in both modes. Colour follows the entity, never

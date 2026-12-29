@@ -1,6 +1,6 @@
 import '../../domain/models/report_data.dart';
 
-/// The rows the Reports tab aggregates (`docs/06-reports.md` §3.1).
+/// The rows the Reports tab aggregates.
 abstract class ReportsRepository {
   /// Every vehicle, refuel, service, service type and reminder as one
   /// [ReportData] snapshot; re-emits whenever any of them changes.

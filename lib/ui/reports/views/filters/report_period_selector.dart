@@ -12,7 +12,7 @@ import '../report_icons.dart';
 import 'period_button.dart';
 import 'report_period_labels.dart';
 
-/// The Reports period filter (`docs/07-design-system.md` §11.1): a
+/// The Reports period filter: a
 /// [PeriodButton] that opens the period picker, a modal bottom sheet on
 /// compact windows and a menu under the button from 600dp.
 ///
@@ -57,7 +57,7 @@ class ReportPeriodSelector extends StatefulWidget {
   State<ReportPeriodSelector> createState() => _ReportPeriodSelectorState();
 }
 
-/// The minimum height of a picker row (§11.1).
+/// The minimum height of a picker row.
 const double _optionMinHeight = 56;
 
 /// What the user chose in the picker.

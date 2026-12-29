@@ -14,7 +14,7 @@ import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 import '../widgets/series_keys.dart';
 
-/// Spesa (`docs/06-reports.md` §4.1, `docs/07-design-system.md` §11.2):
+/// Spesa:
 /// the period total as the screen's hero figure, a thin segmented bar fuel
 /// vs services, two legend rows (swatch · name · count · amount · share)
 /// and, with all vehicles, "Per veicolo" meter rows stacked fuel +

@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 
-/// How a [ConfirmDialog] draws its confirm button
-/// (`docs/07-design-system.md` §6.9).
+/// How a [ConfirmDialog] draws its confirm button.
 enum ConfirmStyle {
   /// A `TextButton` in the `error` colour (Elimina, Reimposta).
   destructiveText,

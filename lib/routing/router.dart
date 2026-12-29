@@ -19,8 +19,8 @@ import '../ui/vehicles/view_models/vehicles_view_model.dart';
 import '../ui/vehicles/views/vehicles_screen.dart';
 import 'routes.dart';
 
-/// Builds the app router: five tab branches in an [AdaptiveShell]
-/// (`docs/04-ui.md` §1), branch `i` = `AppDestination.values[i]`.
+/// Builds the app router: five tab branches in an [AdaptiveShell], branch `i` =
+/// `AppDestination.values[i]`.
 ///
 /// Tipologie and Promemoria are child routes of the Manutenzioni branch, so
 /// the navigation bar/rail stays visible on them and back returns to

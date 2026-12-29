@@ -16,13 +16,13 @@ import '../view_models/settings_view_model.dart';
 import 'backup_section.dart';
 import 'seed_confirm_dialog.dart';
 
-/// The Impostazioni tab (`docs/04-ui.md` §2.7, `docs/07-design-system.md`
-/// §6.11): language, theme, the backup section and the version footer.
+/// The Impostazioni tab: language, theme, the backup section and the version
+/// footer.
 ///
 /// Tapping the title 5 times opens the demo-data dialog (a hidden gesture,
 /// not a control). One column on compact and medium (centred, max
 /// [AppContentWidth.medium]); from expanded, two columns: Lingua + Tema +
-/// footer | Backup (§7), max [AppContentWidth.twoColumn]. No primary
+/// footer | Backup, max [AppContentWidth.twoColumn]. No primary
 /// action. A setting that cannot be stored is reported in a snackbar.
 class SettingsScreen extends StatefulWidget {
   /// Creates the Impostazioni screen over [viewModel].

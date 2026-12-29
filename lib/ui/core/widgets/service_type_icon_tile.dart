@@ -4,7 +4,7 @@ import '../service_icons.dart';
 import '../themes/dimens.dart';
 
 /// The 40dp rounded tile with a service type's icon that leads service,
-/// service type and reminder cards (`docs/07-design-system.md` §6.2):
+/// service type and reminder cards:
 /// `secondaryContainer` fill, `onSecondaryContainer` glyph, radius 12.
 ///
 /// Unknown or missing keys show the default `build` icon.

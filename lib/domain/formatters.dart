@@ -28,7 +28,7 @@ String formatDate(DateTime date) {
 /// locale's thousands separator, e.g. `48.210 km` in Italian and
 /// `48,210 km` in English.
 ///
-/// The report formats (`docs/06-reports.md` §3.5) group thousands, also
+/// The report formats group thousands, also
 /// with only four digits (`€1.712,40`, `4.920 km`): ICU's "minimum grouping
 /// digits = 2" rule of `it` is not applied.
 ///
@@ -92,7 +92,7 @@ final class Formatters {
   /// A unit price in euro with three fraction digits, e.g. `€1,850`.
   String moneyUnit(num value) => '$currencySymbol${decimal3(value)}';
 
-  // Report formats (`docs/06-reports.md` §3.5): grouped thousands.
+  // Report formats: grouped thousands.
 
   /// An amount in euro with two fraction digits and thousands grouping,
   /// e.g. `€6.819,92` (`€6,819.92` in English): report totals.

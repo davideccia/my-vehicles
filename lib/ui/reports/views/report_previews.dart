@@ -1,5 +1,4 @@
-/// Widget Previewer entries for the Reports building blocks
-/// (`docs/07-design-system.md` §11), with sample data.
+/// Widget Previewer entries for the Reports building blocks, with sample data.
 library;
 
 import 'package:material_ui/material_ui.dart';

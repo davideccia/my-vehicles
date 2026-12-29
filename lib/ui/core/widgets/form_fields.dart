@@ -1,5 +1,5 @@
-/// Text, number and date fields of the entity forms
-/// (`docs/07-design-system.md` §6.6), used inside an `AdaptiveFormScaffold`.
+/// Text, number and date fields of the entity forms, used inside an
+/// `AdaptiveFormScaffold`.
 ///
 /// The fields hold no validation: the form passes the text of its
 /// validator's errors as [FormTextField.errorText] (see [fieldErrorText]).

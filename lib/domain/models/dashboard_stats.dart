@@ -1,5 +1,4 @@
-/// The row counts of the remote backup, per table (`GET /dashboard/stats`,
-/// `docs/03-backup-settings-i18n.md` §1.2).
+/// The row counts of the remote backup, per table (`GET /dashboard/stats`).
 class const DashboardStats({
   /// Backed-up vehicles.
   required final int vehicles,

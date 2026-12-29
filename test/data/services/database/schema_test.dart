@@ -1,4 +1,4 @@
-// Guards the v6 layout of the Kotlin app (docs/01-data-layer.md §1.1): table
+// Guards the v6 layout of the Kotlin app: table
 // and column names are the keys of the backup JSON, so any drift change that
 // renames, retypes or drops one must fail here.
 import 'package:drift/drift.dart';

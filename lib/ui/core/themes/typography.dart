@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Type scale of `docs/07-design-system.md` §3: Space Grotesk, weight 500
+/// Type scale: Space Grotesk, weight 500
 /// for every M3 role, 600 only for the key figures in [AppTextStyles].
 ///
 /// The bundled font is the variable `SpaceGrotesk-var.ttf` (default instance
@@ -33,7 +33,7 @@ abstract final class AppTypography {
         letterSpacing: tracking,
       );
 
-  /// The M3 [TextTheme] (§3.2), without colours: [ThemeData] merges it onto
+  /// The M3 [TextTheme], without colours: [ThemeData] merges it onto
   /// the brightness-aware default so colours come from the scheme.
   static final TextTheme textTheme = TextTheme(
     displayLarge: _style(57, 64, -0.5),
@@ -53,8 +53,7 @@ abstract final class AppTypography {
     labelSmall: _style(11, 16, 0.5),
   );
 
-  /// `NavigationBar`/`NavigationRail` labels: `labelSmall` with tracking 0
-  /// (§3.2, §7).
+  /// `NavigationBar`/`NavigationRail` labels: `labelSmall` with tracking 0.
   static final TextStyle navigationLabel = _style(11, 16, 0);
 
   static TextStyle _figure(TextStyle base) => base.copyWith(
@@ -63,7 +62,7 @@ abstract final class AppTypography {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
-  /// Key figure styles (§3.2, §3.3), see [AppTextStyles].
+  /// Key figure styles, see [AppTextStyles].
   static final TextStyle _figureLarge = _figure(textTheme.displaySmall!);
   static final TextStyle _figureMedium = _figure(textTheme.titleMedium!);
   static final TextStyle _figureSmall = _figure(textTheme.titleSmall!);
@@ -74,15 +73,14 @@ abstract final class AppTypography {
 }
 
 /// Figure styles: weight 600 with tabular figures (OpenType `tnum`), for the
-/// amounts, stat values and distances users scan and compare
-/// (`docs/07-design-system.md` §3.2–3.3). They carry no colour, so a `Text`
-/// inherits it from the surrounding `DefaultTextStyle`.
+/// amounts, stat values and distances users scan and compare. They carry no
+/// colour, so a `Text` inherits it from the surrounding `DefaultTextStyle`.
 abstract final class AppTextStyles {
   /// Reports hero figure (36/44).
   static TextStyle get figureLarge => AppTypography._figureLarge;
 
   /// Reports hero total (36/44) with **proportional** figures: tabular
-  /// digits look loose at display size (`docs/07-design-system.md` §11.6).
+  /// digits look loose at display size.
   static TextStyle get figureHero => AppTypography._figureHero;
 
   /// Reports section key figure (24/32), e.g. `11.237 km`, `15,38 km/L`.

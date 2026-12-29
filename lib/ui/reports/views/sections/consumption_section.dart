@@ -19,8 +19,7 @@ import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 import '../widgets/series_keys.dart';
 
-/// Consumo (`docs/06-reports.md` §4.5, `docs/07-design-system.md` §11.2,
-/// §11.6): real consumption, km per unit first and bigger, units per 100 km
+/// Consumo: real consumption, km per unit first and bigger, units per 100 km
 /// smaller and muted, with how it was measured (full-to-full segments, or
 /// the "Stimato" chip and the refuel pairs).
 ///

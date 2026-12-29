@@ -42,7 +42,7 @@ void main() {
         },
       );
 
-      test('component themes follow §6/§9', () {
+      test('component themes follow the design system', () {
         expect(theme.cardTheme.color, scheme.surfaceContainerLow);
         expect(theme.cardTheme.elevation, 0);
         expect(
@@ -198,7 +198,7 @@ void main() {
     expect(a.series, [a.series1, a.series2]);
   });
 
-  test('ChartColors match the approved palette (07 §11.4)', () {
+  test('ChartColors match the approved palette', () {
     expect(ChartColors.light.series1, const Color(0xFF2F6FA8));
     expect(ChartColors.light.series2, const Color(0xFFC4622D));
     expect(ChartColors.dark.series1, const Color(0xFF5D9BD6));

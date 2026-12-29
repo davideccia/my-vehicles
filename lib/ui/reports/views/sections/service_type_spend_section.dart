@@ -11,8 +11,7 @@ import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
-/// Spesa per tipo (`docs/06-reports.md` §4.8, `docs/07-design-system.md`
-/// §11.2): a ranked meter list, largest first, one row per service type
+/// Spesa per tipo: a ranked meter list, largest first, one row per service type
 /// (type · share % · amount) with a bar in the services colour on a scale
 /// shared by every row. A type id without a type row shows Tipo
 /// sconosciuto.

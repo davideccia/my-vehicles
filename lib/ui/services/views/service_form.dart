@@ -37,7 +37,7 @@ Future<VehicleService?> showServiceForm(
   ),
 );
 
-/// The service form (`docs/04-ui.md` §3.3): vehicle, service type (with its
+/// The service form: vehicle, service type (with its
 /// icon), date (today by default), amount, odometer, and optional place and
 /// notes.
 ///

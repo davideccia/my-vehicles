@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dark-mode brand colours for the native launch (docs/07-design-system.md §8). -->
+<!-- Dark-mode brand colours for the native launch. -->
 <resources>
     <!-- Splash background: Ink in dark. -->
     <color name="splash_background">#1E2A30</color>

@@ -11,11 +11,10 @@ part 'vehicle_service_dao.g.dart';
 
 /// The latest service per (vehicle, service type).
 ///
-/// "Latest" is the reports' chronological order (`docs/06-reports.md`
-/// §3.2): date, then odometer (a null one lowest), then id. So the
-/// Reminders screen and the Reports reminders summary agree on same-day
-/// services; the Kotlin DAO's bare-column GROUP BY picked one arbitrarily.
-/// A null odometer is reported as 0.
+/// "Latest" is the reports' chronological order: date, then odometer (a null
+/// one lowest), then id. So the Reminders screen and the Reports reminders
+/// summary agree on same-day services; the Kotlin DAO's bare-column GROUP BY
+/// picked one arbitrarily. A null odometer is reported as 0.
 const String _lastServiceSql = '''
 SELECT vs.vehicle_id AS vehicleId,
        vs.vehicle_service_type_id AS vehicleServiceTypeId,
@@ -74,8 +73,7 @@ class VehicleServiceDao extends DatabaseAccessor<AppDatabase>
   /// Every service, unpaged, ordered `vehicle_id, date, odometer, id`
   /// (a null odometer first); re-emits on every change to the table.
   ///
-  /// The reports read these rows and aggregate them in Dart
-  /// (`docs/06-reports.md` §3.1).
+  /// The reports read these rows and aggregate them in Dart.
   Stream<List<VehicleServiceRow>> watchAllChronological() =>
       (select(vehicleServices)..orderBy([
             (s) => OrderingTerm.asc(s.vehicleId),
@@ -93,7 +91,7 @@ class VehicleServiceDao extends DatabaseAccessor<AppDatabase>
   ).map((row) => row.read<int>('count')).getSingle();
 
   /// The number of services of service type [typeId] (guards service-type
-  /// deletion, roadmap D4).
+  /// deletion).
   Future<int> countByServiceTypeId(String typeId) {
     final count = vehicleServices.id.count();
     final query = selectOnly(vehicleServices)

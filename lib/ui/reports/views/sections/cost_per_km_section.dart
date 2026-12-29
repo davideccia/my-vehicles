@@ -12,8 +12,7 @@ import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
-/// Costo per km (`docs/06-reports.md` §4.4, `docs/07-design-system.md`
-/// §11.2): two stat tiles, "Solo carburante" and "Carburante +
+/// Costo per km: two stat tiles, "Solo carburante" and "Carburante +
 /// manutenzioni" (`€0,112/km`).
 ///
 /// A single vehicle ([allVehicles] false) adds the basis line "Su 11.237
@@ -22,7 +21,7 @@ import '../widgets/report_section_card.dart';
 /// (running €/km desc, undefined last): an undefined row shows its reason
 /// as subtitle and "–" as value, and the tiles show "–" when no vehicle has
 /// usable km. Insufficient (a single vehicle) shows "–" in both tiles and
-/// the reason line under them (§11.6).
+/// the reason line under them.
 class CostPerKmSection extends StatelessWidget {
   /// Creates the section for [costPerKm].
   const CostPerKmSection({

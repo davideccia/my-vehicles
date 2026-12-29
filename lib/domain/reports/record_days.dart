@@ -7,7 +7,7 @@ import '../models/report_data.dart';
 /// The epoch day of the earliest refuel or service in [data], of any
 /// vehicle; null when there is none.
 ///
-/// The custom range picker starts here (`docs/07-design-system.md` §11.1),
+/// The custom range picker starts here,
 /// whatever vehicle is selected.
 int? firstRecordDay(ReportData data) {
   int? first;

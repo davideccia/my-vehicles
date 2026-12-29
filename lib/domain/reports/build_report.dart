@@ -1,5 +1,4 @@
-/// The reports facade: one call computes every section
-/// (`docs/06-reports.md` §4).
+/// The reports facade: one call computes every section.
 library;
 
 import '../models/report.dart';

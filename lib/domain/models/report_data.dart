@@ -4,7 +4,7 @@ import 'vehicle_service.dart';
 import 'vehicle_service_reminder.dart';
 import 'vehicle_service_type.dart';
 
-/// One snapshot of every row the reports read (`docs/06-reports.md` §3.1).
+/// One snapshot of every row the reports read.
 ///
 /// Unfiltered and in no guaranteed order: the report calculations filter
 /// and sort it themselves.

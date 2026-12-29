@@ -16,8 +16,7 @@ import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 import '../widgets/series_keys.dart';
 
-/// Prezzo del carburante (`docs/06-reports.md` §4.6,
-/// `docs/07-design-system.md` §11.2, §11.4): one row per fuel group (name,
+/// Prezzo del carburante: one row per fuel group (name,
 /// price range, refuel count, volume-weighted average per unit), then the
 /// average price per bucket of [buckets], one line per group, swappable for
 /// its table; with fewer than 2 buckets a note replaces the chart.
@@ -159,7 +158,8 @@ class _Groups extends StatelessWidget {
         TrendLineChart(
           buckets: chartBuckets,
           series: series,
-          // One unit exists today (FuelUnit.liters); each group carries its own.
+          // One unit exists today (FuelUnit.liters); each group carries its
+          // own.
           formatValue: (v) =>
               f.pricePerUnit(v, groups.first.fuelUnit.physicalUnit),
           formatTick: f.money,

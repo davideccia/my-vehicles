@@ -8,8 +8,8 @@ import '../../../domain/models/backup_error.dart';
 import '../../../utils/result.dart';
 import 'backup_api_models.dart';
 
-/// The HTTP client of the self-hosted backup agent
-/// (`docs/03-backup-settings-i18n.md` §1), over an injected [http.Client].
+/// The HTTP client of the self-hosted backup agent, over an injected
+/// [http.Client].
 ///
 /// Stateless: every call takes the [BackupEndpoint] read at call time. The
 /// base URL gets a trailing `/` and the paths are resolved against it, so a
@@ -17,7 +17,7 @@ import 'backup_api_models.dart';
 /// `x-api-key` header; GETs send the schema version as `?version=`, POSTs
 /// as the body's `version` field.
 ///
-/// Failures (§1.4), as the error of the returned [Result]:
+/// Failures, as the error of the returned [Result]:
 /// - 409 → [BackupVersionMismatch]; any other status outside 2xx →
 ///   [BackupServerError] with the code;
 /// - a 2xx with an empty (or `null`) body → [BackupEmptyResponse];

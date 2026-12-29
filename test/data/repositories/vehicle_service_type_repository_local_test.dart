@@ -1,5 +1,5 @@
 // Port of the Kotlin VehicleServiceTypeRepositoryTest, plus the delete guard
-// that deliberately deviates from the Kotlin app (roadmap D4).
+// that deliberately deviates from the Kotlin app.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/repositories/vehicle_service_type_repository_local.dart';
@@ -71,7 +71,7 @@ void main() {
     );
   });
 
-  group('D4 deviation: delete is guarded (Kotlin deletes unconditionally)', () {
+  group('Deviation: delete is guarded (Kotlin deletes unconditionally)', () {
     late VehicleServiceType type;
 
     Future<void> addService() => db.vehicleServiceDao.insert(
@@ -101,28 +101,28 @@ void main() {
 
     setUp(() async => type = okValue(await repo.add(_type)));
 
-    test('D4 deviation: a type used by a service is not deleted', () async {
+    test('Deviation: a type used by a service is not deleted', () async {
       await addService();
 
       expect(await deleteError(), isA<ServiceTypeHasServicesError>());
       expect(await repo.watchAll().first, [type]);
     });
 
-    test('D4 deviation: a type used by a reminder is not deleted', () async {
+    test('Deviation: a type used by a reminder is not deleted', () async {
       await addReminder();
 
       expect(await deleteError(), isA<ServiceTypeHasServiceRemindersError>());
       expect(await repo.watchAll().first, [type]);
     });
 
-    test('D4 deviation: services are reported before reminders', () async {
+    test('Deviation: services are reported before reminders', () async {
       await addService();
       await addReminder();
 
       expect(await deleteError(), isA<ServiceTypeHasServicesError>());
     });
 
-    test('D4 deviation: records of other types do not block', () async {
+    test('Deviation: records of other types do not block', () async {
       final other = okValue(await repo.add(_type.copyWith(label: 'Gomme')));
       await addService();
       await addReminder();

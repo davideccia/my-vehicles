@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Calls [onTriggered] every [taps]-th tap on [child], then starts counting
-/// again (`docs/04-ui.md` §2: the Settings title opens the demo-data dialog
+/// again (the Settings title opens the demo-data dialog
 /// after 5 taps).
 ///
 /// It is a hidden gesture, not a control: it adds no semantics, so screen

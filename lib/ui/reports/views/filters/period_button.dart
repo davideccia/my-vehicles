@@ -7,7 +7,7 @@ import '../../../core/themes/typography.dart';
 import '../report_icons.dart';
 import 'report_period_labels.dart';
 
-/// The period selector button (`docs/07-design-system.md` §11.1): an
+/// The period selector button: an
 /// outlined field-like button at least 56dp high, radius 12, with
 /// `date_range`, the [period]'s name over its resolved [bounds]
 /// (`dd/MM/yyyy – dd/MM/yyyy`, Nessun dato when null) and `expand_more`.

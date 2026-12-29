@@ -42,10 +42,9 @@ const List<_Refuel> _giuliaRefuels = [
 
 const List<int> _tankStatuses = [25, 50, 75, 100];
 
-/// Replaces all data in [db] with a demo data set (docs/01-data-layer.md
-/// §1.7): one "Tagliando" service type and two vehicles, each with a
-/// 10000 km reminder, 8 refuels over the two months before [now] and one
-/// service.
+/// Replaces all data in [db] with a demo data set: one "Tagliando" service type
+/// and two vehicles, each with a 10000 km reminder, 8 refuels over the two
+/// months before [now] and one service.
 ///
 /// Runs in one transaction. [now] defaults to the current local date and
 /// [random] (picking colours and tank levels) to a fresh [Random]; inject

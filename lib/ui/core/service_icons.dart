@@ -1,6 +1,6 @@
 /// The service-type icon registry.
 ///
-/// All icons are Material Symbols Rounded (`docs/07-design-system.md` §5).
+/// All icons are Material Symbols Rounded.
 /// They are `const` constants so release builds can tree-shake the icon
 /// font; never build an [IconData] from a code point at runtime.
 library;

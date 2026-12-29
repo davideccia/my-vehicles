@@ -125,7 +125,7 @@ class ReportRowList extends StatelessWidget {
   }
 }
 
-/// The body of a section Empty state (§11.7): one `bodyMedium
+/// The body of a section Empty state: one `bodyMedium
 /// onSurfaceVariant` line, e.g. "Nessun rifornimento nel periodo".
 class ReportEmptyLine extends StatelessWidget {
   /// Creates the line showing [text].

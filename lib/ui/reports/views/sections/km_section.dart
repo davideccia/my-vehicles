@@ -15,8 +15,7 @@ import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
-/// Km percorsi (`docs/06-reports.md` §4.3, `docs/07-design-system.md`
-/// §11.2): the km driven as a key figure with the km per month beside it.
+/// Km percorsi: the km driven as a key figure with the km per month beside it.
 ///
 /// For one vehicle a line says which readings the distance spans; with
 /// [allVehicles] a meter row per vehicle on a shared scale follows, and a

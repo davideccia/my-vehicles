@@ -34,17 +34,17 @@ import 'sections/spend_trend_section.dart';
 import 'widgets/report_labels.dart';
 import 'widgets/report_section_card.dart';
 
-/// The Report tab (`docs/07-design-system.md` §11).
+/// The Report tab.
 ///
 /// A medium app bar, then by state: a delayed spinner while loading, the
 /// error with Riprova, the no-vehicles empty state with Vai ai veicoli, or
-/// the filter block and the sections in their groups (§11.2). When the
+/// the filter block and the sections in their groups. When the
 /// period holds no refuel and no service in scope, one notice replaces
-/// the period-scoped sections (§11.7, C4).
+/// the period-scoped sections (C4).
 ///
 /// Below 840dp of content width the sections are one column (centred at
 /// 640 from medium, like the list screens); from 840 each group is laid
-/// out in pairs of columns, at most 1200 wide (§11.3).
+/// out in pairs of columns, at most 1200 wide.
 class ReportsScreen extends StatelessWidget {
   /// Creates the Report screen driven by [viewModel].
   const ReportsScreen({required this.viewModel, super.key});
@@ -168,7 +168,7 @@ class ReportsScreen extends StatelessWidget {
           inset,
           AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
         ),
-        // A filter change clears any chart selection (§11.5).
+        // A filter change clears any chart selection.
         sliver: ChartSelectionReset(
           resetKey: filter,
           child: SliverList.separated(
@@ -181,8 +181,8 @@ class ReportsScreen extends StatelessWidget {
     ];
   }
 
-  /// The groups and their sections in the §11.2 order, paired as in the
-  /// two-column layout (§11.3).
+  /// The groups and their sections in their display order, paired as in the
+  /// two-column layout.
   List<_Block> _blocks(
     BuildContext context,
     Report report, {
@@ -300,7 +300,7 @@ final class _Pair extends _Block {
 }
 
 /// The card shown instead of the period-scoped sections when the period
-/// holds no refuel and no service in scope (§11.7): the message, the
+/// holds no refuel and no service in scope: the message, the
 /// range · scope, and "Mostra tutto il periodo" unless already All time.
 class _NoDataNotice extends StatelessWidget {
   const _NoDataNotice({required this.viewModel});

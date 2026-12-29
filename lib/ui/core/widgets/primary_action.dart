@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/dimens.dart';
 
-/// The one primary action of a screen (usually "add"), as data
-/// (`docs/07-design-system.md` §6.5).
+/// The one primary action of a screen (usually "add"), as data.
 @immutable
 class PrimaryAction {
   /// Creates a primary action.
@@ -25,8 +24,7 @@ class PrimaryAction {
 }
 
 /// A screen's primary action button: a floating FAB on compact windows, the
-/// FAB in the navigation rail header on medium and wider windows
-/// (`docs/07-design-system.md` §6.5, §7).
+/// FAB in the navigation rail header on medium and wider windows.
 ///
 /// Put it in the screen's `Scaffold.floatingActionButton` and nothing else:
 ///

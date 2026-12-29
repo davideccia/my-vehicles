@@ -1,5 +1,4 @@
-/// The vehicle and service type selects shared by the record forms
-/// (`docs/07-design-system.md` §6.6).
+/// The vehicle and service type selects shared by the record forms.
 library;
 
 import 'package:material_ui/material_ui.dart';

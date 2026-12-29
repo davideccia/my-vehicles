@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// A full-width row with a label and a trailing switch where the whole row
-/// toggles (the refuel form's "Livello serbatoio", `docs/07-design-system.md`
-/// §6.3).
+/// toggles (the refuel form's "Livello serbatoio").
 ///
 /// A thin [SwitchListTile] with the form's insets: one tap target of at
 /// least 48dp, switch semantics with the label, and no reaction at all

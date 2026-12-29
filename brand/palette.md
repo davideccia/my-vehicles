@@ -32,7 +32,7 @@ dall'app Kotlin esistente (ink + crema + ambra).
 - Su Android 12+ il dynamic color ha la precedenza: il seed conta come fallback e
   come identità di brand (icona, store, marketing).
 - La palette UI completa (ruoli `primary/onSurface/surface/error/...`, light/dark)
-  si definisce in **Step 4.0** (`docs/07-design-system.md`); qui c'è solo il brand.
+  è in `lib/ui/core/themes/colors.dart`; qui c'è solo il brand.
 
 ## Stati semantici (promemoria/scadenze)
 

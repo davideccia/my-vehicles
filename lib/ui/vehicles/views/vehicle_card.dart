@@ -9,7 +9,7 @@ import '../../core/vehicle_colors.dart';
 import '../../core/widgets/record_card.dart';
 import '../../core/widgets/vehicle_avatar.dart';
 
-/// A vehicle's record card (`docs/07-design-system.md` §6.2): avatar in the
+/// A vehicle's record card: avatar in the
 /// vehicle colour, `Brand Model`, then plate tag · year · fuel type, and a
 /// stat strip with the current odometer (or `—`), the refuel count and the
 /// service count.

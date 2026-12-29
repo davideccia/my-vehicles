@@ -6,7 +6,7 @@ import '../../core/widgets/confirm_dialog.dart';
 
 /// Asks to confirm a restore from the backup server, which deletes and
 /// replaces every local record: title and confirm "Ripristina dati", cancel
-/// "Annulla" (`docs/03-backup-settings-i18n.md` §1.7).
+/// "Annulla".
 ///
 /// Pops `true` on confirm, `false` on Annulla, `null` when dismissed. The
 /// caller starts the restore after the dialog has closed.

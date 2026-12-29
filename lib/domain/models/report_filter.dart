@@ -1,6 +1,6 @@
 import 'report_period.dart';
 
-/// The Reports tab's filters (`docs/06-reports.md` §2): a vehicle (null
+/// The Reports tab's filters: a vehicle (null
 /// for all vehicles) and a period.
 class const ReportFilter({
   /// The selected vehicle's id, or null for all vehicles.

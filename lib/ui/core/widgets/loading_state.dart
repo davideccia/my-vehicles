@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../themes/dimens.dart';
 
-/// A progress indicator for a list that is loading
-/// (`docs/07-design-system.md` §6.7).
+/// A progress indicator for a list that is loading.
 ///
 /// Local DB streams are near-instant, so it shows nothing for [delay] and
 /// only then a [CircularProgressIndicator]; this avoids a spinner flash on

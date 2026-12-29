@@ -1,4 +1,4 @@
-/// Spend totals and spend over time (`docs/06-reports.md` §4.1, §4.2).
+/// Spend totals and spend over time.
 library;
 
 import '../epoch_day.dart';
@@ -7,7 +7,7 @@ import '../models/report_section.dart';
 import 'ordering.dart';
 import 'report_scope.dart';
 
-/// Fuel and service spend in the period (§4.1); €0 when there are no
+/// Fuel and service spend in the period; €0 when there are no
 /// records.
 SpendReport spendReport(ReportScope scope) {
   final byVehicle = <String, _Tally>{};
@@ -50,7 +50,7 @@ SpendReport spendReport(ReportScope scope) {
   );
 }
 
-/// Spend per chart bucket (§4.2); empty when there are no buckets.
+/// Spend per chart bucket; empty when there are no buckets.
 ReportSection<SpendTrend> spendTrend(ReportScope scope) {
   final plan = scope.buckets;
   if (plan.buckets.isEmpty) return const SectionEmpty();

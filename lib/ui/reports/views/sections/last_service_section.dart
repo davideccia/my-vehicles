@@ -11,8 +11,7 @@ import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
-/// Ultima manutenzione per tipo (`docs/06-reports.md` §4.9,
-/// `docs/07-design-system.md` §11.2): one row per service type with its
+/// Ultima manutenzione per tipo: one row per service type with its
 /// latest service, type icon · type over `date · km`, and how long ago at
 /// the end ("41 giorni fa" over "1.082 km fa"). The period does not apply.
 ///

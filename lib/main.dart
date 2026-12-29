@@ -14,7 +14,7 @@ import 'ui/core/view_models/app_view_model.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Draw behind transparent system bars (docs/07-design-system.md §7).
+  // Draw behind transparent system bars.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   // Created once for the app's lifetime, never on a rebuild.
   final router = buildRouter();

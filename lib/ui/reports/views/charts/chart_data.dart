@@ -1,7 +1,6 @@
 /// Plain inputs of the report charts (`SpendColumnsChart`, `TrendLineChart`):
 /// bucket labels, series and the y-axis scale. They hold no domain types
-/// beyond the bucket factory, so the chart package stays behind one seam
-/// (`docs/07-design-system.md` §11.9).
+/// beyond the bucket factory, so the chart package stays behind one seam.
 library;
 
 import 'dart:math' as math;
@@ -23,7 +22,7 @@ String chartTick(Formatters formatters, double value) =>
     ? formatters.count(value.round())
     : formatters.decimal1(value);
 
-/// One x-axis bucket: a calendar month or year (`06` §2.3).
+/// One x-axis bucket: a calendar month or year.
 @immutable
 class ChartBucket {
   /// Creates a bucket; build a report's buckets with [ChartBucket.listFor].
@@ -43,8 +42,7 @@ class ChartBucket {
   /// on each January when a monthly range crosses years.
   final String? yearLabel;
 
-  /// The chart buckets of [buckets], labelled in the locale of [formatters]
-  /// (`docs/07-design-system.md` §11.4).
+  /// The chart buckets of [buckets], labelled in the locale of [formatters].
   static List<ChartBucket> listFor(
     List<ReportBucket> buckets,
     BucketGranularity granularity,

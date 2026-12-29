@@ -1,5 +1,5 @@
-/// The backup section's state machines (`docs/03-backup-settings-i18n.md`
-/// §1.7), as immutable values held by `SettingsViewModel`.
+/// The backup section's state machines, as immutable values held by
+/// `SettingsViewModel`.
 ///
 /// Failures keep the [Exception] (usually a `BackupError`); the view turns
 /// it into a localized message.

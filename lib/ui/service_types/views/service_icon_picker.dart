@@ -6,8 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/service_icons.dart';
 import '../../core/themes/dimens.dart';
 
-/// The service-type icon picker (`docs/04-ui.md` §3.4,
-/// `docs/07-design-system.md` §6.6): an "Icona" caption, a search field and
+/// The service-type icon picker: an "Icona" caption, a search field and
 /// a grid of the [serviceIcons] in registry order.
 ///
 /// The search keeps the icons whose key contains the query, ignoring case

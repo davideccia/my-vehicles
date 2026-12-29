@@ -11,8 +11,7 @@ import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
-/// Spese più alte (`docs/06-reports.md` §4.10, `docs/07-design-system.md`
-/// §11.2–§11.3): the most expensive refuel, the highest price per litre
+/// Spese più alte: the most expensive refuel, the highest price per litre
 /// and the most expensive service, each with its date, vehicle and place
 /// (the service with its type). A missing record shows "–" and "Nessun
 /// record nel periodo".

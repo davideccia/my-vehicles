@@ -4,7 +4,7 @@ import 'package:my_vehicles/ui/core/widgets/content_layout.dart';
 
 void main() {
   group('ContentLayout.forWindow', () {
-    test('follows the window size classes of 07 §7', () {
+    test('follows the window size classes', () {
       final cases = {
         360.0: (double.infinity, 16.0, true),
         599.0: (double.infinity, 16.0, true),

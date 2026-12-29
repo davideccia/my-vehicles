@@ -1,5 +1,4 @@
-/// The rows one report reads, filtered by vehicle once
-/// (`docs/06-reports.md` §2.1, §3.1).
+/// The rows one report reads, filtered by vehicle once.
 library;
 
 import '../epoch_day.dart';

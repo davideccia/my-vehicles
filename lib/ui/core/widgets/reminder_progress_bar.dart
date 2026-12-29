@@ -6,8 +6,7 @@ import '../themes/dimens.dart';
 import '../themes/typography.dart';
 import 'reminder_status_chip.dart';
 
-/// A reminder's way towards its next service
-/// (`docs/07-design-system.md` §6.4): a linear bar filled to
+/// A reminder's way towards its next service: a linear bar filled to
 /// [ReminderProgress.progress] over "Mancano 1.460 km" / "Scaduto di
 /// 210 km" (weight 600, tabular) and "Ogni 15.000 km".
 ///

@@ -7,7 +7,7 @@ import 'models/vehicle_max_odometer.dart';
 import 'models/vehicle_service_reminder.dart';
 
 /// How close a reminder is to its next service; the Reminders screen and
-/// the reports reminders summary share it (`docs/06-reports.md` §4.11).
+/// the reports reminders summary share it.
 enum ReminderStatus {
   /// Less than [dueSoonThreshold] of the interval driven.
   ok,

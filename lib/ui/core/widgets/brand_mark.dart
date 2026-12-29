@@ -2,7 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The M-tornante brand symbol, tinted with the theme's `onSurface` (Ink on
-/// light, Cream on dark: the approved pairs, `docs/07-design-system.md` §8).
+/// light, Cream on dark: the approved pairs).
 ///
 /// The asset is `brand/kit/symbol/m-tornante-ink.svg` unchanged; the dashes
 /// are holes in the path, so the tint never redraws them. Decorative by
@@ -35,7 +35,7 @@ class BrandSymbol extends StatelessWidget {
 }
 
 /// The horizontal brand lockup (symbol + outlined wordmark), tinted with the
-/// theme's `onSurface` (`docs/07-design-system.md` §8).
+/// theme's `onSurface`.
 ///
 /// The asset is `brand/kit/lockups/lockup-horizontal-ink.svg` unchanged:
 /// never rebuild the lockup from live text.

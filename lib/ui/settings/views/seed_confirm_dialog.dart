@@ -5,9 +5,8 @@ import '../../core/l10n/l10n.dart';
 import '../../core/widgets/confirm_dialog.dart';
 
 /// Asks to confirm replacing every record with the demo data: "Reset dati
-/// demo", confirm "Reimposta" in `error`, cancel "Annulla"
-/// (`docs/04-ui.md` §3.6). Opened by the hidden 5-tap gesture on the
-/// Settings title (`SecretTapDetector`).
+/// demo", confirm "Reimposta" in `error`, cancel "Annulla". Opened by the
+/// hidden 5-tap gesture on the Settings title (`SecretTapDetector`).
 ///
 /// Pops `true` on Reimposta, `false` on Annulla, `null` when dismissed.
 class SeedConfirmDialog extends StatelessWidget {

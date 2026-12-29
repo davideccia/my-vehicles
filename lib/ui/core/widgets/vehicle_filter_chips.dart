@@ -10,7 +10,7 @@ import 'color_dot.dart';
 
 /// The "all vehicles / one vehicle" filter of the Refuels, Services and
 /// Reminders lists as a row of single-choice filter chips
-/// (`docs/07-design-system.md` §6.8, decision 4; the Kotlin vehicle
+/// (decision 4; the Kotlin vehicle
 /// `LabeledDropdown`).
 ///
 /// The first chip, "Tutti i veicoli", selects null; then one chip per

@@ -1,4 +1,4 @@
-/// Refuel habits (`docs/06-reports.md` §4.7).
+/// Refuel habits.
 library;
 
 import '../epoch_day.dart';

@@ -7,10 +7,10 @@ import '../vehicle_colors.dart';
 import 'color_dot.dart';
 
 /// A record's vehicle on one line: a [ColorDot] in its colour and its
-/// label, ellipsized (`docs/07-design-system.md` §6.2).
+/// label, ellipsized.
 ///
 /// A deleted vehicle ([vehicle] null) shows its raw [vehicleId] on the
-/// fallback colour `#4CAF50` (`docs/04-ui.md` §2).
+/// fallback colour `#4CAF50`.
 class VehicleNameLine extends StatelessWidget {
   /// Creates the line of [vehicle], whose id is [vehicleId].
   const VehicleNameLine({

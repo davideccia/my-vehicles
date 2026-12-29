@@ -67,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
           : getApplicationDocumentsDirectory,
     ),
     // Web only: both files sit in web/ and must match the locked sqlite3 and
-    // drift versions (docs/05-platform-build.md, Step 5.12).
+    // drift versions.
     web: DriftWebOptions(
       sqlite3Wasm: Uri.parse('sqlite3.wasm'),
       driftWorker: Uri.parse('drift_worker.js'),

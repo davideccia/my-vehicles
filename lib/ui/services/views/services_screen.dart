@@ -24,8 +24,7 @@ import '../view_models/services_view_model.dart';
 import 'service_card.dart';
 import 'service_form.dart';
 
-/// The Manutenzioni tab (`docs/04-ui.md` §2.3, `docs/07-design-system.md`
-/// §6.1, §6.2, §7).
+/// The Manutenzioni tab.
 ///
 /// Medium app bar; vehicle filter chips (the services filter, independent
 /// of the reminders one); Tipologie and Promemoria entry buttons, the
@@ -40,7 +39,7 @@ import 'service_form.dart';
 /// with `loadAllPages`, since both need the full set); without one they are
 /// left out.
 ///
-/// With no vehicle the list offers to add one (`07` §6.7); with no service
+/// With no vehicle the list offers to add one; with no service
 /// type it points to Tipologie, since a service needs both.
 class ServicesScreen extends StatefulWidget {
   /// Creates the Manutenzioni screen driven by [viewModel], with the
@@ -57,8 +56,7 @@ class ServicesScreen extends StatefulWidget {
   /// The reminders behind the overdue badge and the supporting pane.
   final RemindersViewModel? remindersViewModel;
 
-  /// The width of the reminders supporting pane
-  /// (`docs/07-design-system.md` §7).
+  /// The width of the reminders supporting pane.
   static const double paneWidth = 360;
 
   @override
@@ -294,13 +292,13 @@ enum _ListState {
     return vm.serviceTypes.isEmpty ? noServiceTypes : empty;
   }
 
-  /// The empty states carry their action themselves (`07` §6.5).
+  /// The empty states carry their action themselves.
   bool get showsFab => this == list || this == filteredEmpty;
 }
 
-/// The reminders summary beside the services list on expanded windows
-/// (`docs/07-design-system.md` §7): the overdue banner, the reminders most
-/// urgent first, and links to Promemoria and Tipologie.
+/// The reminders summary beside the services list on expanded windows: the
+/// overdue banner, the reminders most urgent first, and links to Promemoria and
+/// Tipologie.
 class _RemindersPane extends StatelessWidget {
   const _RemindersPane({required this.viewModel});
 

@@ -1,7 +1,7 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Reports glyphs (`docs/07-design-system.md` §11.1–§11.2): one per
+/// The Reports glyphs: one per
 /// section header plus the chart and filter controls. Rounded Material
 /// Symbols, like `AppIcons`.
 abstract final class ReportIcons {

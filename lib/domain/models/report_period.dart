@@ -1,4 +1,4 @@
-/// The time range a report covers (`docs/06-reports.md` §2.2).
+/// The time range a report covers.
 library;
 
 import '../epoch_day.dart';

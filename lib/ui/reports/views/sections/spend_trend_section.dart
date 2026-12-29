@@ -16,8 +16,7 @@ import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 import '../widgets/series_keys.dart';
 
-/// Andamento della spesa (`docs/06-reports.md` §4.2,
-/// `docs/07-design-system.md` §11.2, §11.4–§11.5): stacked columns fuel +
+/// Andamento della spesa: stacked columns fuel +
 /// services per bucket under a "Per mese" / "Per anno" caption and the
 /// legend, with a table toggle (session-only, kept by `ChartOrTable`).
 ///

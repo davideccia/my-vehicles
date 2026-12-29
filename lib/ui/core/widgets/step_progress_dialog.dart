@@ -5,9 +5,8 @@ import '../themes/dimens.dart';
 import 'status_step_row.dart';
 import 'step_progress.dart';
 
-/// The modal progress of a backup or restore (`docs/03-backup-settings-i18n.md`
-/// §1.7): one row per step, a single OK enabled only once [StepProgress]
-/// says the operation is finished.
+/// The modal progress of a backup or restore: one row per step, a single OK
+/// enabled only once [StepProgress] says the operation is finished.
 ///
 /// The barrier, back and `Esc` do not close it; OK pops it. The dialog is a
 /// pure view: it rebuilds when [listenable] notifies and reads the current

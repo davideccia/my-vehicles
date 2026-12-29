@@ -18,7 +18,7 @@ const backupAgentTables = [
 /// One request the [FakeBackupAgent] received.
 typedef FakeAgentRequest = ({String method, String path, String? apiKey});
 
-/// An in-memory backup agent (`docs/03-backup-settings-i18n.md` §1.2) on a
+/// An in-memory backup agent on a
 /// loopback [HttpServer] with an ephemeral port.
 ///
 /// - `GET /ping?version=`: version gate only (409), the key is not checked.

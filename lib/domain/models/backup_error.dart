@@ -1,5 +1,4 @@
-/// Why a call to the backup agent failed
-/// (`docs/03-backup-settings-i18n.md` §1.4).
+/// Why a call to the backup agent failed.
 ///
 /// Returned as the error of a `Result` by the backup repository; the UI
 /// maps each case to a localized message.

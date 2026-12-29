@@ -9,7 +9,7 @@ import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
 import 'chart_data.dart';
 
-/// Fixed geometry of the report charts (`docs/07-design-system.md` §11.4).
+/// Fixed geometry of the report charts.
 abstract final class ChartMetrics {
   /// Plot height plus the x-axis band at text scale 1.
   static const double height = 196;
@@ -59,7 +59,7 @@ class ChartTooltipRow {
   final String value;
 }
 
-/// The tooltip box of a chart (§11.5): `surfaceContainerHigh`, radius 8,
+/// The tooltip box of a chart: `surfaceContainerHigh`, radius 8,
 /// elevation 2, the full bucket label over one row per series.
 class ChartTooltip extends StatelessWidget {
   /// Creates a tooltip titled [title] with [rows].
@@ -134,7 +134,7 @@ typedef ChartPlotBuilder = Widget Function(
   double slotWidth,
 );
 
-/// The interactive frame both report charts share (§11.5, §11.8): the
+/// The interactive frame both report charts share: the
 /// plot, the x-axis band, one hit slot per bucket and the tooltip.
 ///
 /// Holds the selection. A bucket is selected by tap, hover or ←/→ while the
@@ -142,10 +142,10 @@ typedef ChartPlotBuilder = Widget Function(
 /// the enclosing scrollable or `Esc` clears it, and so does a change of
 /// [dataKey] or of the enclosing [ChartSelectionReset] key (a filter
 /// change). The tooltip sits above the plot, clamped inside the enclosing
-/// [ChartTooltipBounds] (the section card). Each slot spans the full chart height and
-/// is a `Semantics` button whose label reads every value of the bucket.
-/// The plot, axis and tooltip are excluded from semantics: the slots and
-/// the table view carry the values.
+/// [ChartTooltipBounds] (the section card). Each slot spans the full chart
+/// height and is a `Semantics` button whose label reads every value of the
+/// bucket. The plot, axis and tooltip are excluded from semantics: the slots
+/// and the table view carry the values.
 class ChartFrame extends StatefulWidget {
   /// Creates the frame for [buckets] (at least 2).
   const ChartFrame({
@@ -471,7 +471,7 @@ class _ChartFrameState extends State<ChartFrame> {
 
 /// Clears the selection of every [ChartFrame] below it when [resetKey]
 /// changes: the Report screen passes its filter, so changing a filter
-/// clears the selection even when the charted data stays the same (§11.5).
+/// clears the selection even when the charted data stays the same.
 class ChartSelectionReset extends InheritedWidget {
   /// Creates the scope for [resetKey].
   const ChartSelectionReset({
@@ -493,7 +493,7 @@ class ChartSelectionReset extends InheritedWidget {
       oldWidget.resetKey != resetKey;
 }
 
-/// The box a [ChartFrame] tooltip stays inside (§11.5): the section card
+/// The box a [ChartFrame] tooltip stays inside: the section card
 /// wraps its content in one. Without it the tooltip stays inside the
 /// chart itself.
 class ChartTooltipBounds extends SingleChildRenderObjectWidget {

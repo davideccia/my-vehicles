@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A filled circle in a vehicle's colour (`docs/07-design-system.md` §2.6).
+/// A filled circle in a vehicle's colour.
 ///
 /// Always drawn with a 1dp hairline ring in `onSurface` at 16% opacity so
 /// white and yellow vehicles stay visible on cream and on dark. When

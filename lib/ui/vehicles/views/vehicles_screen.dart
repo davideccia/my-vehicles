@@ -21,8 +21,7 @@ import 'vehicle_card.dart';
 import 'vehicle_error_message.dart';
 import 'vehicle_form.dart';
 
-/// The Veicoli tab (`docs/04-ui.md` §2.1, `docs/07-design-system.md` §6.2,
-/// §6.7, §7).
+/// The Veicoli tab.
 ///
 /// A paged list of [VehicleCard]s: a single column at the [ContentLayout]
 /// width on compact and medium windows, a grid of cards at most
@@ -41,8 +40,7 @@ class VehiclesScreen extends StatefulWidget {
   /// The screen's state and commands.
   final VehiclesViewModel viewModel;
 
-  /// The grid's maximum card width on expanded and wider windows
-  /// (`docs/07-design-system.md` §7).
+  /// The grid's maximum card width on expanded and wider windows.
   static const double gridMaxCardWidth = 420;
 
   @override

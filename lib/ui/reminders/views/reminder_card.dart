@@ -12,8 +12,7 @@ import '../../core/widgets/reminder_status_chip.dart';
 import '../../core/widgets/service_type_icon_tile.dart';
 import '../../core/widgets/vehicle_name_line.dart';
 
-/// One reminder in the Promemoria list (`docs/07-design-system.md` §6.4,
-/// `docs/04-ui.md` §2.5).
+/// One reminder in the Promemoria list.
 ///
 /// Type-icon tile, type label (the vehicle name when the type is gone) with
 /// the status chip, `ColorDot` + vehicle label with plate; the progress bar
@@ -91,10 +90,9 @@ class ReminderCard extends StatelessWidget {
   }
 }
 
-/// A reminder in the Manutenzioni supporting pane
-/// (`docs/07-design-system.md` §7): the [ReminderCard] header and progress
-/// bar without the menu or the last-service line; tapping it calls [onTap]
-/// (opens the Promemoria list).
+/// A reminder in the Manutenzioni supporting pane: the [ReminderCard] header
+/// and progress bar without the menu or the last-service line; tapping it calls
+/// [onTap] (opens the Promemoria list).
 class ReminderSummaryCard extends StatelessWidget {
   /// Creates the summary of [reminder] at [progress].
   const ReminderSummaryCard({

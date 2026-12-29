@@ -5,7 +5,7 @@ import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
 import '../report_icons.dart';
 
-/// The table view of a chart (`docs/07-design-system.md` §11.5): the text
+/// The table view of a chart: the text
 /// equivalent that makes tooltips never gate a value.
 ///
 /// First column the full bucket label (`marzo 2026`), one right-aligned
@@ -93,7 +93,7 @@ class ChartTable extends StatelessWidget {
 }
 
 /// The header button that swaps a chart for its [ChartTable] and back:
-/// `table_rows` "Mostra tabella" ↔ `bar_chart` "Mostra grafico" (§11.5).
+/// `table_rows` "Mostra tabella" ↔ `bar_chart` "Mostra grafico".
 class TableToggleButton extends StatelessWidget {
   /// Creates the toggle; [showingTable] is the card's current view.
   const TableToggleButton({
@@ -128,7 +128,7 @@ typedef ChartOrTableBuilder = Widget Function(
   Widget toggle,
 );
 
-/// Holds a chart card's chart/table choice for the session (§11.5): starts
+/// Holds a chart card's chart/table choice for the session: starts
 /// on the chart, and the toggle [builder] receives flips it.
 class ChartOrTable extends StatefulWidget {
   /// Creates the holder.

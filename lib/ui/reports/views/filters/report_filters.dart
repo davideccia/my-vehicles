@@ -6,7 +6,7 @@ import '../../../core/themes/dimens.dart';
 import '../../../core/widgets/vehicle_filter_chips.dart';
 import 'report_period_selector.dart';
 
-/// The Reports filter block (`docs/07-design-system.md` §11.1, §11.3): the
+/// The Reports filter block: the
 /// [ReportPeriodSelector] then the vehicle chips ("Tutti i veicoli" + one
 /// per vehicle, single selection).
 ///

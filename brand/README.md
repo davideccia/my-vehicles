@@ -4,8 +4,7 @@ Direzione scelta: **B — M-tornante**. La M di My Vehicles è una strada a torn
 con la mezzeria tratteggiata: un monogramma mnemonic che racconta movimento e cura
 senza disegnare auto/pompe/chiavi (i cliché del settore).
 
-Tutto il lavoro è isolato qui in `brand/`; nessun file dell'app è stato toccato.
-I file si porteranno nell'app in **Step 4.0** (`docs/07-design-system.md`).
+I segni usati dall'app sono copiati da qui in `assets/brand/` e nelle risorse Android.
 
 ## Contenuto
 
@@ -34,7 +33,7 @@ brand/
                               PNG 512/1024 delle varianti
 ```
 
-## Integrare nell'app (quando si arriva a Step 4.0 / build)
+## Integrare nell'app
 
 - **Android launcher**: copiare `kit/android/res/` in `android/app/src/main/res/`
   (drawable foreground/background/monochrome, `mipmap-anydpi-v26/ic_launcher*.xml`,
@@ -47,8 +46,8 @@ brand/
 - **Web/PWA**: copiare `kit/web/` (favicon, icone, manifest) e incollare
   `head-snippet.html` nel `<head>`.
 - **README/splash/marketing**: `kit/lockups/` (orizzontale/stacked, ink/white).
-- **Tema M3**: seed fallback consigliato `#F2A93B` (amber); palette UI completa da
-  definire in Step 4.0. Vedi `palette.md`.
+- **Tema M3**: seed fallback consigliato `#F2A93B` (amber); la palette UI completa è
+  in `lib/ui/core/themes/colors.dart`. Vedi `palette.md`.
 
 ## Riprodurre / modificare
 
@@ -82,7 +81,7 @@ Il font sorgente è `tools/fonts/SpaceGrotesk-var.ttf` (istanziato a peso 500).
   pubblico fare una ricerca trademark (banche dati + reverse image search).
 - **Font**: wordmark da **Space Grotesk** (licenza **OFL**, libero per loghi);
   outline costruiti, nessun `<text>` vivo nei file finali.
-- **Palette UI**: qui c'è solo il brand; ruoli M3 light/dark e tipografia UI si
-  decidono in Step 4.0 con l'utente.
+- **Palette UI**: qui c'è solo il brand; ruoli M3 light/dark e tipografia UI sono
+  in `lib/ui/core/themes/`.
 - I tratteggi spariscono sotto ~24 px: è voluto, per quello esiste la small cut.
 - `.venv/` è locale e non va committato (vedi `.gitignore`).

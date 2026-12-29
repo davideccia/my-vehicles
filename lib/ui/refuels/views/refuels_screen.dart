@@ -23,8 +23,8 @@ import '../view_models/refuels_view_model.dart';
 import 'refuel_card.dart';
 import 'refuel_form.dart';
 
-/// The Rifornimenti tab (`docs/04-ui.md` §2.2, `docs/07-design-system.md`
-/// §6–7): a vehicle filter over the paged refuel cards, newest first.
+/// The Rifornimenti tab: a vehicle filter over the paged refuel cards, newest
+/// first.
 ///
 /// Adding goes through `RefuelsViewModel.add`: the form stays open and shows
 /// the error under the odometer when it is below the vehicle's highest
@@ -32,8 +32,8 @@ import 'refuel_form.dart';
 /// A new refuel starts on the filtered vehicle. Delete failures show the
 /// generic error in a snackbar.
 ///
-/// The list is centred with the content width of the window class (`07`
-/// §7); the next page loads when the paging footer comes into view.
+/// The list is centred with the content width of the window class; the next
+/// page loads when the paging footer comes into view.
 class RefuelsScreen extends StatefulWidget {
   /// Creates the Rifornimenti screen driven by [viewModel].
   const RefuelsScreen({required this.viewModel, super.key});
@@ -195,7 +195,7 @@ enum _ListState {
     return vm.vehicleFilter == null ? empty : filteredEmpty;
   }
 
-  /// The empty states carry the add action themselves (`07` §6.5).
+  /// The empty states carry the add action themselves.
   bool get showsFab => this == list || this == filteredEmpty;
 
   /// The filter is hidden only where it can't filter anything.

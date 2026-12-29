@@ -1,4 +1,4 @@
-/// The values each report section exposes (`docs/06-reports.md` §4, §7).
+/// The values each report section exposes.
 ///
 /// Amounts are in euro and every value is unrounded: rounding happens only
 /// at display.
@@ -15,7 +15,7 @@ import 'vehicle_service.dart';
 import 'vehicle_service_reminder.dart';
 import 'vehicle_service_type.dart';
 
-/// The km a vehicle drove in a period (§3.3, §4.3).
+/// The km a vehicle drove in a period.
 class const KmDriven({
   /// The reading the distance starts from.
   required final OdometerReading start,
@@ -46,7 +46,7 @@ class const KmDriven({
       'KmDriven(km: $km, kmPerMonth: $kmPerMonth, start: $start, end: $end)';
 }
 
-/// How a consumption figure was measured (§4.5).
+/// How a consumption figure was measured.
 enum ConsumptionMethod {
   /// Between two full tanks: exact.
   fullToFull,
@@ -85,7 +85,7 @@ class const ConsumptionSample({
       'ConsumptionSample(endDate: $endDate, km: $km, liters: $liters)';
 }
 
-/// A vehicle's consumption over a period (§4.5).
+/// A vehicle's consumption over a period.
 class const Consumption({
   /// The km of the samples.
   required final int km,
@@ -122,7 +122,7 @@ class const Consumption({
       'sampleCount: $sampleCount)';
 }
 
-/// The size of a chart bucket (§2.3).
+/// The size of a chart bucket.
 enum BucketGranularity {
   /// One calendar month.
   month,
@@ -193,7 +193,7 @@ class const BucketPlan({
       'BucketPlan(granularity: $granularity, buckets: $buckets)';
 }
 
-// §4.1 Spend.
+// Spend.
 
 /// One vehicle's spend in the period.
 class const VehicleSpend({
@@ -216,7 +216,7 @@ class const VehicleSpend({
   double get total => fuel + services;
 }
 
-/// What was spent in the period, on fuel and on services (§4.1). Never
+/// What was spent in the period, on fuel and on services. Never
 /// empty: no records means €0.
 class const SpendReport({
   /// Σ refuel `total_price` in scope.
@@ -239,7 +239,7 @@ class const SpendReport({
   double get total => fuel + services;
 }
 
-// §4.2 Spending trend.
+// Spending trend.
 
 /// Fuel and service amounts in euro.
 class const SpendAmounts({
@@ -280,7 +280,7 @@ class const SpendTrendPoint({
   required final Map<String, SpendAmounts>? byVehicle,
 });
 
-/// Spend over time (§4.2).
+/// Spend over time.
 class const SpendTrend({
   /// Monthly or yearly buckets.
   required final BucketGranularity granularity,
@@ -289,7 +289,7 @@ class const SpendTrend({
   required final List<SpendTrendPoint> points,
 });
 
-// §4.3 Km driven.
+// Km driven.
 
 /// One vehicle's km in the period.
 class const VehicleKmRow({
@@ -300,7 +300,7 @@ class const VehicleKmRow({
   required final ReportSection<KmDriven> km,
 });
 
-/// How much was driven (§4.3).
+/// How much was driven.
 class const KmReport({
   /// One row per vehicle in scope (one for a single vehicle), defined km
   /// desc, then name; undefined km last.
@@ -313,7 +313,7 @@ class const KmReport({
   required final double? fleetKmPerMonth,
 });
 
-// §4.4 Cost per km.
+// Cost per km.
 
 /// Costs over a distance, for one vehicle or summed over the fleet.
 class const CostPerKm({
@@ -356,7 +356,7 @@ class const VehicleCostPerKmRow({
   required final ReportSection<CostPerKm> value,
 });
 
-/// What each km costs (§4.4).
+/// What each km costs.
 class const CostPerKmReport({
   /// Summed over the vehicles with km > 0 only; null when none has
   /// (All vehicles only: a single vehicle is then Insufficient).
@@ -371,7 +371,7 @@ class const CostPerKmReport({
   required final int excludedVehicleCount,
 });
 
-// §4.5 Consumption.
+// Consumption.
 
 /// One vehicle's consumption.
 class const VehicleConsumptionRow({
@@ -385,7 +385,7 @@ class const VehicleConsumptionRow({
   FuelUnit get unit => vehicle.fuelUnit;
 }
 
-/// Real consumption (§4.5). No fleet value.
+/// Real consumption. No fleet value.
 class const ConsumptionReport({
   /// One row per vehicle with refuels in the period, by name.
   required final List<VehicleConsumptionRow> rows,
@@ -395,7 +395,7 @@ class const ConsumptionReport({
   required final List<double?>? trend,
 });
 
-// §4.6 Fuel price.
+// Fuel price.
 
 /// The prices paid for one fuel type and unit.
 class const FuelPriceGroup({
@@ -427,7 +427,7 @@ class const FuelPriceGroup({
   double get avgPrice => totalPrice / liters;
 }
 
-// §4.7 Refuel habits.
+// Refuel habits.
 
 /// One vehicle's refuel habits in the period.
 class const VehicleRefuelHabits({
@@ -457,7 +457,7 @@ class const VehicleRefuelHabits({
   double get avgSpendPerRefuel => totalPrice / count;
 }
 
-/// Refuel habits (§4.7).
+/// Refuel habits.
 class const RefuelHabitsReport({
   /// One row per vehicle with refuels, count desc then name.
   required final List<VehicleRefuelHabits> rows,
@@ -476,7 +476,7 @@ class const RefuelHabitsReport({
   double get avgSpendPerRefuel => totalPrice / count;
 }
 
-// §4.8 Spend by service type.
+// Spend by service type.
 
 /// What was spent on one service type in the period.
 class const ServiceTypeSpend({
@@ -497,7 +497,7 @@ class const ServiceTypeSpend({
   required final double share,
 });
 
-// §4.9 Last service per type.
+// Last service per type.
 
 /// The latest service of one type on one vehicle.
 class const LastServiceRow({
@@ -518,7 +518,7 @@ class const LastServiceRow({
   required final int? kmSince,
 });
 
-// §4.10 Biggest expenses.
+// Biggest expenses.
 
 /// A refuel with its vehicle.
 class const RefuelExpense({
@@ -541,7 +541,7 @@ class const ServiceExpense({
   required final VehicleServiceType? type,
 });
 
-/// The biggest single expenses in the period (§4.10); each null when
+/// The biggest single expenses in the period; each null when
 /// there is no record of its kind.
 class const BiggestExpenses({
   /// The refuel with the highest `total_price`.
@@ -554,7 +554,7 @@ class const BiggestExpenses({
   required final ServiceExpense? topService,
 });
 
-// §4.11 Reminders summary.
+// Reminders summary.
 
 /// A reminder with its context and progress.
 class const ReminderWithProgress({
@@ -571,7 +571,7 @@ class const ReminderWithProgress({
   required final ReminderProgress progress,
 });
 
-/// Whether any maintenance is due (§4.11).
+/// Whether any maintenance is due.
 class const RemindersSummary({
   /// Reminders whose recommended odometer has been reached.
   required final int overdueCount,

@@ -1,5 +1,5 @@
 /// The shared shell of every entity form (vehicle, refuel, service, service
-/// type, reminder): `docs/07-design-system.md` §6.6, decision 6.
+/// type, reminder).
 ///
 /// ## How to build a form
 ///

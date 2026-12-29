@@ -1,4 +1,4 @@
-/// Km driven and cost per km (`docs/06-reports.md` §4.3, §4.4).
+/// Km driven and cost per km.
 library;
 
 import '../models/report_results.dart';
@@ -8,7 +8,7 @@ import 'odometer_readings.dart';
 import 'ordering.dart';
 import 'report_scope.dart';
 
-/// The km of every vehicle in scope, by vehicle id (§3.3), in
+/// The km of every vehicle in scope, by vehicle id, in
 /// `scope.vehicles` order.
 Map<String, ReportSection<KmDriven>> kmByVehicle(ReportScope scope) => {
   for (final v in scope.vehicles)
@@ -18,7 +18,7 @@ Map<String, ReportSection<KmDriven>> kmByVehicle(ReportScope scope) => {
     ),
 };
 
-/// Km driven (§4.3), from [kms] as [kmByVehicle] returns them.
+/// Km driven, from [kms] as [kmByVehicle] returns them.
 ///
 /// A single vehicle with undefined km is Insufficient with its reason;
 /// All vehicles always keep their rows, each undefined km with its reason,
@@ -65,7 +65,7 @@ ReportSection<KmReport> kmSection(
   );
 }
 
-/// Cost per km (§4.4), from [kms] as [kmByVehicle] returns them.
+/// Cost per km, from [kms] as [kmByVehicle] returns them.
 ///
 /// The fleet value adds up only vehicles with km > 0 (null when none
 /// has). A single vehicle without usable km is Insufficient with its

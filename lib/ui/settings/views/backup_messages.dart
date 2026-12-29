@@ -3,8 +3,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/widgets/step_progress.dart';
 import '../view_models/backup_states.dart';
 
-/// The localized message of a backup failure
-/// (`docs/03-backup-settings-i18n.md` §1.4).
+/// The localized message of a backup failure.
 String backupErrorMessage(AppLocalizations l10n, Exception error) =>
     switch (error) {
       BackupVersionMismatch() => l10n.errorBackupVersionMismatch,

@@ -4,7 +4,7 @@ import 'package:my_vehicles/domain/reports/consumption.dart';
 
 import 'report_fixtures.dart';
 
-/// F1 (docs/06-reports.md §6), vehicle A; listed out of order on purpose.
+/// F1, vehicle A; listed out of order on purpose.
 final _f1 = [
   refuel('r7', 'A', (2026, 3, 5), odometer: 11600, liters: 5, tankStatus: 100),
   refuel(

@@ -1,11 +1,10 @@
-/// The fixed icons of the app chrome, Material Symbols Rounded
-/// (`docs/07-design-system.md` §5).
+/// The fixed icons of the app chrome, Material Symbols Rounded.
 library;
 
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The fixed icons of the app chrome (`docs/07-design-system.md` §5).
+/// The fixed icons of the app chrome.
 abstract final class AppIcons {
   /// The Vehicles tab and the vehicle avatar glyph.
   static const IconData vehicles = Symbols.directions_car_rounded;

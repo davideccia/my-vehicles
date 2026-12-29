@@ -11,8 +11,7 @@ import '../../core/widgets/record_card.dart';
 import '../../core/widgets/service_type_icon_tile.dart';
 import '../../core/widgets/vehicle_name_line.dart';
 
-/// One service in the Manutenzioni list (`docs/07-design-system.md` §6.2,
-/// `docs/04-ui.md` §2.3).
+/// One service in the Manutenzioni list.
 ///
 /// Type-icon tile, type label (the vehicle name when the type is gone) over
 /// a `ColorDot` and the vehicle's short label; amount with the date under

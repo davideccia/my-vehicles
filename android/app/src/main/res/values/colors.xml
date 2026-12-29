@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brand colours for the native launch (docs/07-design-system.md §8).
+<!-- Brand colours for the native launch.
      values-night/colors.xml overrides them for the system dark mode. -->
 <resources>
     <!-- Splash background: Cream in light. -->
