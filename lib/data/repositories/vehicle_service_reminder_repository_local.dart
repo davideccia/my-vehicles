@@ -30,6 +30,12 @@ class VehicleServiceReminderRepositoryLocal
       .map((rows) => [for (final row in rows) reminderFromRow(row)]);
 
   @override
+  Stream<List<VehicleServiceReminder>> watchAll() => _db
+      .vehicleServiceReminderDao
+      .watchAll()
+      .map((rows) => [for (final row in rows) reminderFromRow(row)]);
+
+  @override
   Future<Result<VehicleServiceReminder>> add(VehicleServiceReminder reminder) {
     final stored = reminder.copyWith(id: _newId());
     return guarded(() async {

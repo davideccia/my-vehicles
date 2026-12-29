@@ -123,4 +123,18 @@ void main() {
     expect(await repo.watchPage(vehicleId: 'v2', limit: 7).first, hasLength(1));
     expect(await repo.watchPage(limit: 7).first, hasLength(4));
   });
+
+  test('watchAll emits every reminder of every vehicle, live', () async {
+    final emissions = expectLater(
+      repo.watchAll(),
+      emitsInOrder([isEmpty, emitsThrough(hasLength(2))]),
+    );
+    await pumpEventQueue();
+
+    final first = okValue(await repo.add(_reminder()));
+    final second = okValue(await repo.add(_reminder(vehicleId: 'v2')));
+
+    await emissions;
+    expect(await repo.watchAll().first, unorderedEquals([first, second]));
+  });
 }
