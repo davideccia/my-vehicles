@@ -6,8 +6,7 @@ import 'package:my_vehicles/l10n/app_localizations_en.dart';
 import 'package:my_vehicles/l10n/app_localizations_it.dart';
 import 'package:my_vehicles/ui/reports/views/charts/chart_data.dart';
 
-ReportBucket _month(int year, int month) =>
-    ReportBucket(year: year, month: month, from: 0, to: 0);
+import '../../report_fixtures.dart';
 
 void main() {
   setUpAll(() async {
@@ -18,7 +17,7 @@ void main() {
   group('ChartBucket.listFor', () {
     test('monthly buckets in one year have short labels and no year', () {
       final buckets = ChartBucket.listFor(
-        [_month(2026, 1), _month(2026, 2), _month(2026, 10)],
+        [monthBucket(2026, 1), monthBucket(2026, 2), monthBucket(2026, 10)],
         BucketGranularity.month,
         Formatters('it'),
       );
@@ -30,7 +29,12 @@ void main() {
     test('a monthly range crossing years prints the year under the first '
         'bucket and each January', () {
       final buckets = ChartBucket.listFor(
-        [_month(2025, 11), _month(2025, 12), _month(2026, 1), _month(2026, 2)],
+        [
+          monthBucket(2025, 11),
+          monthBucket(2025, 12),
+          monthBucket(2026, 1),
+          monthBucket(2026, 2),
+        ],
         BucketGranularity.month,
         Formatters('en'),
       );

@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/ui/core/themes/chart_colors.dart';
 import 'package:my_vehicles/ui/core/widgets/color_dot.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/meter_bars.dart';
 
 import '../../../core/widgets/widget_test_app.dart';
 
-const _fuel = Color(0xFF2F6FA8);
-const _services = Color(0xFFC4622D);
+final _fuel = ChartColors.light.series1;
+final _services = ChartColors.light.series2;
 
 /// The painted bar parts, left to right.
 List<Rect> _parts(WidgetTester tester, Color color) => [
@@ -26,10 +27,10 @@ void main() {
   testWidgets('MeterRow sizes its bar on the shared scale', (tester) async {
     await pumpInApp(
       tester,
-      const SizedBox(
+      SizedBox(
         width: 302,
         child: MeterRow(
-          leading: ColorDot(color: Color(0xFFFF0000)),
+          leading: const ColorDot(color: Color(0xFFFF0000)),
           label: 'Fiat Panda',
           value: '€500,00',
           segments: [
@@ -78,7 +79,7 @@ void main() {
   testWidgets('SegmentedBar splits the whole width with a gap', (tester) async {
     await pumpInApp(
       tester,
-      const SizedBox(
+      SizedBox(
         width: 202,
         child: SegmentedBar(
           segments: [
@@ -105,7 +106,7 @@ void main() {
   ) async {
     await pumpInApp(
       tester,
-      const SizedBox(
+      SizedBox(
         width: 100,
         child: SegmentedBar(
           segments: [
@@ -123,7 +124,7 @@ void main() {
   testWidgets('SegmentedBar with a zero total draws nothing', (tester) async {
     await pumpInApp(
       tester,
-      const SegmentedBar(
+      SegmentedBar(
         segments: [MeterSegment(value: 0, color: _fuel)],
         semanticsLabel: 'x',
       ),

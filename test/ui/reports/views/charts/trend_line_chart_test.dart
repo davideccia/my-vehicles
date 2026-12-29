@@ -2,15 +2,15 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_vehicles/ui/core/l10n/l10n.dart';
 import 'package:my_vehicles/ui/core/themes/chart_colors.dart';
-import 'package:my_vehicles/ui/core/themes/theme.dart';
 import 'package:my_vehicles/ui/reports/views/charts/chart_data.dart';
 import 'package:my_vehicles/ui/reports/views/charts/chart_frame.dart';
 import 'package:my_vehicles/ui/reports/views/charts/trend_line_chart.dart';
 
-const _petrol = Color(0xFF2F6FA8);
-const _diesel = Color(0xFFC4622D);
+import '../../../core/widgets/widget_test_app.dart';
+
+final _petrol = ChartColors.light.series1;
+final _diesel = ChartColors.light.series2;
 
 const _buckets = [
   ChartBucket(label: 'gen', fullLabel: 'gennaio 2026'),
@@ -29,7 +29,7 @@ TrendLineChart _chart({
   buckets: buckets,
   series:
       series ??
-      const [
+      [
         ChartLineSeries(
           name: 'Consumo',
           color: _petrol,
@@ -42,25 +42,6 @@ TrendLineChart _chart({
   referenceValue: reference,
 );
 
-Future<void> _pump(
-  WidgetTester tester,
-  Widget child, {
-  bool disableAnimations = false,
-}) => tester.pumpWidget(
-  MaterialApp(
-    theme: AppTheme.light(),
-    locale: const Locale('it'),
-    localizationsDelegates: appLocalizationsDelegates,
-    supportedLocales: appSupportedLocales,
-    home: MediaQuery(
-      data: MediaQueryData(disableAnimations: disableAnimations),
-      child: Scaffold(
-        body: Padding(padding: const EdgeInsets.all(16), child: child),
-      ),
-    ),
-  ),
-);
-
 Finder _slot(int i) => find.byKey(ValueKey('chart-slot-$i'));
 
 LineChartData _data(WidgetTester tester) =>
@@ -70,7 +51,7 @@ void main() {
   testWidgets('a null value is a gap, centred on its bucket slot', (
     tester,
   ) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     final spots = _data(tester).lineBarsData.single.spots;
     expect(spots, hasLength(4));
     expect(spots[0], const FlSpot(0.5, 14.2));
@@ -84,21 +65,21 @@ void main() {
   testWidgets('draws the dashed reference line in the reference colour', (
     tester,
   ) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     final line = _data(tester).extraLinesData.horizontalLines.single;
     expect(line.y, 15);
     expect(line.dashArray, [6, 4]);
     expect(line.strokeWidth, 1.5);
     expect(line.color, ChartColors.light.reference);
 
-    await _pump(tester, _chart(reference: null));
+    await pumpInApp(tester, _chart(reference: null));
     expect(_data(tester).extraLinesData.horizontalLines, isEmpty);
   });
 
   testWidgets('the y-axis is fitted to the data, not zero-based', (
     tester,
   ) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     expect(_data(tester).minY, greaterThan(0));
     expect(_data(tester).minY, lessThanOrEqualTo(14.2));
     expect(_data(tester).maxY, greaterThanOrEqualTo(16.1));
@@ -106,7 +87,7 @@ void main() {
 
   testWidgets('selecting a bucket shows the tooltip, a crosshair and a '
       'bigger dot; a gap reads –', (tester) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     await tester.tap(_slot(2));
     await tester.pump();
     final tooltip = find.byType(ChartTooltip);
@@ -137,11 +118,11 @@ void main() {
   });
 
   testWidgets('two series: one tooltip row each', (tester) async {
-    await _pump(
+    await pumpInApp(
       tester,
       _chart(
         reference: null,
-        series: const [
+        series: [
           ChartLineSeries(
             name: 'Benzina',
             color: _petrol,
@@ -174,7 +155,7 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     expect(
       find.bySemanticsLabel('febbraio 2026: Consumo Non disponibile'),
       findsOneWidget,
@@ -190,7 +171,7 @@ void main() {
   testWidgets('keyboard: ← from nothing selects the last bucket', (
     tester,
   ) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     final focus = tester.widget<Focus>(
       find
           .descendant(of: find.byType(ChartFrame), matching: find.byType(Focus))
@@ -208,11 +189,11 @@ void main() {
   });
 
   testWidgets('all gaps still build', (tester) async {
-    await _pump(
+    await pumpInApp(
       tester,
       _chart(
         reference: null,
-        series: const [
+        series: [
           ChartLineSeries(
             name: 'Consumo',
             color: _petrol,
@@ -226,11 +207,11 @@ void main() {
   });
 
   testWidgets('fewer than 2 buckets draw nothing', (tester) async {
-    await _pump(
+    await pumpInApp(
       tester,
       _chart(
         buckets: const [ChartBucket(label: 'gen', fullLabel: 'gennaio 2026')],
-        series: const [
+        series: [
           ChartLineSeries(name: 'Consumo', color: _petrol, values: [14]),
         ],
       ),
@@ -239,7 +220,7 @@ void main() {
   });
 
   testWidgets('reduced motion turns chart animations off', (tester) async {
-    await _pump(tester, _chart(), disableAnimations: true);
+    await pumpInApp(tester, _chart(), disableAnimations: true);
     expect(
       tester.widget<LineChart>(find.byType(LineChart)).duration,
       Duration.zero,

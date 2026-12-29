@@ -60,10 +60,8 @@ class ReportsViewModel extends ChangeNotifier {
   ///
   /// [today] returns the epoch day of the device's local calendar date;
   /// it defaults to the real clock and is read on every recompute.
-  ReportsViewModel({
-    required this._reportsRepository,
-    int Function()? today,
-  }) : _today = today ?? _localToday {
+  ReportsViewModel({required this._reportsRepository, int Function()? today})
+    : _today = today ?? _localToday {
     setVehicle = Command1(_setVehicle);
     setPeriod = Command1(_setPeriod);
     retry = Command0(_retry);
@@ -99,6 +97,12 @@ class ReportsViewModel extends ChangeNotifier {
   /// Every vehicle of the latest snapshot, for the vehicle chips; empty
   /// before the first one.
   List<Vehicle> get vehicles => _vehicles;
+
+  /// The vehicle of the filter, or null for all vehicles.
+  Vehicle? get selectedVehicle => switch (_filter.vehicleId) {
+    final id? => _vehicles.where((v) => v.id == id).firstOrNull,
+    null => null,
+  };
 
   ReportsState _state = const ReportsLoading();
 

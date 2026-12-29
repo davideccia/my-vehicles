@@ -1,60 +1,36 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_vehicles/domain/epoch_day.dart';
-import 'package:my_vehicles/domain/models/fuel_type.dart';
-import 'package:my_vehicles/domain/models/fuel_unit.dart';
 import 'package:my_vehicles/domain/models/report_period.dart';
-import 'package:my_vehicles/domain/models/vehicle.dart';
-import 'package:my_vehicles/ui/core/l10n/l10n.dart';
-import 'package:my_vehicles/ui/core/themes/theme.dart';
 import 'package:my_vehicles/ui/core/widgets/vehicle_filter_chips.dart';
 import 'package:my_vehicles/ui/reports/views/filters/period_button.dart';
 import 'package:my_vehicles/ui/reports/views/filters/report_filters.dart';
 
-final _today = toEpochDay(DateTime.utc(2026, 12, 28));
+import '../../../core/widgets/widget_test_app.dart';
+import '../../report_fixtures.dart';
 
-Vehicle _vehicle(String id, String brand, String model) => Vehicle(
-  id: id,
-  plateNumber: id.toUpperCase(),
-  brand: brand,
-  model: model,
-  year: 2020,
-  fuelType: FuelType.petrol,
-  fuelUnit: FuelUnit.liters,
-);
+final _today = day(2026, 12, 28);
 
 void main() {
-  final vehicles = [
-    _vehicle('v1', 'Fiat', 'Panda'),
-    _vehicle('v2', 'Volkswagen', 'Golf'),
-  ];
+  const vehicles = [panda, golf];
 
   Future<List<String?>> pump(WidgetTester tester, double width) async {
-    tester.view.physicalSize = Size(width, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     final picks = <String?>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        locale: const Locale('it'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: appSupportedLocales,
-        home: Scaffold(
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ReportFilters(
-              period: ReportPeriod.last12Months,
-              bounds: ReportPeriod.last12Months.resolve(_today),
-              today: _today,
-              onPeriodChanged: (_) {},
-              vehicles: vehicles,
-              selectedVehicleId: 'v2',
-              onVehicleChanged: picks.add,
-            ),
-          ),
+    await pumpInApp(
+      tester,
+      Align(
+        alignment: Alignment.topCenter,
+        child: ReportFilters(
+          period: ReportPeriod.last12Months,
+          bounds: ReportPeriod.last12Months.resolve(_today),
+          today: _today,
+          onPeriodChanged: (_) {},
+          vehicles: vehicles,
+          selectedVehicleId: 'v2',
+          onVehicleChanged: picks.add,
         ),
       ),
+      size: Size(width, 900),
+      padding: EdgeInsets.zero,
     );
     return picks;
   }

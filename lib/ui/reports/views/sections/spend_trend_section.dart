@@ -6,6 +6,7 @@ import '../../../../domain/models/report_section.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/chart_colors.dart';
 import '../../../core/themes/dimens.dart';
+import '../../../core/themes/typography.dart';
 import '../charts/chart_data.dart';
 import '../charts/chart_table.dart';
 import '../charts/spend_columns_chart.dart';
@@ -18,13 +19,12 @@ import '../widgets/series_keys.dart';
 /// Andamento della spesa (`docs/06-reports.md` §4.2,
 /// `docs/07-design-system.md` §11.2, §11.4–§11.5): stacked columns fuel +
 /// services per bucket under a "Per mese" / "Per anno" caption and the
-/// legend, with a table toggle (session-only, kept in this widget's
-/// state).
+/// legend, with a table toggle (session-only, kept by `ChartOrTable`).
 ///
 /// Fewer than 2 buckets draw no chart and offer no table: the card shows
 /// the note `reportsTrendTooShort`. Empty (no buckets) shows the
 /// "Nessuna spesa nel periodo" line.
-class SpendTrendSection extends StatefulWidget {
+class SpendTrendSection extends StatelessWidget {
   /// Creates the section for [trend].
   const SpendTrendSection({required this.trend, super.key});
 
@@ -32,43 +32,27 @@ class SpendTrendSection extends StatefulWidget {
   final ReportSection<SpendTrend> trend;
 
   @override
-  State<SpendTrendSection> createState() => _SpendTrendSectionState();
-}
-
-class _SpendTrendSectionState extends State<SpendTrendSection> {
-  bool _showTable = false;
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final trend = widget.trend;
-    final drawable = switch (trend) {
-      SectionReady(:final data) =>
-        data.points.length >= SpendColumnsChart.minBuckets,
-      _ => false,
-    };
-    return ReportSectionCard(
-      icon: ReportIcons.trend,
-      title: l10n.reportsTrendTitle,
-      actions: [
-        if (drawable)
-          TableToggleButton(
-            showingTable: _showTable,
-            onPressed: () => setState(() => _showTable = !_showTable),
+    final drawable = (trend.dataOrNull?.points.length ?? 0) >= minChartBuckets;
+    return ChartOrTable(
+      builder: (context, showTable, toggle) => ReportSectionCard(
+        icon: ReportIcons.trend,
+        title: l10n.reportsTrendTitle,
+        actions: [if (drawable) toggle],
+        child: switch (trend) {
+          SectionEmpty() => ReportEmptyLine(l10n.reportsNoSpendingInPeriod),
+          SectionInsufficient(:final reason) => InsufficientValue(reason),
+          SectionReady() when !drawable => Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: ReportNote(l10n.reportsTrendTooShort),
           ),
-      ],
-      child: switch (trend) {
-        SectionEmpty() => ReportEmptyLine(l10n.reportsNoSpendingInPeriod),
-        SectionInsufficient(:final reason) => InsufficientValue(reason),
-        SectionReady() when !drawable => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: ReportNote(l10n.reportsTrendTooShort),
-        ),
-        SectionReady(:final data) => _TrendBody(
-          trend: data,
-          showTable: _showTable,
-        ),
-      },
+          SectionReady(:final data) => _TrendBody(
+            trend: data,
+            showTable: showTable,
+          ),
+        },
+      ),
     );
   }
 }
@@ -150,7 +134,7 @@ class _TrendBody extends StatelessWidget {
               ),
             ],
             formatValue: money,
-            formatTick: (v) => _tick(formatters, v),
+            formatTick: (v) => '$currencySymbol${chartTick(formatters, v)}',
             semanticsLabel: trend.granularity.chartSemanticsLabel(l10n, [
               l10n.reportsFuel,
               l10n.reportsServices,
@@ -167,20 +151,11 @@ class _TrendBody extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: Text(
             trend.granularity.caption(l10n),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.mutedCaption,
           ),
         ),
         body,
       ],
     );
   }
-
-  /// A y-axis tick in whole euro (`€200`, `€1.000`); a fractional step
-  /// keeps one decimal.
-  static String _tick(Formatters formatters, double value) =>
-      value == value.roundToDouble()
-      ? '$currencySymbol${formatters.count(value.round())}'
-      : '$currencySymbol${formatters.decimal1(value)}';
 }

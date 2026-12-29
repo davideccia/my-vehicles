@@ -5,12 +5,10 @@ import '../../../../domain/models/report_section.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
-import '../../../core/vehicle_colors.dart';
-import '../../../core/widgets/color_dot.dart';
-import '../../../core/widgets/vehicle_filter_chips.dart';
 import '../report_icons.dart';
 import '../widgets/insufficient_value.dart';
 import '../widgets/report_figures.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
@@ -117,9 +115,6 @@ class _FleetHabits extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final f = context.formatters;
-    final labels = VehicleFilterChips.labelsFor(l10n, [
-      for (final r in data.rows) r.vehicle,
-    ]);
     final totals = [
       for (final MapEntry(key: unit, value: liters)
           in data.litersByUnit.entries)
@@ -145,8 +140,7 @@ class _FleetHabits extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.reportsQuantityInTotal(totals),
-            style: AppTextStyles.tabular(theme.textTheme.bodySmall!)
-                .copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: AppTextStyles.tabular(theme.mutedCaption),
           ),
         ],
         ReportSubheading(l10n.reportsPerVehicle),
@@ -154,17 +148,14 @@ class _FleetHabits extends StatelessWidget {
           children: [
             for (final row in data.rows)
               ReportRow(
-                leading: ColorDot(color: parseVehicleColor(row.vehicle.color)),
-                title: labels[row.vehicle.id]!,
+                leading: VehicleDot(row.vehicle),
+                title: ReportVehicleLabels.of(context, row.vehicle),
                 subtitle: Text(
                   [
-                    switch (row.avgDaysBetween) {
-                      SectionReady(:final data) => l10n.reportsEveryDays(
-                        f.days(data),
-                      ),
-                      SectionInsufficient(:final reason) => reason.label(l10n),
-                      SectionEmpty() => InsufficientFigure.dash,
-                    },
+                    row.avgDaysBetween.reasonOrNull(l10n) ??
+                        row.avgDaysBetween.valueOrDash(
+                          (days) => l10n.reportsEveryDays(f.days(days)),
+                        ),
                     f.quantity(row.avgLitersPerRefuel, row.unit.physicalUnit),
                   ].join(' · '),
                 ),

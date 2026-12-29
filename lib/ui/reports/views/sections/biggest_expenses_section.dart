@@ -4,10 +4,10 @@ import '../../../../domain/models/report_results.dart';
 import '../../../../domain/models/report_section.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/typography.dart';
-import '../../../core/vehicle_colors.dart';
 import '../report_icons.dart';
 import '../widgets/insufficient_value.dart';
 import '../widgets/report_figures.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
@@ -63,13 +63,14 @@ class _Records extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final formatters = context.formatters;
-    String name(RefuelExpense e) =>
-        vehicleLabel(l10n, e.vehicle, withPlate: false);
-    String refuelDetail(RefuelExpense e) => [
-      formatters.date(e.refuel.date),
-      name(e),
-      if (e.refuel.place?.trim() case final place? when place.isNotEmpty) place,
+    String detail(List<String> parts, String? place) => [
+      ...parts,
+      if (place?.trim() case final place? when place.isNotEmpty) place,
     ].join(' · ');
+    String refuelDetail(RefuelExpense e) => detail([
+      formatters.date(e.refuel.date),
+      ReportVehicleLabels.of(context, e.vehicle),
+    ], e.refuel.place);
 
     final byTotal = expenses.topRefuelByTotal;
     final byUnit = expenses.topRefuelByUnitPrice;
@@ -99,14 +100,11 @@ class _Records extends StatelessWidget {
             : formatters.moneyGrouped(service.service.amount),
         detail: service == null
             ? null
-            : [
-                service.type?.label ?? l10n.reportsUnknownType,
+            : detail([
+                serviceTypeName(l10n, service.type),
                 formatters.date(service.service.date),
-                vehicleLabel(l10n, service.vehicle, withPlate: false),
-                if (service.service.place?.trim() case final place?
-                    when place.isNotEmpty)
-                  place,
-              ].join(' · '),
+                ReportVehicleLabels.of(context, service.vehicle),
+              ], service.service.place),
       ),
     ];
 

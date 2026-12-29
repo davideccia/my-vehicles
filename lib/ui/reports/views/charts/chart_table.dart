@@ -11,8 +11,9 @@ import '../report_icons.dart';
 /// First column the full bucket label (`marzo 2026`), one right-aligned
 /// tabular column per series, an optional [footer] row with the period
 /// value (Totale for spend, Periodo for consumption). Every cell is a
-/// pre-formatted string. The card keeps the session-only chart/table state
-/// and swaps this in for the chart with a [TableToggleButton].
+/// pre-formatted string. A [ChartOrTable] keeps the card's session-only
+/// chart/table choice and swaps this in for the chart with a
+/// [TableToggleButton].
 class ChartTable extends StatelessWidget {
   /// Creates the table.
   const ChartTable({
@@ -117,4 +118,39 @@ class TableToggleButton extends StatelessWidget {
       icon: Icon(showingTable ? ReportIcons.showChart : ReportIcons.showTable),
     );
   }
+}
+
+/// Builds a section card from whether it shows its table now and the
+/// [TableToggleButton] to put in its header.
+typedef ChartOrTableBuilder = Widget Function(
+  BuildContext context,
+  bool showTable,
+  Widget toggle,
+);
+
+/// Holds a chart card's chart/table choice for the session (§11.5): starts
+/// on the chart, and the toggle [builder] receives flips it.
+class ChartOrTable extends StatefulWidget {
+  /// Creates the holder.
+  const ChartOrTable({required this.builder, super.key});
+
+  /// Builds the card.
+  final ChartOrTableBuilder builder;
+
+  @override
+  State<ChartOrTable> createState() => _ChartOrTableState();
+}
+
+class _ChartOrTableState extends State<ChartOrTable> {
+  bool _showTable = false;
+
+  @override
+  Widget build(BuildContext context) => widget.builder(
+    context,
+    _showTable,
+    TableToggleButton(
+      showingTable: _showTable,
+      onPressed: () => setState(() => _showTable = !_showTable),
+    ),
+  );
 }

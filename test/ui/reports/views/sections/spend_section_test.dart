@@ -1,34 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_vehicles/domain/models/fuel_type.dart';
-import 'package:my_vehicles/domain/models/fuel_unit.dart';
 import 'package:my_vehicles/domain/models/report_results.dart';
-import 'package:my_vehicles/domain/models/vehicle.dart';
 import 'package:my_vehicles/ui/reports/views/sections/spend_section.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/meter_bars.dart';
 
 import '../../../core/widgets/widget_test_app.dart';
-
-const _panda = Vehicle(
-  id: 'v1',
-  plateNumber: 'AA111AA',
-  brand: 'Fiat',
-  model: 'Panda',
-  year: 2018,
-  fuelType: FuelType.petrol,
-  fuelUnit: FuelUnit.liters,
-);
-
-const _golf = Vehicle(
-  id: 'v2',
-  plateNumber: 'BB222BB',
-  brand: 'VW',
-  model: 'Golf',
-  year: 2020,
-  fuelType: FuelType.diesel,
-  fuelUnit: FuelUnit.liters,
-  color: '#2196F3',
-);
+import '../../report_fixtures.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -87,14 +64,14 @@ void main() {
         serviceCount: 2,
         rows: [
           VehicleSpend(
-            vehicle: _golf,
+            vehicle: golf,
             fuel: 600,
             services: 300,
             refuelCount: 6,
             serviceCount: 2,
           ),
           VehicleSpend(
-            vehicle: _panda,
+            vehicle: panda,
             fuel: 300,
             services: 0,
             refuelCount: 4,
@@ -105,7 +82,7 @@ void main() {
     );
     expect(find.text('Per veicolo'), findsOneWidget);
     final rows = tester.widgetList<MeterRow>(find.byType(MeterRow)).toList();
-    expect(rows.map((r) => r.label), ['VW Golf', 'Fiat Panda']);
+    expect(rows.map((r) => r.label), ['Volkswagen Golf', 'Fiat Panda']);
     expect(rows.map((r) => r.scaleMax), [900, 900]);
     expect(find.text('€900,00'), findsNWidgets(2)); // fuel row + Golf total
     expect(
@@ -118,7 +95,7 @@ void main() {
     );
     expect(
       rows.first.semanticsLabel,
-      'VW Golf: €900,00, 75% del totale; carburante €600,00, '
+      'Volkswagen Golf: €900,00, 75% del totale; carburante €600,00, '
       'manutenzioni €300,00',
     );
   });

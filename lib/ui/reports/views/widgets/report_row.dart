@@ -46,8 +46,7 @@ class ReportRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final small = theme.textTheme.bodySmall!.copyWith(color: muted);
+    final small = AppTextStyles.tabular(theme.mutedCaption);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
       child: Padding(
@@ -56,7 +55,7 @@ class ReportRow extends StatelessWidget {
           children: [
             if (leading case final leading?) ...[
               leading,
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
             ],
             Expanded(
               child: Column(
@@ -65,10 +64,7 @@ class ReportRow extends StatelessWidget {
                 children: [
                   Text(title, style: theme.textTheme.bodyMedium),
                   if (subtitle case final subtitle?)
-                    DefaultTextStyle.merge(
-                      style: AppTextStyles.tabular(small),
-                      child: subtitle,
-                    ),
+                    DefaultTextStyle.merge(style: small, child: subtitle),
                 ],
               ),
             ),
@@ -87,7 +83,7 @@ class ReportRow extends StatelessWidget {
                     ReportFigureText(
                       detail,
                       textAlign: TextAlign.end,
-                      style: AppTextStyles.tabular(small),
+                      style: small,
                     ),
                 ],
               ),
@@ -139,16 +135,8 @@ class ReportEmptyLine extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-      child: Text(
-        text,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+    child: Text(text, style: Theme.of(context).mutedBody),
+  );
 }

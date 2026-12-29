@@ -57,6 +57,9 @@ class ReportPeriodSelector extends StatefulWidget {
   State<ReportPeriodSelector> createState() => _ReportPeriodSelectorState();
 }
 
+/// The minimum height of a picker row (§11.1).
+const double _optionMinHeight = 56;
+
 /// What the user chose in the picker.
 sealed class _Choice {
   const _Choice();
@@ -242,11 +245,7 @@ class _OptionText extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(option.title, style: theme.textTheme.bodyLarge),
-        Text(
-          option.subtitle,
-          style: AppTextStyles.tabular(theme.textTheme.bodySmall!)
-              .copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
+        Text(option.subtitle, style: AppTextStyles.tabular(theme.mutedCaption)),
       ],
     );
   }
@@ -291,11 +290,13 @@ class _PeriodSheet extends StatelessWidget {
               child: InkWell(
                 onTap: () => Navigator.of(context).pop(option.choice),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 56),
+                  constraints: const BoxConstraints(
+                    minHeight: _optionMinHeight,
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.xl,
-                      vertical: 6,
+                      vertical: AppSpacing.sm,
                     ),
                     child: Row(
                       spacing: AppSpacing.lg,
@@ -331,10 +332,10 @@ class _PeriodMenuItem extends StatelessWidget {
     inMutuallyExclusiveGroup: true,
     child: MenuItemButton(
       style: MenuItemButton.styleFrom(
-        minimumSize: const Size(0, 56),
+        minimumSize: const Size(0, _optionMinHeight),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: 6,
+          vertical: AppSpacing.sm,
         ),
       ),
       leadingIcon: _CheckSlot(selected: option.selected, icon: option.icon),

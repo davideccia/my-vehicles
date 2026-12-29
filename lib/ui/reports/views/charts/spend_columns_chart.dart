@@ -22,7 +22,7 @@ import 'chart_frame.dart';
 /// Selection, tooltip, keyboard and semantics come from [ChartFrame];
 /// fl_chart's own touch handling is off.
 ///
-/// **Fewer than [minBuckets] buckets are not drawn** (one bar is not a
+/// **Fewer than [minChartBuckets] buckets are not drawn** (one bar is not a
 /// chart): the widget then builds nothing, and the caller shows the note
 /// `reportsTrendTooShort` instead. The table view is a separate
 /// `ChartTable` the card swaps in with a `TableToggleButton`.
@@ -37,9 +37,6 @@ class SpendColumnsChart extends StatelessWidget {
     super.key,
   });
 
-  /// The fewest buckets the chart draws.
-  static const int minBuckets = 2;
-
   /// The widest a column gets, and its share of the bucket slot.
   static const double maxColumnWidth = 24;
 
@@ -48,6 +45,9 @@ class SpendColumnsChart extends StatelessWidget {
 
   /// The gap between stacked segments, in the card colour.
   static const double segmentGap = 2;
+
+  /// The opacity of the columns outside the selected bucket (§11.5).
+  static const double dimmedOpacity = 0.45;
 
   /// The x-axis buckets.
   final List<ChartBucket> buckets;
@@ -69,29 +69,20 @@ class SpendColumnsChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (buckets.length < minBuckets) return const SizedBox.shrink();
+    if (buckets.length < minChartBuckets) return const SizedBox.shrink();
     final l10n = context.l10n;
     final totals = [for (var i = 0; i < buckets.length; i++) _total(i)];
     final scale = NiceScale.fit(0, totals.reduce(math.max), zeroBased: true);
 
-    String bucketLabel(int i) => l10n.reportsChartBucket(
-      buckets[i].fullLabel,
-      [
-        for (final s in series)
-          l10n.reportsSeriesValue(s.name, formatValue(s.values[i])),
-        l10n.reportsSeriesValue(l10n.reportsTotal, formatValue(totals[i])),
-      ].join(', '),
-    );
-
     return ChartFrame(
       buckets: buckets,
       semanticsLabel: semanticsLabel,
-      bucketSemanticsLabel: bucketLabel,
-      showSelectionBand: true,
-      dataKey: Object.hashAll([
-        ...buckets,
-        for (final s in series) ...[s.name, s.color, ...s.values],
+      bucketSemanticsLabel: (i) => chartBucketSemantics(l10n, buckets[i], [
+        for (final s in series) (s.name, formatValue(s.values[i])),
+        (l10n.reportsTotal, formatValue(totals[i])),
       ]),
+      showSelectionBand: true,
+      dataKey: chartDataKey(buckets, series),
       tooltipRows: (i) => [
         for (final s in series)
           ChartTooltipRow(
@@ -134,7 +125,7 @@ class SpendColumnsChart extends StatelessWidget {
           BarChartRodStackItem(
             from,
             to,
-            dimmed ? s.color.withValues(alpha: 0.45) : s.color,
+            dimmed ? s.color.withValues(alpha: dimmedOpacity) : s.color,
           ),
         );
         base = to;
@@ -142,7 +133,7 @@ class SpendColumnsChart extends StatelessWidget {
       return BarChartRodData(
         toY: base,
         width: columnWidth,
-        color: const Color(0x00000000),
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppRadius.xs),
         ),

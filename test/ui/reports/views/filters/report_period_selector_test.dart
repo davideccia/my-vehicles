@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_vehicles/domain/epoch_day.dart';
 import 'package:my_vehicles/domain/models/report_period.dart';
 import 'package:my_vehicles/ui/core/app_icons.dart';
 import 'package:my_vehicles/ui/reports/views/filters/period_button.dart';
 import 'package:my_vehicles/ui/reports/views/filters/report_period_selector.dart';
 
 import '../../../core/widgets/widget_test_app.dart';
+import '../../report_fixtures.dart';
 
-final _today = toEpochDay(DateTime.utc(2026, 12, 28));
+final _today = day(2026, 12, 28);
 
 void main() {
   void setWidth(WidgetTester tester, double width) {
@@ -30,7 +30,7 @@ void main() {
           period: period,
           bounds: period.resolve(_today),
           today: _today,
-          firstRecordDay: toEpochDay(DateTime.utc(2021, 3, 5)),
+          firstRecordDay: day(2021, 3, 5),
           onChanged: picks.add,
         ),
       ),

@@ -7,13 +7,7 @@ import 'package:my_vehicles/ui/reports/views/charts/spend_columns_chart.dart';
 import 'package:my_vehicles/ui/reports/views/sections/spend_trend_section.dart';
 
 import '../../../core/widgets/widget_test_app.dart';
-
-ReportBucket _month(int month) => ReportBucket(
-  year: 2026,
-  month: month,
-  from: month * 31,
-  to: month * 31 + 30,
-);
+import '../../report_fixtures.dart';
 
 SpendTrend _trend(List<(double, double)> values, {bool fleet = false}) =>
     SpendTrend(
@@ -21,7 +15,7 @@ SpendTrend _trend(List<(double, double)> values, {bool fleet = false}) =>
       points: [
         for (final (i, (fuel, services)) in values.indexed)
           SpendTrendPoint(
-            bucket: _month(i + 1),
+            bucket: monthBucket(2026, i + 1),
             fuel: fuel,
             services: services,
             byVehicle: fleet

@@ -5,12 +5,10 @@ import '../../../../domain/models/report_section.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
-import '../../../core/vehicle_colors.dart';
-import '../../../core/widgets/color_dot.dart';
-import '../../../core/widgets/vehicle_filter_chips.dart';
 import '../report_icons.dart';
 import '../widgets/insufficient_value.dart';
 import '../widgets/report_figures.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
@@ -104,11 +102,7 @@ class _ReadyBody extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final formatters = context.formatters;
-    final caption = AppTextStyles.tabular(theme.textTheme.bodySmall!)
-        .copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final labels = VehicleFilterChips.labelsFor(l10n, [
-      for (final row in report.rows) row.vehicle,
-    ]);
+    final caption = AppTextStyles.tabular(theme.mutedCaption);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -134,27 +128,19 @@ class _ReadyBody extends StatelessWidget {
             children: [
               for (final row in report.rows)
                 ReportRow(
-                  leading: ColorDot(
-                    color: parseVehicleColor(row.vehicle.color),
-                  ),
-                  title: labels[row.vehicle.id]!,
-                  subtitle: switch (row.value) {
-                    SectionReady(:final data) => Text(
+                  leading: VehicleDot(row.vehicle),
+                  title: ReportVehicleLabels.of(context, row.vehicle),
+                  subtitle: row.value.rowSubtitle(
+                    l10n,
+                    (data) => Text(
                       l10n.reportsFuelOnlyValue(
                         formatters.costPerKm(data.fuelPerKm),
                       ),
                     ),
-                    SectionInsufficient(:final reason) => Text(
-                      reason.label(l10n),
-                    ),
-                    SectionEmpty() => null,
-                  },
-                  value: switch (row.value) {
-                    SectionReady(:final data) => formatters.costPerKm(
-                      data.runningPerKm,
-                    ),
-                    _ => InsufficientFigure.dash,
-                  },
+                  ),
+                  value: row.value.valueOrDash(
+                    (data) => formatters.costPerKm(data.runningPerKm),
+                  ),
                 ),
             ],
           ),

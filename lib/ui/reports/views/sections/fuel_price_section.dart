@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../domain/models/fuel_type.dart';
 import '../../../../domain/models/report_results.dart';
 import '../../../../domain/models/report_section.dart';
 import '../../../core/l10n/l10n.dart';
@@ -26,7 +25,7 @@ import '../widgets/series_keys.dart';
 /// A group's colour follows its fuel type, never its rank: petrol is
 /// always `series1`, diesel `series2` (`FuelType` declaration order), even
 /// when only one group is present.
-class FuelPriceSection extends StatefulWidget {
+class FuelPriceSection extends StatelessWidget {
   /// Creates the section for [section], charted over [buckets].
   const FuelPriceSection({
     required this.section,
@@ -40,58 +39,58 @@ class FuelPriceSection extends StatefulWidget {
   /// The report's chart buckets.
   final BucketPlan buckets;
 
-  /// The series colour of [type] in [colors].
-  static Color colorOf(FuelType type, ChartColors colors) => switch (type) {
-    FuelType.petrol => colors.series1,
-    FuelType.diesel => colors.series2,
-  };
-
   @override
-  State<FuelPriceSection> createState() => _FuelPriceSectionState();
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final canChart =
+        (section.dataOrNull?.isNotEmpty ?? false) &&
+        buckets.buckets.length >= minChartBuckets;
+    return ChartOrTable(
+      builder: (context, showTable, toggle) => ReportSectionCard(
+        icon: ReportIcons.fuelPrice,
+        title: l10n.reportsFuelPriceTitle,
+        actions: [if (canChart) toggle],
+        child: switch (section) {
+          SectionReady(:final data) when data.isNotEmpty => _Groups(
+            groups: data,
+            buckets: buckets,
+            canChart: canChart,
+            showTable: showTable,
+          ),
+          SectionInsufficient(:final reason) => InsufficientValue(reason),
+          _ => ReportEmptyLine(l10n.reportsNoRefuelsInPeriod),
+        },
+      ),
+    );
+  }
 }
 
-class _FuelPriceSectionState extends State<FuelPriceSection> {
-  bool _showTable = false;
+/// The group rows, then the trend chart or its table (or the too-short
+/// note).
+class _Groups extends StatelessWidget {
+  const _Groups({
+    required this.groups,
+    required this.buckets,
+    required this.canChart,
+    required this.showTable,
+  });
+
+  final List<FuelPriceGroup> groups;
+  final BucketPlan buckets;
+  final bool canChart;
+  final bool showTable;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final groups = widget.section.dataOrNull;
-    final canChart =
-        groups != null &&
-        groups.isNotEmpty &&
-        widget.buckets.buckets.length >= TrendLineChart.minBuckets;
-    return ReportSectionCard(
-      icon: ReportIcons.fuelPrice,
-      title: l10n.reportsFuelPriceTitle,
-      actions: [
-        if (canChart)
-          TableToggleButton(
-            showingTable: _showTable,
-            onPressed: () => setState(() => _showTable = !_showTable),
-          ),
-      ],
-      child: switch (widget.section) {
-        SectionReady(:final data) when data.isNotEmpty => _ready(
-          context,
-          data,
-          canChart,
-        ),
-        SectionInsufficient(:final reason) => InsufficientValue(reason),
-        _ => ReportEmptyLine(l10n.reportsNoRefuelsInPeriod),
-      },
-    );
-  }
-
-  Widget _ready(
-    BuildContext context,
-    List<FuelPriceGroup> groups,
-    bool canChart,
-  ) {
-    final l10n = context.l10n;
     final f = context.formatters;
     final colors = ChartColors.of(context);
     final multi = groups.length > 1;
+    final chartBuckets = ChartBucket.listFor(
+      buckets.buckets,
+      buckets.granularity,
+      f,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -101,9 +100,7 @@ class _FuelPriceSectionState extends State<FuelPriceSection> {
             for (final g in groups)
               ReportRow(
                 leading: multi
-                    ? SeriesLineKey(
-                        FuelPriceSection.colorOf(g.fuelType, colors),
-                      )
+                    ? SeriesLineKey(colors.forFuelType(g.fuelType))
                     : null,
                 title: fuelTypeLabel(l10n, g.fuelType),
                 subtitle: Text(
@@ -118,31 +115,28 @@ class _FuelPriceSectionState extends State<FuelPriceSection> {
         const SizedBox(height: AppSpacing.sm),
         if (!canChart)
           ReportNote(l10n.reportsTrendTooShort)
-        else if (_showTable)
-          _table(context, groups)
+        else if (showTable)
+          _table(context, chartBuckets)
         else
-          _chart(context, groups, colors),
+          _chart(context, colors, chartBuckets),
       ],
     );
   }
 
-  String _name(AppLocalizations l10n, FuelPriceGroup g) =>
-      fuelTypeLabel(l10n, g.fuelType);
-
   Widget _chart(
     BuildContext context,
-    List<FuelPriceGroup> groups,
     ChartColors colors,
+    List<ChartBucket> chartBuckets,
   ) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final f = context.formatters;
-    final plan = widget.buckets;
+    final granularity = buckets.granularity;
     final series = [
       for (final g in groups)
         ChartLineSeries(
-          name: _name(l10n, g),
-          color: FuelPriceSection.colorOf(g.fuelType, colors),
+          name: fuelTypeLabel(l10n, g.fuelType),
+          color: colors.forFuelType(g.fuelType),
           values: g.trend,
         ),
     ];
@@ -151,10 +145,8 @@ class _FuelPriceSectionState extends State<FuelPriceSection> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          l10n.reportsAvgPricePerLitreTrend(plan.granularity.name),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          l10n.reportsAvgPricePerLitreTrend(granularity.name),
+          style: theme.mutedCaption,
         ),
         const SizedBox(height: AppSpacing.xs),
         ChartLegend(
@@ -165,13 +157,13 @@ class _FuelPriceSectionState extends State<FuelPriceSection> {
         ),
         const SizedBox(height: AppSpacing.sm),
         TrendLineChart(
-          buckets: ChartBucket.listFor(plan.buckets, plan.granularity, f),
+          buckets: chartBuckets,
           series: series,
           // One unit exists today (FuelUnit.liters); each group carries its own.
           formatValue: (v) =>
               f.pricePerUnit(v, groups.first.fuelUnit.physicalUnit),
           formatTick: f.money,
-          semanticsLabel: plan.granularity.chartSemanticsLabel(l10n, [
+          semanticsLabel: granularity.chartSemanticsLabel(l10n, [
             for (final s in series) s.name,
           ]),
         ),
@@ -179,22 +171,20 @@ class _FuelPriceSectionState extends State<FuelPriceSection> {
     );
   }
 
-  Widget _table(BuildContext context, List<FuelPriceGroup> groups) {
+  Widget _table(BuildContext context, List<ChartBucket> chartBuckets) {
     final l10n = context.l10n;
     final f = context.formatters;
-    final plan = widget.buckets;
-    final buckets = ChartBucket.listFor(plan.buckets, plan.granularity, f);
     return ChartTable(
-      bucketHeader: plan.granularity.tableHeader(l10n),
+      bucketHeader: buckets.granularity.tableHeader(l10n),
       columns: [
         for (final g in groups)
           l10n.reportsNameWithUnit(
-            _name(l10n, g),
+            fuelTypeLabel(l10n, g.fuelType),
             f.pricePerUnitLabel(g.fuelUnit.physicalUnit),
           ),
       ],
       rows: [
-        for (final (i, b) in buckets.indexed)
+        for (final (i, b) in chartBuckets.indexed)
           [
             b.fullLabel,
             for (final g in groups)

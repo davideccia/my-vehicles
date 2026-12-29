@@ -44,22 +44,6 @@ class VehicleFilterChips extends StatefulWidget {
   /// when the row sits beside other filters.
   final EdgeInsetsGeometry padding;
 
-  /// The chip label of each vehicle: brand and model, with the plate when
-  /// two vehicles share them.
-  static Map<String, String> labelsFor(
-    AppLocalizations l10n,
-    List<Vehicle> vehicles,
-  ) {
-    final counts = <(String, String), int>{};
-    for (final v in vehicles) {
-      counts.update((v.brand, v.model), (n) => n + 1, ifAbsent: () => 1);
-    }
-    return {
-      for (final v in vehicles)
-        v.id: vehicleLabel(l10n, v, withPlate: counts[(v.brand, v.model)]! > 1),
-    };
-  }
-
   @override
   State<VehicleFilterChips> createState() => _VehicleFilterChipsState();
 }
@@ -126,7 +110,7 @@ class _VehicleFilterChipsState extends State<VehicleFilterChips> {
     final l10n = context.l10n;
     final selectedVehicleId = widget.selectedVehicleId;
     final onSelected = widget.onSelected;
-    final labels = VehicleFilterChips.labelsFor(l10n, widget.vehicles);
+    final labels = vehicleShortLabels(l10n, widget.vehicles);
     final chips = [
       FilterChip(
         key: selectedVehicleId == null ? _selectedKey : null,

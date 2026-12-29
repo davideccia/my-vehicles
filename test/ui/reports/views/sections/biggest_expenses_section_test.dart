@@ -1,10 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_vehicles/domain/models/fuel_type.dart';
-import 'package:my_vehicles/domain/models/fuel_unit.dart';
 import 'package:my_vehicles/domain/models/report_results.dart';
 import 'package:my_vehicles/domain/models/report_section.dart';
-import 'package:my_vehicles/domain/models/vehicle.dart';
 import 'package:my_vehicles/domain/models/vehicle_refuel.dart';
 import 'package:my_vehicles/domain/models/vehicle_service.dart';
 import 'package:my_vehicles/domain/models/vehicle_service_type.dart';
@@ -13,19 +10,10 @@ import 'package:my_vehicles/ui/reports/views/widgets/report_figures.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/report_row.dart';
 
 import '../../../core/widgets/widget_test_app.dart';
-
-const _panda = Vehicle(
-  id: 'v1',
-  plateNumber: 'AA111AA',
-  brand: 'Fiat',
-  model: 'Panda',
-  year: 2018,
-  fuelType: FuelType.petrol,
-  fuelUnit: FuelUnit.liters,
-);
+import '../../report_fixtures.dart';
 
 final _refuel = RefuelExpense(
-  vehicle: _panda,
+  vehicle: panda,
   refuel: VehicleRefuel(
     id: 'r1',
     vehicleId: 'v1',
@@ -38,7 +26,7 @@ final _refuel = RefuelExpense(
 );
 
 final _cheapRefuel = RefuelExpense(
-  vehicle: _panda,
+  vehicle: panda,
   refuel: VehicleRefuel(
     id: 'r2',
     vehicleId: 'v1',
@@ -50,7 +38,7 @@ final _cheapRefuel = RefuelExpense(
 );
 
 final _service = ServiceExpense(
-  vehicle: _panda,
+  vehicle: panda,
   type: const VehicleServiceType(id: 't1', icon: 'oil', label: 'Tagliando'),
   service: VehicleService(
     id: 's1',

@@ -3,14 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../domain/models/report_results.dart';
 import '../../../../domain/models/report_section.dart';
 import '../../../../domain/reminder_progress.dart';
-import '../../../core/app_icons.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
-import '../../../core/vehicle_colors.dart';
 import '../../../core/widgets/reminder_status_chip.dart';
 import '../../../core/widgets/service_type_icon_tile.dart';
 import '../report_icons.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
@@ -96,9 +95,7 @@ class _Summary extends StatelessWidget {
               ),
             Text(
               l10n.reportsOutOf(context.formatters.count(summary.total)),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              style: theme.mutedCaption,
             ),
           ],
         ),
@@ -127,24 +124,20 @@ class _Summary extends StatelessWidget {
 class _StatusCountChip extends StatelessWidget {
   const _StatusCountChip({required this.status, required this.label});
 
+  /// The chip's minimum height.
+  static const double minHeight = 28;
+
   final ReminderStatus status;
   final String label;
 
   @override
   Widget build(BuildContext context) {
     final colors = reminderStatusColors(context, status);
-    final icon = switch (status) {
-      ReminderStatus.ok => AppIcons.statusOk,
-      ReminderStatus.dueSoon => AppIcons.statusDueSoon,
-      ReminderStatus.overdue => AppIcons.statusOverdue,
-    };
     return Container(
-      constraints: const BoxConstraints(minHeight: 28),
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.sm,
-        AppSpacing.xxs,
-        10,
-        AppSpacing.xxs,
+      constraints: const BoxConstraints(minHeight: minHeight),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xxs,
       ),
       decoration: BoxDecoration(
         color: colors.container,
@@ -155,7 +148,7 @@ class _StatusCountChip extends StatelessWidget {
         spacing: AppSpacing.xs,
         children: [
           Icon(
-            icon,
+            reminderStatusIcon(status),
             size: AppIconSize.chip,
             fill: 1,
             color: colors.onContainer,
@@ -187,12 +180,12 @@ class _NextReminder extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final status = next.progress.status;
     final accent = reminderStatusColors(context, status).accent;
-    final type = next.type?.label ?? l10n.reportsUnknownType;
-    final vehicle = vehicleLabel(l10n, next.vehicle, withPlate: false);
+    final type = serviceTypeName(l10n, next.type);
+    final vehicle = ReportVehicleLabels.of(context, next.vehicle);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
       child: Row(
-        spacing: 10,
+        spacing: AppSpacing.md,
         children: [
           ServiceTypeIconTile(iconKey: next.type?.icon),
           Expanded(
@@ -214,7 +207,7 @@ class _NextReminder extends StatelessWidget {
                   children: [
                     if (status == ReminderStatus.dueSoon)
                       Icon(
-                        AppIcons.statusDueSoon,
+                        reminderStatusIcon(status),
                         size: ReminderStatusChip.iconSize,
                         fill: 1,
                         color: accent,

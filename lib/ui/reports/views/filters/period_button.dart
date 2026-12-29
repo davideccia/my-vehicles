@@ -81,11 +81,7 @@ class PeriodButton extends StatelessWidget {
                       color: scheme.onSurface,
                     ),
                   ),
-                  Text(
-                    range,
-                    style: AppTextStyles.tabular(theme.textTheme.bodySmall!)
-                        .copyWith(color: scheme.onSurfaceVariant),
-                  ),
+                  Text(range, style: AppTextStyles.tabular(theme.mutedCaption)),
                 ],
               ),
             ),

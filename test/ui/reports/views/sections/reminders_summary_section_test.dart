@@ -10,7 +10,7 @@ import 'package:my_vehicles/ui/core/widgets/service_type_icon_tile.dart';
 import 'package:my_vehicles/ui/reports/views/sections/reminders_summary_section.dart';
 
 import '../../../core/widgets/widget_test_app.dart';
-import 'maintenance_fixtures.dart';
+import '../../report_fixtures.dart';
 
 ReminderWithProgress _next({required int current, required int last}) =>
     ReminderWithProgress(

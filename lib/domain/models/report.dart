@@ -44,6 +44,11 @@ class const Report({
   /// §4.11.
   required final ReportSection<RemindersSummary> reminders,
 }) {
+  /// Whether the period holds no refuel and no service in scope: the
+  /// screen then shows one notice instead of the period-scoped sections.
+  bool get noRecordsInPeriod =>
+      spend.refuelCount == 0 && spend.serviceCount == 0;
+
   /// The days the report actually covers, for showing the period's range:
   /// [bounds] when bounded, else the range of the chart [buckets] (for All
   /// time, the earliest record in vehicle scope to the later of today and

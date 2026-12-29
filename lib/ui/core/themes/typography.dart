@@ -100,3 +100,14 @@ abstract final class AppTextStyles {
     fontFeatures: [...?style.fontFeatures, const FontFeature.tabularFigures()],
   );
 }
+
+/// The muted (`onSurfaceVariant`) text roles of the current theme.
+extension MutedTextStyles on ThemeData {
+  /// `bodySmall onSurfaceVariant`: captions, notes, secondary lines.
+  TextStyle get mutedCaption =>
+      textTheme.bodySmall!.copyWith(color: colorScheme.onSurfaceVariant);
+
+  /// `bodyMedium onSurfaceVariant`: empty lines, secondary figures.
+  TextStyle get mutedBody =>
+      textTheme.bodyMedium!.copyWith(color: colorScheme.onSurfaceVariant);
+}

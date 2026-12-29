@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/dimens.dart';
+import '../../../core/themes/typography.dart';
 import '../report_icons.dart';
 
 /// Shows "Come si calcola il consumo" (`docs/07-design-system.md` §11.6):
@@ -24,9 +25,7 @@ class ConsumptionHelpDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final body = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final body = theme.mutedBody;
     return AlertDialog(
       icon: const Icon(ReportIcons.info),
       title: Text(l10n.reportsConsumptionHelp, textAlign: TextAlign.center),

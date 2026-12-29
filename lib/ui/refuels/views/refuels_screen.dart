@@ -8,6 +8,7 @@ import '../../../utils/result.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/vehicle_colors.dart';
 import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/delete_confirmation_dialog.dart';
@@ -148,7 +149,7 @@ class _RefuelsScreenState extends State<RefuelsScreen> {
   Widget _list(BuildContext context, double horizontal) {
     final refuels = _vm.refuels;
     final vehicles = _vm.vehicleById;
-    final labels = VehicleFilterChips.labelsFor(context.l10n, _vm.allVehicles);
+    final labels = vehicleShortLabels(context.l10n, _vm.allVehicles);
     final bottom = ContentLayout.of(context).listBottom(context);
     return PagedSliverList(
       padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, bottom),

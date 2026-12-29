@@ -47,7 +47,7 @@ FlTitlesData chartTitles(
         interval: scale.step,
         getTitlesWidget: (value, meta) => SideTitleWidget(
           meta: meta,
-          space: 6,
+          space: ChartMetrics.tickLabelGap,
           child: Text(
             formatTick(value),
             style: style,

@@ -33,6 +33,12 @@ abstract final class ChartMetrics {
   /// Minimum distance between two x-axis labels; closer labels are thinned.
   static const double minLabelSpacing = 30;
 
+  /// The narrowest an x-axis label box gets, even when buckets are thinner.
+  static const double minLabelWidth = 48;
+
+  /// Gap between a y-axis label and the plot.
+  static const double tickLabelGap = 6;
+
   /// Radius of the selected-bucket band and of the tooltip corners.
   static const double bandRadius = 4;
 }
@@ -97,17 +103,12 @@ class ChartTooltip extends StatelessWidget {
                   TableRow(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(right: 6),
+                        padding: const EdgeInsets.only(right: AppSpacing.sm),
                         child: row.marker ?? const SizedBox.shrink(),
                       ),
                       Padding(
                         padding: const EdgeInsets.only(right: AppSpacing.md),
-                        child: Text(
-                          row.name,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: muted,
-                          ),
-                        ),
+                        child: Text(row.name, style: theme.mutedCaption),
                       ),
                       Text(
                         row.value,
@@ -311,7 +312,10 @@ class _ChartFrameState extends State<ChartFrame> {
                   1,
                   (ChartMetrics.minLabelSpacing / slot).ceil(),
                 );
-                final labelWidth = math.max(slot * every, 48.0);
+                final labelWidth = math.max(
+                  slot * every,
+                  ChartMetrics.minLabelWidth,
+                );
 
                 return Container(
                   foregroundDecoration:

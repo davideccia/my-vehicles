@@ -42,6 +42,13 @@ ReminderStatusColors reminderStatusColors(
   };
 }
 
+/// The glyph of [status] (drawn filled), from `AppIcons`.
+IconData reminderStatusIcon(ReminderStatus status) => switch (status) {
+  ReminderStatus.ok => AppIcons.statusOk,
+  ReminderStatus.dueSoon => AppIcons.statusDueSoon,
+  ReminderStatus.overdue => AppIcons.statusOverdue,
+};
+
 /// The chip at the end of a reminder card's title line: `schedule` "In
 /// scadenza" on `warningContainer`, or `error` "Scaduto" on
 /// `errorContainer`. Shows nothing for [ReminderStatus.ok] (the green
@@ -59,15 +66,12 @@ class ReminderStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final (IconData icon, String label) = switch (status) {
-      ReminderStatus.ok => (AppIcons.statusOk, ''),
-      ReminderStatus.dueSoon => (AppIcons.statusDueSoon, l10n.reminderDueSoon),
-      ReminderStatus.overdue => (
-        AppIcons.statusOverdue,
-        l10n.reminderOverdueBadge,
-      ),
+    final label = switch (status) {
+      ReminderStatus.ok => null,
+      ReminderStatus.dueSoon => l10n.reminderDueSoon,
+      ReminderStatus.overdue => l10n.reminderOverdueBadge,
     };
-    if (status == ReminderStatus.ok) return const SizedBox.shrink();
+    if (label == null) return const SizedBox.shrink();
     final colors = reminderStatusColors(context, status);
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -82,7 +86,12 @@ class ReminderStatusChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,
         children: [
-          Icon(icon, size: iconSize, fill: 1, color: colors.onContainer),
+          Icon(
+            reminderStatusIcon(status),
+            size: iconSize,
+            fill: 1,
+            color: colors.onContainer,
+          ),
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium

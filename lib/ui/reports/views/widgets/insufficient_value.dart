@@ -22,6 +22,31 @@ extension InsufficientReasonText on InsufficientReason {
   };
 }
 
+/// How a per-vehicle value reads in a fleet row (§11.6): its figure or
+/// "–", and the reason line of an Insufficient value.
+extension ReportSectionRowText<T> on ReportSection<T> {
+  /// [format] of the data when ready, else [InsufficientFigure.dash].
+  String valueOrDash(String Function(T data) format) => switch (this) {
+    SectionReady(:final data) => format(data),
+    _ => InsufficientFigure.dash,
+  };
+
+  /// The reason line when insufficient, else null.
+  String? reasonOrNull(AppLocalizations l10n) => switch (this) {
+    SectionInsufficient(:final reason) => reason.label(l10n),
+    _ => null,
+  };
+
+  /// A fleet row's subtitle: [ready] of the data, the reason when
+  /// insufficient, nothing when empty.
+  Widget? rowSubtitle(AppLocalizations l10n, Widget Function(T data) ready) =>
+      switch (this) {
+        SectionReady(:final data) => ready(data),
+        SectionInsufficient(:final reason) => Text(reason.label(l10n)),
+        SectionEmpty() => null,
+      };
+}
+
 /// The figure of an undefined metric: an en dash `–` in `onSurfaceVariant`,
 /// weight 500, read as "Non disponibile". Pass the figure style it stands
 /// in for ([AppTextStyles.figureKey] by default; a row's `figureSmall`).
@@ -93,24 +118,25 @@ class ReportNote extends StatelessWidget {
   /// The leading glyph.
   final IconData icon;
 
+  /// Centres the 16dp icon on the text's first 18dp line.
+  static const double _iconTopInset = 1;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 1),
-          child: Icon(icon, size: AppIconSize.small, color: muted),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          padding: const EdgeInsets.only(top: _iconTopInset),
+          child: Icon(
+            icon,
+            size: AppIconSize.small,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(text, style: theme.mutedCaption)),
       ],
     );
   }

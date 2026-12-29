@@ -9,7 +9,8 @@ import 'package:my_vehicles/ui/reports/views/charts/chart_table.dart';
 import 'package:my_vehicles/ui/reports/views/charts/trend_line_chart.dart';
 import 'package:my_vehicles/ui/reports/views/sections/fuel_price_section.dart';
 
-import 'fuel_distance_fixtures.dart';
+import '../../../core/widgets/widget_test_app.dart';
+import '../../report_fixtures.dart';
 
 FuelPriceGroup _group(FuelType type, {List<double?>? trend}) => FuelPriceGroup(
   fuelType: type,
@@ -24,7 +25,7 @@ FuelPriceGroup _group(FuelType type, {List<double?>? trend}) => FuelPriceGroup(
 
 void main() {
   testWidgets('one row per fuel group and a line per group', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       FuelPriceSection(
         section: SectionReady([
@@ -33,7 +34,10 @@ void main() {
         ]),
         buckets: monthlyPlan(3),
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Prezzo del carburante'), findsOneWidget);
     // Rows and legend.
@@ -46,13 +50,16 @@ void main() {
   });
 
   testWidgets('colour follows the fuel type, even when alone', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       FuelPriceSection(
         section: SectionReady([_group(FuelType.diesel)]),
         buckets: monthlyPlan(3),
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     final colors = ChartColors.of(
       tester.element(find.byType(FuelPriceSection)),
@@ -62,13 +69,16 @@ void main() {
   });
 
   testWidgets('table toggle shows the prices per bucket', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       FuelPriceSection(
         section: SectionReady([_group(FuelType.petrol)]),
         buckets: monthlyPlan(3),
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Mostra tabella'));
     await tester.pumpAndSettle();
@@ -81,14 +91,17 @@ void main() {
   });
 
   testWidgets('English formats', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       FuelPriceSection(
         section: SectionReady([_group(FuelType.petrol)]),
         buckets: monthlyPlan(3),
       ),
       locale: const Locale('en'),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Petrol'), findsNWidgets(2));
     expect(find.text('From €1.640 to €1.808 · 26 refuels'), findsOneWidget);
@@ -98,7 +111,7 @@ void main() {
   testWidgets('fewer than 2 buckets: rows and the note, no chart', (
     tester,
   ) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       FuelPriceSection(
         section: SectionReady([
@@ -106,7 +119,10 @@ void main() {
         ]),
         buckets: monthlyPlan(1),
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(TrendLineChart), findsNothing);
     expect(find.text('€1,724/L'), findsOneWidget);
@@ -117,10 +133,13 @@ void main() {
   });
 
   testWidgets('Empty shows the no-refuels line', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       FuelPriceSection(section: const SectionEmpty(), buckets: monthlyPlan(3)),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Nessun rifornimento nel periodo'), findsOneWidget);
     expect(find.byType(TrendLineChart), findsNothing);

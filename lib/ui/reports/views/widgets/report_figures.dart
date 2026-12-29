@@ -32,6 +32,38 @@ class KeyFigure extends StatelessWidget {
       Text(text, style: AppTextStyles.figureKey);
 }
 
+/// A key figure ([KeyFigure] or `InsufficientFigure`) with a smaller,
+/// muted [detail] beside it (km per month, L/100 km), baseline-aligned. A
+/// [Wrap], so [detail] moves under the figure when the line is too narrow.
+class KeyFigureLine extends StatelessWidget {
+  /// Creates the line of [figure] and [detail].
+  const KeyFigureLine({required this.figure, this.detail, super.key});
+
+  /// Lifts [detail] from the line's bottom onto the figure's baseline
+  /// (`figureKey` 24/32 beside `bodyMedium` 14/20).
+  static const double detailBaselineOffset = 3;
+
+  /// The key figure.
+  final Widget figure;
+
+  /// The muted secondary figure, or null for none.
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.md,
+    crossAxisAlignment: WrapCrossAlignment.end,
+    children: [
+      figure,
+      if (detail case final detail?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: detailBaselineOffset),
+          child: Text(detail, style: Theme.of(context).mutedBody),
+        ),
+    ],
+  );
+}
+
 /// A stat tile inside a section (Costo per km, Rifornimenti): a
 /// `surfaceContainer` box, radius 12, with a `labelMedium onSurfaceVariant`
 /// [label] over its [value] (usually a [KeyFigure], a `titleMedium` 600
@@ -79,11 +111,7 @@ class StatTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           value,
           if (caption case final caption?)
-            Text(
-              caption,
-              style: AppTextStyles.tabular(theme.textTheme.bodySmall!)
-                  .copyWith(color: muted),
-            ),
+            Text(caption, style: AppTextStyles.tabular(theme.mutedCaption)),
         ],
       ),
     );

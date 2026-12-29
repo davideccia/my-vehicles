@@ -2,15 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/models/report_results.dart';
 import '../../../../domain/models/report_section.dart';
-import '../../../../domain/models/vehicle.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/service_icons.dart';
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
-import '../../../core/vehicle_colors.dart';
-import '../../../core/widgets/color_dot.dart';
-import '../../../core/widgets/vehicle_filter_chips.dart';
 import '../report_icons.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
@@ -53,7 +50,8 @@ class LastServiceSection extends StatelessWidget {
   }
 }
 
-/// The rows grouped by vehicle, each group under its sub-heading.
+/// The rows grouped by vehicle, each group under its sub-heading (the
+/// vehicle's dot and name).
 class _Groups extends StatelessWidget {
   const _Groups(this.rows);
 
@@ -62,52 +60,23 @@ class _Groups extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final groups = <String, List<LastServiceRow>>{};
-    final vehicles = <String, Vehicle>{};
     for (final row in rows) {
       (groups[row.vehicle.id] ??= []).add(row);
-      vehicles[row.vehicle.id] = row.vehicle;
     }
-    final labels = VehicleFilterChips.labelsFor(
-      context.l10n,
-      vehicles.values.toList(),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final MapEntry(key: id, value: group) in groups.entries) ...[
-          _VehicleHeading(vehicle: vehicles[id]!, label: labels[id]!),
+        for (final group in groups.values) ...[
+          ReportSubheading(
+            ReportVehicleLabels.of(context, group.first.vehicle),
+            leading: VehicleDot(group.first.vehicle),
+            spaceAbove: AppSpacing.md,
+          ),
           _Rows(group),
         ],
       ],
     );
   }
-}
-
-/// A group's sub-heading: the vehicle's ColorDot and name in
-/// `titleSmall`, announced as a heading.
-class _VehicleHeading extends StatelessWidget {
-  const _VehicleHeading({required this.vehicle, required this.label});
-
-  final Vehicle vehicle;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
-    child: Semantics(
-      container: true,
-      header: true,
-      child: Row(
-        spacing: AppSpacing.sm,
-        children: [
-          ColorDot(color: parseVehicleColor(vehicle.color)),
-          Flexible(
-            child: Text(label, style: Theme.of(context).textTheme.titleSmall),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class _Rows extends StatelessWidget {
@@ -133,7 +102,7 @@ class _Rows extends StatelessWidget {
                 color: muted,
               ),
             ),
-            title: row.type?.label ?? l10n.reportsUnknownType,
+            title: serviceTypeName(l10n, row.type),
             subtitle: Text(
               [
                 formatters.date(row.service.date),

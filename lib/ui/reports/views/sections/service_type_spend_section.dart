@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/chart_colors.dart';
 import '../report_icons.dart';
 import '../widgets/meter_bars.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
@@ -48,9 +49,7 @@ class _Rows extends StatelessWidget {
     final l10n = context.l10n;
     final formatters = context.formatters;
     final color = ChartColors.of(context).series2;
-    final scaleMax = rows
-        .map((r) => r.total)
-        .fold<double>(0, (max, t) => t > max ? t : max);
+    final scaleMax = MeterRow.scaleOf(rows.map((r) => r.total));
     return ReportRowList(
       children: [
         for (final row in rows)
@@ -66,7 +65,7 @@ class _Rows extends StatelessWidget {
     required Color color,
     required double scaleMax,
   }) {
-    final label = row.type?.label ?? l10n.reportsUnknownType;
+    final label = serviceTypeName(l10n, row.type);
     final amount = formatters.moneyGrouped(row.total);
     final share = formatters.percent(row.share);
     return MeterRow(

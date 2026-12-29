@@ -7,7 +7,8 @@ import 'package:my_vehicles/ui/reports/views/sections/km_section.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/insufficient_value.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/meter_bars.dart';
 
-import 'fuel_distance_fixtures.dart';
+import '../../../core/widgets/widget_test_app.dart';
+import '../../report_fixtures.dart';
 
 OdometerReading _reading(int date, int odometer) => OdometerReading(
   date: date,
@@ -33,13 +34,16 @@ void main() {
   testWidgets('single vehicle: km, km per month and the readings range', (
     tester,
   ) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       KmSection(
         section: SectionReady(_single(SectionReady(_pandaKm))),
         allVehicles: false,
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Km percorsi'), findsOneWidget);
     expect(find.text('11.237 km'), findsOneWidget);
@@ -52,14 +56,17 @@ void main() {
   });
 
   testWidgets('single vehicle in English', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       KmSection(
         section: SectionReady(_single(SectionReady(_pandaKm))),
         allVehicles: false,
       ),
       locale: const Locale('en'),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('11,237 km'), findsOneWidget);
     expect(find.text('922 km/month'), findsOneWidget);
@@ -70,13 +77,16 @@ void main() {
   });
 
   testWidgets('Insufficient shows the dash and the reason', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       const KmSection(
         section: SectionInsufficient(InsufficientReason.singleReading),
         allVehicles: false,
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('–'), findsOneWidget);
     expect(
@@ -91,18 +101,21 @@ void main() {
     final report = KmReport(
       rows: [
         VehicleKmRow(vehicle: panda, km: SectionReady(_pandaKm)),
-        VehicleKmRow(
+        const VehicleKmRow(
           vehicle: golf,
-          km: const SectionInsufficient(InsufficientReason.noReadingInPeriod),
+          km: SectionInsufficient(InsufficientReason.noReadingInPeriod),
         ),
       ],
       fleetKm: 11237,
       fleetKmPerMonth: 922.4,
     );
-    await pumpSection(
+    await pumpInApp(
       tester,
       KmSection(section: SectionReady(report), allVehicles: true),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Per veicolo'), findsOneWidget);
     expect(find.byType(MeterRow), findsNWidgets(2));
@@ -121,24 +134,27 @@ void main() {
   testWidgets('fleet without any defined km: "–" total, rows with reasons', (
     tester,
   ) async {
-    final report = KmReport(
+    const report = KmReport(
       rows: [
         VehicleKmRow(
           vehicle: panda,
-          km: const SectionInsufficient(InsufficientReason.singleReading),
+          km: SectionInsufficient(InsufficientReason.singleReading),
         ),
         VehicleKmRow(
           vehicle: golf,
-          km: const SectionInsufficient(InsufficientReason.noReadingInPeriod),
+          km: SectionInsufficient(InsufficientReason.noReadingInPeriod),
         ),
       ],
       fleetKm: null,
       fleetKmPerMonth: null,
     );
-    await pumpSection(
+    await pumpInApp(
       tester,
-      KmSection(section: SectionReady(report), allVehicles: true),
+      const KmSection(section: SectionReady(report), allVehicles: true),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(InsufficientFigure), findsOneWidget);
     expect(find.byType(MeterRow), findsNWidgets(2));

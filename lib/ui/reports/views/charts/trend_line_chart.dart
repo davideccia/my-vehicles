@@ -24,7 +24,7 @@ import 'chart_frame.dart';
 /// gap. Selection draws a 1dp crosshair and grows the dots; selection,
 /// tooltip, keyboard and semantics come from [ChartFrame].
 ///
-/// **Fewer than [minBuckets] buckets are not drawn**: the widget then
+/// **Fewer than [minChartBuckets] buckets are not drawn**: the widget then
 /// builds nothing and the caller shows `reportsTrendTooShort`. The table
 /// view is a separate `ChartTable` the card swaps in.
 class TrendLineChart extends StatelessWidget {
@@ -38,9 +38,6 @@ class TrendLineChart extends StatelessWidget {
     this.referenceValue,
     super.key,
   });
-
-  /// The fewest buckets the chart draws.
-  static const int minBuckets = 2;
 
   /// Dot radius, and when its bucket is selected.
   static const double dotRadius = 4;
@@ -68,7 +65,7 @@ class TrendLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (buckets.length < minBuckets) return const SizedBox.shrink();
+    if (buckets.length < minChartBuckets) return const SizedBox.shrink();
     final l10n = context.l10n;
     final values = [
       for (final s in series) ...s.values.nonNulls,
@@ -90,21 +87,11 @@ class TrendLineChart extends StatelessWidget {
     return ChartFrame(
       buckets: buckets,
       semanticsLabel: semanticsLabel,
-      bucketSemanticsLabel: (i) => l10n.reportsChartBucket(
-        buckets[i].fullLabel,
-        [
-          for (final s in series)
-            l10n.reportsSeriesValue(
-              s.name,
-              valueOf(s.values[i], gap: l10n.reportsNotAvailable),
-            ),
-        ].join(', '),
-      ),
-      dataKey: Object.hashAll([
-        ...buckets,
-        referenceValue,
-        for (final s in series) ...[s.name, s.color, ...s.values],
+      bucketSemanticsLabel: (i) => chartBucketSemantics(l10n, buckets[i], [
+        for (final s in series)
+          (s.name, valueOf(s.values[i], gap: l10n.reportsNotAvailable)),
       ]),
+      dataKey: chartDataKey(buckets, series, extra: referenceValue),
       tooltipRows: (i) => [
         for (final s in series)
           ChartTooltipRow(

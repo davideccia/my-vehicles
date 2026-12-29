@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/themes/dimens.dart';
+import '../../../core/themes/typography.dart';
 
 /// The 12dp rounded square that names a bar series next to its text
 /// (`docs/07-design-system.md` §11.4): identity never by colour alone.
@@ -18,10 +19,7 @@ class SeriesSwatch extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: const BorderRadius.all(Radius.circular(3)),
-    ),
+    decoration: BoxDecoration(color: color, borderRadius: AppRadius.xsAll),
   );
 }
 
@@ -50,6 +48,9 @@ class SeriesLineKey extends StatelessWidget {
   /// Width of the key.
   static const double width = 16;
 
+  /// Thickness of the solid key, with round ends.
+  static const double height = 3;
+
   /// The line colour.
   final Color color;
 
@@ -61,11 +62,8 @@ class SeriesLineKey extends StatelessWidget {
     if (!dashed) {
       return Container(
         width: width,
-        height: 3,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: const BorderRadius.all(Radius.circular(2)),
-        ),
+        height: height,
+        decoration: ShapeDecoration(color: color, shape: AppRadius.full),
       );
     }
     // Dash · gap · dash: 6 + 4 + 6 = [width].
@@ -108,7 +106,7 @@ class ChartLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final style = Theme.of(context).mutedCaption;
     return Wrap(
       spacing: AppSpacing.lg,
       runSpacing: AppSpacing.xs,
@@ -118,13 +116,8 @@ class ChartLegend extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               item.marker,
-              const SizedBox(width: 6),
-              Text(
-                item.label,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(item.label, style: style),
             ],
           ),
       ],

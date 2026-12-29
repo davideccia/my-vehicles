@@ -4,13 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/ui/core/l10n/l10n.dart';
+import 'package:my_vehicles/ui/core/themes/chart_colors.dart';
 import 'package:my_vehicles/ui/core/themes/theme.dart';
 import 'package:my_vehicles/ui/reports/views/charts/chart_data.dart';
 import 'package:my_vehicles/ui/reports/views/charts/chart_frame.dart';
 import 'package:my_vehicles/ui/reports/views/charts/spend_columns_chart.dart';
 
-const _fuel = Color(0xFF2F6FA8);
-const _services = Color(0xFFC4622D);
+import '../../../core/widgets/widget_test_app.dart';
+
+final _fuel = ChartColors.light.series1;
+final _services = ChartColors.light.series2;
 
 const _buckets = [
   ChartBucket(label: 'nov', fullLabel: 'novembre 2025', yearLabel: '2025'),
@@ -35,25 +38,6 @@ SpendColumnsChart _chart({
   semanticsLabel: 'Carburante, Manutenzioni per mese',
 );
 
-Future<void> _pump(
-  WidgetTester tester,
-  Widget child, {
-  bool disableAnimations = false,
-}) => tester.pumpWidget(
-  MaterialApp(
-    theme: AppTheme.light(),
-    locale: const Locale('it'),
-    localizationsDelegates: appLocalizationsDelegates,
-    supportedLocales: appSupportedLocales,
-    home: MediaQuery(
-      data: MediaQueryData(disableAnimations: disableAnimations),
-      child: Scaffold(
-        body: Padding(padding: const EdgeInsets.all(16), child: child),
-      ),
-    ),
-  ),
-);
-
 Finder _slot(int i) => find.byKey(ValueKey('chart-slot-$i'));
 
 BarChartData _data(WidgetTester tester) =>
@@ -63,7 +47,7 @@ void main() {
   testWidgets('draws one column per bucket and the axis labels', (
     tester,
   ) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     expect(_data(tester).barGroups, hasLength(3));
     for (final label in ['nov', 'dic', 'gen', '2025', '2026', '€0']) {
       expect(find.text(label), findsWidgets, reason: label);
@@ -73,7 +57,7 @@ void main() {
 
   testWidgets('stacks fuel under services with a gap; empty buckets draw '
       'nothing', (tester) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     final first = _data(tester).barGroups[0].barRods.single;
     expect(first.rodStackItems, hasLength(2));
     final [fuel, services] = first.rodStackItems;
@@ -91,7 +75,7 @@ void main() {
 
   testWidgets('tapping a bucket shows the tooltip and dims the others; a '
       'second tap dismisses it', (tester) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     await tester.tap(_slot(0));
     await tester.pump();
 
@@ -123,19 +107,13 @@ void main() {
   });
 
   testWidgets('tapping outside dismisses the tooltip', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: appSupportedLocales,
-        home: Scaffold(
-          body: Column(
-            children: [
-              _chart(),
-              const SizedBox(key: Key('outside'), height: 200, width: 200),
-            ],
-          ),
-        ),
+    await pumpInApp(
+      tester,
+      Column(
+        children: [
+          _chart(),
+          const SizedBox(key: Key('outside'), height: 200, width: 200),
+        ],
       ),
     );
     await tester.tap(_slot(1));
@@ -147,15 +125,9 @@ void main() {
   });
 
   testWidgets('scrolling dismisses the tooltip', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: appSupportedLocales,
-        home: Scaffold(
-          body: ListView(children: [_chart(), const SizedBox(height: 2000)]),
-        ),
-      ),
+    await pumpInApp(
+      tester,
+      ListView(children: [_chart(), const SizedBox(height: 2000)]),
     );
     await tester.tap(_slot(1));
     await tester.pump();
@@ -166,7 +138,7 @@ void main() {
   });
 
   testWidgets('hover selects and leaving the chart clears', (tester) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
@@ -181,7 +153,7 @@ void main() {
   testWidgets('arrow keys move the selection and Esc clears it', (
     tester,
   ) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     final focus = tester.widget<Focus>(
       find
           .descendant(of: find.byType(ChartFrame), matching: find.byType(Focus))
@@ -208,7 +180,7 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     expect(
       find.bySemanticsLabel(
         'novembre 2025: Carburante €93,05, Manutenzioni €119,90, '
@@ -235,22 +207,22 @@ void main() {
   });
 
   testWidgets('a data change clears the selection', (tester) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     await tester.tap(_slot(0));
     await tester.pump();
     expect(find.byType(ChartTooltip), findsOneWidget);
 
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     expect(find.byType(ChartTooltip), findsOneWidget, reason: 'same data');
 
-    await _pump(tester, _chart(fuel: const [10, 20, 30]));
+    await pumpInApp(tester, _chart(fuel: const [10, 20, 30]));
     expect(find.byType(ChartTooltip), findsNothing);
   });
 
   testWidgets('a filter change clears the selection, even on the same data', (
     tester,
   ) async {
-    await _pump(
+    await pumpInApp(
       tester,
       ChartSelectionReset(resetKey: 'filter-a', child: _chart()),
     );
@@ -258,13 +230,13 @@ void main() {
     await tester.pump();
     expect(find.byType(ChartTooltip), findsOneWidget);
 
-    await _pump(
+    await pumpInApp(
       tester,
       ChartSelectionReset(resetKey: 'filter-a', child: _chart()),
     );
     expect(find.byType(ChartTooltip), findsOneWidget, reason: 'same filter');
 
-    await _pump(
+    await pumpInApp(
       tester,
       ChartSelectionReset(resetKey: 'filter-b', child: _chart()),
     );
@@ -275,7 +247,7 @@ void main() {
     tester,
   ) async {
     const boundsKey = Key('bounds');
-    await _pump(
+    await pumpInApp(
       tester,
       ChartTooltipBounds(
         key: boundsKey,
@@ -299,7 +271,10 @@ void main() {
     tester,
   ) async {
     const boundsKey = Key('bounds');
-    await _pump(tester, ChartTooltipBounds(key: boundsKey, child: _chart()));
+    await pumpInApp(
+      tester,
+      ChartTooltipBounds(key: boundsKey, child: _chart()),
+    );
     await tester.tap(_slot(1));
     await tester.pump();
 
@@ -310,7 +285,7 @@ void main() {
   });
 
   testWidgets('fewer than 2 buckets draw nothing', (tester) async {
-    await _pump(
+    await pumpInApp(
       tester,
       _chart(
         buckets: const [ChartBucket(label: 'dic', fullLabel: 'dicembre 2026')],
@@ -323,12 +298,12 @@ void main() {
   });
 
   testWidgets('reduced motion turns chart animations off', (tester) async {
-    await _pump(tester, _chart(), disableAnimations: true);
+    await pumpInApp(tester, _chart(), disableAnimations: true);
     expect(
       tester.widget<BarChart>(find.byType(BarChart)).duration,
       Duration.zero,
     );
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     expect(
       tester.widget<BarChart>(find.byType(BarChart)).duration,
       greaterThan(Duration.zero),
@@ -340,7 +315,7 @@ void main() {
       for (var m = 1; m <= 24; m++)
         ChartBucket(label: 'm$m', fullLabel: 'month $m'),
     ];
-    await _pump(
+    await pumpInApp(
       tester,
       SizedBox(
         width: 360,
@@ -358,7 +333,7 @@ void main() {
   testWidgets('text scale 2: the plot keeps its height, the axis band grows', (
     tester,
   ) async {
-    await _pump(tester, _chart());
+    await pumpInApp(tester, _chart());
     final normal = tester.getSize(find.byType(ChartFrame)).height;
     expect(normal, greaterThanOrEqualTo(ChartMetrics.height));
 

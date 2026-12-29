@@ -8,7 +8,8 @@ import 'package:my_vehicles/ui/reports/views/sections/consumption_section.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/consumption_help.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/estimated_chip.dart';
 
-import 'fuel_distance_fixtures.dart';
+import '../../../core/widgets/widget_test_app.dart';
+import '../../report_fixtures.dart';
 
 const _full = Consumption(
   km: 1538,
@@ -38,10 +39,13 @@ void main() {
   testWidgets('single vehicle: km/L first and bigger, L/100 km below it', (
     tester,
   ) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(section: _single(_full), buckets: monthlyPlan(3)),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     final kmL = find.text('15,38 km/L');
     final l100 = find.text('6,5 L/100 km');
@@ -67,10 +71,13 @@ void main() {
   testWidgets('the figure line sits above the method line and the chart', (
     tester,
   ) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(section: _single(_full), buckets: monthlyPlan(3)),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expectAbove(
       tester,
@@ -87,10 +94,13 @@ void main() {
   testWidgets('naive consumption shows Stimato and the pairs count', (
     tester,
   ) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(section: _single(_naive), buckets: monthlyPlan(3)),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(EstimatedChip), findsOneWidget);
     expect(find.text('Stimato'), findsOneWidget);
@@ -102,10 +112,13 @@ void main() {
   });
 
   testWidgets('table toggle swaps the chart for the table', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(section: _single(_full), buckets: monthlyPlan(3)),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Mostra tabella'));
     await tester.pumpAndSettle();
@@ -122,13 +135,16 @@ void main() {
   testWidgets('fewer than 2 buckets: note instead of chart, no toggle', (
     tester,
   ) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(
         section: _single(_full, trend: const [15.38]),
         buckets: monthlyPlan(1),
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(TrendLineChart), findsNothing);
     expect(
@@ -139,11 +155,14 @@ void main() {
   });
 
   testWidgets('English formats', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(section: _single(_naive), buckets: monthlyPlan(3)),
       locale: const Locale('en'),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('15.38 km/L'), findsOneWidget);
     expect(find.text('6.5 L/100 km'), findsOneWidget);
@@ -154,22 +173,22 @@ void main() {
   testWidgets('fleet: rows with own method, no chart, select-vehicle note', (
     tester,
   ) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(
         section: SectionReady(
           ConsumptionReport(
             rows: [
-              VehicleConsumptionRow(
+              const VehicleConsumptionRow(
                 vehicle: panda,
-                consumption: const SectionReady(_full),
+                consumption: SectionReady(_full),
               ),
-              VehicleConsumptionRow(
+              const VehicleConsumptionRow(
                 vehicle: golf,
-                consumption: const SectionReady(_naive),
+                consumption: SectionReady(_naive),
               ),
               VehicleConsumptionRow(
-                vehicle: vehicle('3', 'Toyota', 'Yaris'),
+                vehicle: vehicle('v3', brand: 'Toyota', model: 'Yaris'),
                 consumption: const SectionInsufficient(
                   InsufficientReason.noConsumptionPair,
                 ),
@@ -180,7 +199,10 @@ void main() {
         ),
         buckets: monthlyPlan(3),
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(TrendLineChart), findsNothing);
     expect(find.byTooltip('Mostra tabella'), findsNothing);
@@ -200,7 +222,7 @@ void main() {
   });
 
   testWidgets('Insufficient shows the dash and the reason', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(
         section: const SectionInsufficient(
@@ -208,7 +230,10 @@ void main() {
         ),
         buckets: monthlyPlan(3),
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('–'), findsOneWidget);
     expect(
@@ -218,13 +243,16 @@ void main() {
   });
 
   testWidgets('Empty shows the no-refuels line', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       ConsumptionSection(
         section: const SectionEmpty(),
         buckets: monthlyPlan(3),
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Nessun rifornimento nel periodo'), findsOneWidget);
   });

@@ -155,6 +155,9 @@ abstract final class AppContentWidth {
 
   /// Two-column layouts (Settings from expanded).
   static const double twoColumn = 1080;
+
+  /// The two-column Reports grid (expanded and wider, §11.3).
+  static const double reportsGrid = 1200;
 }
 
 /// Icon sizes (§5). Icons default to [standard] through the theme.

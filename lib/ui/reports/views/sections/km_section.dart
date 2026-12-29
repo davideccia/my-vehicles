@@ -6,13 +6,12 @@ import '../../../../domain/models/report_section.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/chart_colors.dart';
 import '../../../core/themes/dimens.dart';
-import '../../../core/vehicle_colors.dart';
-import '../../../core/widgets/color_dot.dart';
-import '../../../core/widgets/vehicle_filter_chips.dart';
+import '../../../core/themes/typography.dart';
 import '../report_icons.dart';
 import '../widgets/insufficient_value.dart';
 import '../widgets/meter_bars.dart';
 import '../widgets/report_figures.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 
@@ -64,8 +63,8 @@ class KmSection extends StatelessWidget {
   }
 }
 
-/// The key figure with the km per month beside it, baseline-aligned; a
-/// null [km] shows "–".
+/// The km as the key figure ("–" when null) with the km per month beside
+/// it.
 class _KmFigure extends StatelessWidget {
   const _KmFigure({required this.km, required this.kmPerMonth});
 
@@ -74,29 +73,18 @@ class _KmFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final formatters = context.formatters;
-    // A Wrap, so km/month moves under the figure when the line is too
-    // narrow; the padding lines the smaller text up with its baseline.
-    return Wrap(
-      spacing: AppSpacing.md,
-      crossAxisAlignment: WrapCrossAlignment.end,
-      children: [
-        switch (km) {
-          final km? => KeyFigure(formatters.km(km)),
-          null => const InsufficientFigure(),
-        },
-        if (kmPerMonth case final perMonth?)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 3),
-            child: Text(
-              context.l10n.reportsKmPerMonth(formatters.km(perMonth)),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-      ],
+    return KeyFigureLine(
+      figure: switch (km) {
+        final km? => KeyFigure(formatters.km(km)),
+        null => const InsufficientFigure(),
+      },
+      detail: switch (kmPerMonth) {
+        final perMonth? => context.l10n.reportsKmPerMonth(
+          formatters.km(perMonth),
+        ),
+        null => null,
+      },
     );
   }
 }
@@ -108,7 +96,6 @@ class _SingleKm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final f = context.formatters;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,9 +110,7 @@ class _SingleKm extends StatelessWidget {
             f.km(km.end.odometer),
             f.date(fromEpochDay(km.end.date)),
           ),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).mutedCaption,
         ),
       ],
     );
@@ -140,14 +125,11 @@ class _FleetKm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = ChartColors.of(context);
-    final labels = VehicleFilterChips.labelsFor(l10n, [
-      for (final r in data.rows) r.vehicle,
-    ]);
-    final scaleMax = data.rows
-        .map((r) => r.km.dataOrNull?.km ?? 0)
-        .fold<int>(0, (a, b) => a > b ? a : b)
-        .toDouble();
+    final formatters = context.formatters;
+    final color = ChartColors.of(context).series1;
+    final scaleMax = MeterRow.scaleOf(
+      data.rows.map((r) => (r.km.dataOrNull?.km ?? 0).toDouble()),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -157,48 +139,29 @@ class _FleetKm extends StatelessWidget {
         ReportRowList(
           children: [
             for (final row in data.rows)
-              _row(context, row, labels[row.vehicle.id]!, scaleMax, colors),
+              Builder(
+                builder: (context) {
+                  final name = ReportVehicleLabels.of(context, row.vehicle);
+                  final km = row.km.dataOrNull?.km;
+                  return MeterRow(
+                    leading: VehicleDot(row.vehicle),
+                    label: name,
+                    value: row.km.valueOrDash((d) => formatters.km(d.km)),
+                    segments: [
+                      if (km != null)
+                        MeterSegment(value: km.toDouble(), color: color),
+                    ],
+                    scaleMax: scaleMax,
+                    caption: row.km.reasonOrNull(l10n),
+                    semanticsLabel: km == null
+                        ? null
+                        : '$name: ${formatters.km(km)}',
+                  );
+                },
+              ),
           ],
         ),
       ],
     );
-  }
-
-  Widget _row(
-    BuildContext context,
-    VehicleKmRow row,
-    String name,
-    double scaleMax,
-    ChartColors colors,
-  ) {
-    final l10n = context.l10n;
-    final dot = ColorDot(color: parseVehicleColor(row.vehicle.color));
-    return switch (row.km) {
-      SectionReady(:final data) => MeterRow(
-        leading: dot,
-        label: name,
-        value: context.formatters.km(data.km),
-        segments: [
-          MeterSegment(value: data.km.toDouble(), color: colors.series1),
-        ],
-        scaleMax: scaleMax,
-        semanticsLabel: '$name: ${context.formatters.km(data.km)}',
-      ),
-      SectionInsufficient(:final reason) => MeterRow(
-        leading: dot,
-        label: name,
-        value: InsufficientFigure.dash,
-        segments: const [],
-        scaleMax: scaleMax,
-        caption: reason.label(l10n),
-      ),
-      SectionEmpty() => MeterRow(
-        leading: dot,
-        label: name,
-        value: InsufficientFigure.dash,
-        segments: const [],
-        scaleMax: scaleMax,
-      ),
-    };
   }
 }

@@ -5,9 +5,7 @@ import '../../../../domain/models/report_section.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/chart_colors.dart';
 import '../../../core/themes/dimens.dart';
-import '../../../core/vehicle_colors.dart';
-import '../../../core/widgets/color_dot.dart';
-import '../../../core/widgets/vehicle_filter_chips.dart';
+import '../../../core/themes/typography.dart';
 import '../charts/chart_data.dart';
 import '../charts/chart_table.dart';
 import '../charts/trend_line_chart.dart';
@@ -16,6 +14,7 @@ import '../widgets/consumption_help.dart';
 import '../widgets/estimated_chip.dart';
 import '../widgets/insufficient_value.dart';
 import '../widgets/report_figures.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 import '../widgets/series_keys.dart';
@@ -31,7 +30,7 @@ import '../widgets/series_keys.dart';
 /// null): one row per vehicle, each with its own unit and method, and a
 /// note to pick a vehicle for the trend. The header's help button explains
 /// the methods.
-class ConsumptionSection extends StatefulWidget {
+class ConsumptionSection extends StatelessWidget {
   /// Creates the section for [section], charted over [buckets].
   const ConsumptionSection({
     required this.section,
@@ -46,63 +45,85 @@ class ConsumptionSection extends StatefulWidget {
   final BucketPlan buckets;
 
   @override
-  State<ConsumptionSection> createState() => _ConsumptionSectionState();
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final canChart =
+        section.dataOrNull?.trend != null &&
+        buckets.buckets.length >= minChartBuckets;
+    return ChartOrTable(
+      builder: (context, showTable, toggle) => ReportSectionCard(
+        icon: ReportIcons.consumption,
+        title: l10n.reportsConsumptionTitle,
+        actions: [if (canChart) toggle, const ConsumptionHelpButton()],
+        child: switch (section) {
+          SectionReady(:final data) when data.trend == null => _FleetRows(data),
+          SectionReady(:final data) => _SingleVehicle(
+            report: data,
+            buckets: buckets,
+            canChart: canChart,
+            showTable: showTable,
+          ),
+          SectionInsufficient(:final reason) => InsufficientValue(reason),
+          SectionEmpty() => ReportEmptyLine(l10n.reportsNoRefuelsInPeriod),
+        },
+      ),
+    );
+  }
 }
 
-class _ConsumptionSectionState extends State<ConsumptionSection> {
-  bool _showTable = false;
+/// One vehicle: the figure, how it was measured, then the trend chart or
+/// its table (or the too-short note).
+class _SingleVehicle extends StatelessWidget {
+  const _SingleVehicle({
+    required this.report,
+    required this.buckets,
+    required this.canChart,
+    required this.showTable,
+  });
+
+  final ConsumptionReport report;
+  final BucketPlan buckets;
+  final bool canChart;
+  final bool showTable;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final data = widget.section.dataOrNull;
-    final single = data != null && data.trend != null;
-    final canChart =
-        single && widget.buckets.buckets.length >= TrendLineChart.minBuckets;
-    return ReportSectionCard(
-      icon: ReportIcons.consumption,
-      title: l10n.reportsConsumptionTitle,
-      actions: [
-        if (canChart)
-          TableToggleButton(
-            showingTable: _showTable,
-            onPressed: () => setState(() => _showTable = !_showTable),
-          ),
-        const ConsumptionHelpButton(),
-      ],
-      child: switch (widget.section) {
-        SectionReady(:final data) when data.trend == null => _FleetRows(data),
-        SectionReady(:final data) => _single(context, data, canChart),
-        SectionInsufficient(:final reason) => InsufficientValue(reason),
-        SectionEmpty() => ReportEmptyLine(l10n.reportsNoRefuelsInPeriod),
-      },
-    );
-  }
-
-  Widget _single(BuildContext context, ConsumptionReport data, bool canChart) {
-    final row = data.rows.single;
-    final consumption = row.consumption;
-    if (consumption is! SectionReady<Consumption>) {
-      return switch (consumption) {
-        SectionInsufficient(:final reason) => InsufficientValue(reason),
-        _ => ReportEmptyLine(context.l10n.reportsNoRefuelsInPeriod),
-      };
+    final row = report.rows.single;
+    final Consumption c;
+    switch (row.consumption) {
+      case SectionReady(:final data):
+        c = data;
+      case SectionInsufficient(:final reason):
+        return InsufficientValue(reason);
+      case SectionEmpty():
+        return ReportEmptyLine(l10n.reportsNoRefuelsInPeriod);
     }
-    final c = consumption.data;
+    final f = context.formatters;
+    final unit = row.unit.physicalUnit;
+    final trend = report.trend!;
+    final chartBuckets = ChartBucket.listFor(
+      buckets.buckets,
+      buckets.granularity,
+      f,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ConsumptionFigure(consumption: c, unit: row.unit.physicalUnit),
+        KeyFigureLine(
+          figure: KeyFigure(f.kmPerUnit(c.kmPerL, unit)),
+          detail: f.unitsPer100Km(c.lPer100km, unit),
+        ),
         const SizedBox(height: AppSpacing.xs),
         _MethodLine(consumption: c),
         const SizedBox(height: AppSpacing.sm),
         if (!canChart)
-          ReportNote(context.l10n.reportsTrendTooShort)
-        else if (_showTable)
-          _table(context, c, data.trend!)
+          ReportNote(l10n.reportsTrendTooShort)
+        else if (showTable)
+          _table(context, c, trend, chartBuckets, unit)
         else
-          _chart(context, c, data.trend!, row.unit.physicalUnit),
+          _chart(context, c, trend, chartBuckets, unit),
       ],
     );
   }
@@ -111,12 +132,13 @@ class _ConsumptionSectionState extends State<ConsumptionSection> {
     BuildContext context,
     Consumption c,
     List<double?> trend,
+    List<ChartBucket> chartBuckets,
     String unit,
   ) {
     final l10n = context.l10n;
     final f = context.formatters;
     final colors = ChartColors.of(context);
-    final plan = widget.buckets;
+    final granularity = buckets.granularity;
     final name = l10n.reportsConsumptionTitle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,7 +150,7 @@ class _ConsumptionSectionState extends State<ConsumptionSection> {
               marker: SeriesLineKey(colors.series1),
               label: l10n.reportsConsumptionTrendLegend(
                 f.kmPerUnitLabel(unit),
-                plan.granularity.name,
+                granularity.name,
               ),
             ),
             ChartLegendItem(
@@ -139,31 +161,33 @@ class _ConsumptionSectionState extends State<ConsumptionSection> {
         ),
         const SizedBox(height: AppSpacing.sm),
         TrendLineChart(
-          buckets: ChartBucket.listFor(plan.buckets, plan.granularity, f),
+          buckets: chartBuckets,
           series: [
             ChartLineSeries(name: name, color: colors.series1, values: trend),
           ],
           referenceValue: c.kmPerL,
           formatValue: (v) => f.kmPerUnit(v, unit),
-          formatTick: (v) =>
-              v == v.roundToDouble() ? f.count(v.round()) : f.decimal1(v),
-          semanticsLabel: plan.granularity.chartSemanticsLabel(l10n, [name]),
+          formatTick: (v) => chartTick(f, v),
+          semanticsLabel: granularity.chartSemanticsLabel(l10n, [name]),
         ),
       ],
     );
   }
 
-  Widget _table(BuildContext context, Consumption c, List<double?> trend) {
+  Widget _table(
+    BuildContext context,
+    Consumption c,
+    List<double?> trend,
+    List<ChartBucket> chartBuckets,
+    String unit,
+  ) {
     final l10n = context.l10n;
     final f = context.formatters;
-    final plan = widget.buckets;
-    final unit = widget.section.dataOrNull!.rows.single.unit.physicalUnit;
-    final buckets = ChartBucket.listFor(plan.buckets, plan.granularity, f);
     return ChartTable(
-      bucketHeader: plan.granularity.tableHeader(l10n),
+      bucketHeader: buckets.granularity.tableHeader(l10n),
       columns: [f.kmPerUnitLabel(unit), f.unitsPer100KmLabel(unit)],
       rows: [
-        for (final (i, b) in buckets.indexed)
+        for (final (i, b) in chartBuckets.indexed)
           [
             b.fullLabel,
             if (trend[i] case final v?) ...[
@@ -184,38 +208,6 @@ class _ConsumptionSectionState extends State<ConsumptionSection> {
   }
 }
 
-/// km/L as the key figure, then L/100 km smaller and muted (D-R7).
-class _ConsumptionFigure extends StatelessWidget {
-  const _ConsumptionFigure({required this.consumption, required this.unit});
-
-  final Consumption consumption;
-  final String unit;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final f = context.formatters;
-    // A Wrap, so L/100 km moves under km/L when the line is too narrow;
-    // the padding lines the smaller text up with the figure's baseline.
-    return Wrap(
-      spacing: AppSpacing.md,
-      crossAxisAlignment: WrapCrossAlignment.end,
-      children: [
-        KeyFigure(f.kmPerUnit(consumption.kmPerL, unit)),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 3),
-          child: Text(
-            f.unitsPer100Km(consumption.lPer100km, unit),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// "Da pieno a pieno · N tratti", or the "Stimato" chip and "N coppie di
 /// rifornimenti".
 class _MethodLine extends StatelessWidget {
@@ -225,11 +217,8 @@ class _MethodLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
-    final style = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final style = Theme.of(context).mutedCaption;
     return switch (consumption.method) {
       ConsumptionMethod.fullToFull => Text(
         l10n.reportsFullToFull(consumption.sampleCount),
@@ -261,9 +250,6 @@ class _FleetRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final f = context.formatters;
-    final labels = VehicleFilterChips.labelsFor(l10n, [
-      for (final r in data.rows) r.vehicle,
-    ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -272,10 +258,11 @@ class _FleetRows extends StatelessWidget {
           children: [
             for (final row in data.rows)
               ReportRow(
-                leading: ColorDot(color: parseVehicleColor(row.vehicle.color)),
-                title: labels[row.vehicle.id]!,
-                subtitle: switch (row.consumption) {
-                  SectionReady(:final data) => Wrap(
+                leading: VehicleDot(row.vehicle),
+                title: ReportVehicleLabels.of(context, row.vehicle),
+                subtitle: row.consumption.rowSubtitle(
+                  l10n,
+                  (data) => Wrap(
                     spacing: AppSpacing.sm,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: switch (data.method) {
@@ -304,18 +291,10 @@ class _FleetRows extends StatelessWidget {
                       ],
                     },
                   ),
-                  SectionInsufficient(:final reason) => Text(
-                    reason.label(l10n),
-                  ),
-                  SectionEmpty() => null,
-                },
-                value: switch (row.consumption) {
-                  SectionReady(:final data) => f.kmPerUnit(
-                    data.kmPerL,
-                    row.unit.physicalUnit,
-                  ),
-                  _ => InsufficientFigure.dash,
-                },
+                ),
+                value: row.consumption.valueOrDash(
+                  (data) => f.kmPerUnit(data.kmPerL, row.unit.physicalUnit),
+                ),
               ),
           ],
         ),

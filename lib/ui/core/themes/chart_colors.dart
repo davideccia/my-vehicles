@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/fuel_type.dart';
 import 'colors.dart';
 
 /// Series and chart-chrome colours for the Reports charts and bars
@@ -58,6 +59,13 @@ class ChartColors extends ThemeExtension<ChartColors> {
 
   /// The series colours in fixed order: index 0 is [series1].
   List<Color> get series => [series1, series2];
+
+  /// The series colour of a fuel group: petrol is always [series1], diesel
+  /// [series2], whatever groups are present.
+  Color forFuelType(FuelType type) => switch (type) {
+    FuelType.petrol => series1,
+    FuelType.diesel => series2,
+  };
 
   /// The chart colours of the nearest [Theme]; falls back to the palette
   /// matching its brightness when the theme has no extension.

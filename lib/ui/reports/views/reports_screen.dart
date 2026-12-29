@@ -10,7 +10,6 @@ import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
 import '../../core/themes/typography.dart';
-import '../../core/vehicle_colors.dart';
 import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
@@ -32,6 +31,7 @@ import 'sections/reminders_summary_section.dart';
 import 'sections/service_type_spend_section.dart';
 import 'sections/spend_section.dart';
 import 'sections/spend_trend_section.dart';
+import 'widgets/report_labels.dart';
 import 'widgets/report_section_card.dart';
 
 /// The Report tab (`docs/07-design-system.md` §11).
@@ -52,9 +52,6 @@ class ReportsScreen extends StatelessWidget {
   /// The content width from which the sections sit in two columns.
   static const double twoColumnBreakpoint = AppBreakpoints.expanded;
 
-  /// The widest the two-column content gets.
-  static const double twoColumnMaxWidth = 1200;
-
   /// The screen's state and commands.
   final ReportsViewModel viewModel;
 
@@ -68,47 +65,57 @@ class ReportsScreen extends StatelessWidget {
           final layout = ContentLayout.of(context);
           final twoColumns = width >= twoColumnBreakpoint;
           final inset = twoColumns
-              ? math.max(layout.margin, (width - twoColumnMaxWidth) / 2)
+              ? math.max(
+                  layout.margin,
+                  (width - AppContentWidth.reportsGrid) / 2,
+                )
               : layout.insetFor(width);
           return ListenableBuilder(
             listenable: viewModel,
-            builder: (context, _) => CustomScrollView(
-              slivers: [
-                SliverAppBar.medium(
-                  title: Semantics(header: true, child: Text(l10n.navReports)),
-                ),
-                ...switch (viewModel.state) {
-                  ReportsLoading() => const [
-                    StateSliver(child: LoadingState()),
-                  ],
-                  ReportsError() => [
-                    StateSliver(
-                      child: ErrorState(
-                        message: l10n.reportsLoadError,
-                        actionLabel: l10n.reportsRetry,
-                        onAction: viewModel.retry.execute,
-                      ),
+            builder: (context, _) => ReportVehicleLabels(
+              l10n: l10n,
+              vehicles: viewModel.vehicles,
+              child: CustomScrollView(
+                slivers: [
+                  SliverAppBar.medium(
+                    title: Semantics(
+                      header: true,
+                      child: Text(l10n.navReports),
                     ),
-                  ],
-                  ReportsNoVehicles() => [
-                    StateSliver(
-                      child: EmptyState(
-                        icon: AppIcons.reports,
-                        message: l10n.reportsNoVehicles,
-                        actionLabel: l10n.reportsGoToVehicles,
-                        actionIcon: AppIcons.vehicles,
-                        onAction: () => context.go(Routes.vehicles),
-                      ),
-                    ),
-                  ],
-                  ReportsReady(:final report) => _ready(
-                    context,
-                    report,
-                    inset: inset,
-                    twoColumns: twoColumns,
                   ),
-                },
-              ],
+                  ...switch (viewModel.state) {
+                    ReportsLoading() => const [
+                      StateSliver(child: LoadingState()),
+                    ],
+                    ReportsError() => [
+                      StateSliver(
+                        child: ErrorState(
+                          message: l10n.reportsLoadError,
+                          actionLabel: l10n.reportsRetry,
+                          onAction: viewModel.retry.execute,
+                        ),
+                      ),
+                    ],
+                    ReportsNoVehicles() => [
+                      StateSliver(
+                        child: EmptyState(
+                          icon: AppIcons.reports,
+                          message: l10n.reportsNoVehicles,
+                          actionLabel: l10n.reportsGoToVehicles,
+                          actionIcon: AppIcons.vehicles,
+                          onAction: () => context.go(Routes.vehicles),
+                        ),
+                      ),
+                    ],
+                    ReportsReady(:final report) => _ready(
+                      context,
+                      report,
+                      inset: inset,
+                      twoColumns: twoColumns,
+                    ),
+                  },
+                ],
+              ),
             ),
           );
         },
@@ -184,7 +191,6 @@ class ReportsScreen extends StatelessWidget {
     final l10n = context.l10n;
     final allVehicles = viewModel.filter.vehicleId == null;
     final spend = report.spend;
-    final noData = spend.refuelCount == 0 && spend.serviceCount == 0;
     final reminders = RemindersSummarySection(
       section: report.reminders,
       allVehicles: allVehicles,
@@ -194,7 +200,7 @@ class ReportsScreen extends StatelessWidget {
       section: report.lastServices,
       allVehicles: allVehicles,
     );
-    if (noData) {
+    if (report.noRecordsInPeriod) {
       return [
         _Heading(l10n.reportsGroupSpending),
         _Pair(SpendSection(spend: spend), _NoDataNotice(viewModel: viewModel)),
@@ -306,14 +312,10 @@ class _NoDataNotice extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final muted = theme.colorScheme.onSurfaceVariant;
-    final filter = viewModel.filter;
-    final vehicleId = filter.vehicleId;
-    final vehicle = vehicleId == null
-        ? null
-        : viewModel.vehicles.where((v) => v.id == vehicleId).firstOrNull;
+    final vehicle = viewModel.selectedVehicle;
     final scope = vehicle == null
         ? l10n.reminderFilterAllVehicles
-        : vehicleLabel(l10n, vehicle, withPlate: false);
+        : ReportVehicleLabels.of(context, vehicle);
     final range = periodRangeLabel(
       l10n,
       context.formatters,
@@ -337,11 +339,10 @@ class _NoDataNotice extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
-                    '$range · $scope',
-                    style: AppTextStyles.tabular(theme.textTheme.bodySmall!)
-                        .copyWith(color: muted),
+                    l10n.reportsDotSeparated(range, scope),
+                    style: AppTextStyles.tabular(theme.mutedCaption),
                   ),
-                  if (filter.period is! AllTimePeriod) ...[
+                  if (viewModel.filter.period is! AllTimePeriod) ...[
                     const SizedBox(height: AppSpacing.sm),
                     TextButton(
                       onPressed: () =>

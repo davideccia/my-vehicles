@@ -7,16 +7,16 @@ import 'package:my_vehicles/ui/reports/views/sections/last_service_section.dart'
 import 'package:my_vehicles/ui/reports/views/widgets/report_row.dart';
 
 import '../../../core/widgets/widget_test_app.dart';
-import 'maintenance_fixtures.dart';
+import '../../report_fixtures.dart';
 
 final _rows = [
   LastServiceRow(
     vehicle: panda,
     service: service(
-      id: 's1',
-      vehicle: panda,
-      type: oilChange,
-      date: DateTime.utc(2026, 11, 17),
+      's1',
+      panda.id,
+      (2026, 11, 17),
+      typeId: oilChange.id,
       odometer: 85064,
     ),
     type: oilChange,
@@ -25,12 +25,7 @@ final _rows = [
   ),
   LastServiceRow(
     vehicle: panda,
-    service: service(
-      id: 's2',
-      vehicle: panda,
-      type: tyres,
-      date: DateTime.utc(2026, 3, 2),
-    ),
+    service: service('s2', panda.id, (2026, 3, 2), typeId: tyres.id),
     type: null,
     daysSince: 1,
     kmSince: null,
@@ -38,10 +33,10 @@ final _rows = [
   LastServiceRow(
     vehicle: golf,
     service: service(
-      id: 's3',
-      vehicle: golf,
-      type: tyres,
-      date: DateTime.utc(2025, 12, 1),
+      's3',
+      golf.id,
+      (2025, 12, 1),
+      typeId: tyres.id,
       odometer: 40000,
     ),
     type: tyres,

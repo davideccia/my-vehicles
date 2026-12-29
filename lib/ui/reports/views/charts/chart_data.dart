@@ -12,6 +12,17 @@ import '../../../../domain/formatters.dart';
 import '../../../../domain/models/report_results.dart';
 import '../../../core/l10n/l10n.dart';
 
+/// The fewest buckets a report chart draws: one bucket is not a trend, so
+/// with fewer the card shows `reportsTrendTooShort` and offers no table.
+const int minChartBuckets = 2;
+
+/// A y-axis tick in whole units (`200`, `1.000`); a fractional step keeps
+/// one decimal (`2,5`).
+String chartTick(Formatters formatters, double value) =>
+    value == value.roundToDouble()
+    ? formatters.count(value.round())
+    : formatters.decimal1(value);
+
 /// One x-axis bucket: a calendar month or year (`06` §2.3).
 @immutable
 class ChartBucket {
@@ -90,47 +101,75 @@ extension BucketGranularityLabels on BucketGranularity {
       l10n.reportsChartSemantics(seriesNames.join(', '), name);
 }
 
-/// One stacked series of a `SpendColumnsChart`.
+/// One series of a report chart: a name, a colour and one value per
+/// bucket.
 @immutable
-class ChartBarSeries {
+abstract class ChartSeries {
   /// Creates a series named [name] drawn in [color] (a `ChartColors`
   /// series colour: colour follows the entity, never the rank).
+  const ChartSeries({required this.name, required this.color});
+
+  /// The legend/tooltip name, e.g. Carburante or Benzina.
+  final String name;
+
+  /// The fill or line colour.
+  final Color color;
+
+  /// One value per bucket.
+  List<double?> get values;
+}
+
+/// One stacked series of a `SpendColumnsChart`.
+class ChartBarSeries extends ChartSeries {
+  /// Creates a bar series.
   const ChartBarSeries({
-    required this.name,
-    required this.color,
+    required super.name,
+    required super.color,
     required this.values,
   });
 
-  /// The legend/tooltip name, e.g. Carburante.
-  final String name;
-
-  /// The fill colour.
-  final Color color;
-
   /// One value per bucket, 0 for an empty bucket.
+  @override
   final List<double> values;
 }
 
 /// One line of a `TrendLineChart`.
-@immutable
-class ChartLineSeries {
-  /// Creates a line named [name] drawn in [color] (a `ChartColors` series
-  /// colour).
+class ChartLineSeries extends ChartSeries {
+  /// Creates a line series.
   const ChartLineSeries({
-    required this.name,
-    required this.color,
+    required super.name,
+    required super.color,
     required this.values,
   });
 
-  /// The legend/tooltip name, e.g. Benzina.
-  final String name;
-
-  /// The line colour.
-  final Color color;
-
   /// One value per bucket; null is a gap ("no data", never 0).
+  @override
   final List<double?> values;
 }
+
+/// A key that changes whenever a chart's [buckets], [series] or [extra]
+/// input changes, so the chart drops its selection on new data.
+Object chartDataKey(
+  List<ChartBucket> buckets,
+  List<ChartSeries> series, {
+  Object? extra,
+}) => Object.hashAll([
+  ...buckets,
+  extra,
+  for (final s in series) ...[s.name, s.color, ...s.values],
+]);
+
+/// The accessible label of one bucket: its full label, then each
+/// `(name, value)` of [values] (`reportsChartBucket`).
+String chartBucketSemantics(
+  AppLocalizations l10n,
+  ChartBucket bucket,
+  List<(String name, String value)> values,
+) => l10n.reportsChartBucket(
+  bucket.fullLabel,
+  [for (final (name, value) in values) l10n.reportsSeriesValue(name, value)]
+      .join(', '),
+);
 
 /// A y-axis with 3–4 "nice" ticks (1, 2, 2.5, 5 × 10ⁿ steps).
 @immutable

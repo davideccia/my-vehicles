@@ -77,3 +77,20 @@ String vehicleLabel(
         vehicle.plateNumber,
       )
     : l10n.vehicleLabel(vehicle.brand, vehicle.model);
+
+/// The short label of each vehicle in [vehicles], by id: brand and model,
+/// with the plate only when another vehicle in [vehicles] has the same
+/// brand and model (filter chips, Reports rows).
+Map<String, String> vehicleShortLabels(
+  AppLocalizations l10n,
+  List<Vehicle> vehicles,
+) {
+  final counts = <(String, String), int>{};
+  for (final v in vehicles) {
+    counts.update((v.brand, v.model), (n) => n + 1, ifAbsent: () => 1);
+  }
+  return {
+    for (final v in vehicles)
+      v.id: vehicleLabel(l10n, v, withPlate: counts[(v.brand, v.model)]! > 1),
+  };
+}

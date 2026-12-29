@@ -6,7 +6,7 @@ import 'package:my_vehicles/ui/reports/views/sections/service_type_spend_section
 import 'package:my_vehicles/ui/reports/views/widgets/meter_bars.dart';
 
 import '../../../core/widgets/widget_test_app.dart';
-import 'maintenance_fixtures.dart';
+import '../../report_fixtures.dart';
 
 void main() {
   testWidgets('Ready: ranked meter rows in the services colour', (

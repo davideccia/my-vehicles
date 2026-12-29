@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/models/report_results.dart';
@@ -7,13 +5,11 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/chart_colors.dart';
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
-import '../../../core/vehicle_colors.dart';
-import '../../../core/widgets/color_dot.dart';
-import '../../../core/widgets/vehicle_filter_chips.dart';
 import '../report_icons.dart';
 import '../widgets/insufficient_value.dart';
 import '../widgets/meter_bars.dart';
 import '../widgets/report_figures.dart';
+import '../widgets/report_labels.dart';
 import '../widgets/report_row.dart';
 import '../widgets/report_section_card.dart';
 import '../widgets/series_keys.dart';
@@ -123,22 +119,19 @@ class _VehicleRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final formatters = context.formatters;
-    final labels = VehicleFilterChips.labelsFor(l10n, [
-      for (final row in rows) row.vehicle,
-    ]);
-    final scaleMax = rows.map((r) => r.total).fold<double>(0, math.max);
+    final scaleMax = MeterRow.scaleOf(rows.map((r) => r.total));
     return ReportRowList(
       children: [
         for (final row in rows)
           Builder(
             builder: (context) {
-              final name = labels[row.vehicle.id]!;
+              final name = ReportVehicleLabels.of(context, row.vehicle);
               final amounts = l10n.reportsFuelAndServicesAmounts(
                 formatters.moneyGrouped(row.fuel),
                 formatters.moneyGrouped(row.services),
               );
               return MeterRow(
-                leading: ColorDot(color: parseVehicleColor(row.vehicle.color)),
+                leading: VehicleDot(row.vehicle),
                 label: name,
                 value: formatters.moneyGrouped(row.total),
                 segments: [

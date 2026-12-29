@@ -13,35 +13,41 @@ class ReportsRepositoryLocal implements ReportsRepository {
   final AppDatabase _db;
 
   @override
-  Stream<ReportData> watchReportData() {
-    final sources = <Stream<List<Object>>>[
-      _db.vehicleDao.watchAll().map(
-        (rows) => rows.map(vehicleFromRow).toList(),
-      ),
-      _db.vehicleRefuelDao.watchAllChronological().map(
-        (rows) => rows.map(refuelFromRow).toList(),
-      ),
-      _db.vehicleServiceDao.watchAllChronological().map(
-        (rows) => rows.map(serviceFromRow).toList(),
-      ),
-      _db.vehicleServiceTypeDao.watchAll().map(
-        (rows) => rows.map(serviceTypeFromRow).toList(),
-      ),
-      _db.vehicleServiceReminderDao.watchAll().map(
-        (rows) => rows.map(reminderFromRow).toList(),
-      ),
-    ];
-    return _combineLatest(sources).map(
-      (lists) => ReportData(
-        vehicles: lists[0].cast(),
-        refuels: lists[1].cast(),
-        services: lists[2].cast(),
-        serviceTypes: lists[3].cast(),
-        reminders: lists[4].cast(),
-      ),
-    );
-  }
+  Stream<ReportData> watchReportData() => _combineLatest5(
+    _db.vehicleDao.watchAll().map((rows) => rows.map(vehicleFromRow).toList()),
+    _db.vehicleRefuelDao.watchAllChronological().map(
+      (rows) => rows.map(refuelFromRow).toList(),
+    ),
+    _db.vehicleServiceDao.watchAllChronological().map(
+      (rows) => rows.map(serviceFromRow).toList(),
+    ),
+    _db.vehicleServiceTypeDao.watchAll().map(
+      (rows) => rows.map(serviceTypeFromRow).toList(),
+    ),
+    _db.vehicleServiceReminderDao.watchAll().map(
+      (rows) => rows.map(reminderFromRow).toList(),
+    ),
+    (vehicles, refuels, services, serviceTypes, reminders) => ReportData(
+      vehicles: vehicles,
+      refuels: refuels,
+      services: services,
+      serviceTypes: serviceTypes,
+      reminders: reminders,
+    ),
+  );
 }
+
+/// [_combineLatest] of five streams of different types, each snapshot
+/// passed to [combine] with its static types.
+Stream<R> _combineLatest5<A, B, C, D, E, R>(
+  Stream<A> a,
+  Stream<B> b,
+  Stream<C> c,
+  Stream<D> d,
+  Stream<E> e,
+  R Function(A a, B b, C c, D d, E e) combine,
+) => _combineLatest<Object?>([a, b, c, d, e])
+    .map((v) => combine(v[0] as A, v[1] as B, v[2] as C, v[3] as D, v[4] as E));
 
 /// Emits the latest value of every stream in [sources] once each has
 /// emitted, then again on every new value; forwards errors and closes once

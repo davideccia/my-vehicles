@@ -14,6 +14,9 @@ class EstimatedChip extends StatelessWidget {
   /// Creates the chip.
   const EstimatedChip({required this.onPressed, super.key});
 
+  /// The height of the outlined chip inside its touch target.
+  static const double height = 24;
+
   /// Called on tap.
   final VoidCallback onPressed;
 
@@ -39,7 +42,7 @@ class EstimatedChip extends StatelessWidget {
               widthFactor: 1,
               heightFactor: 1,
               child: Container(
-                constraints: const BoxConstraints(minHeight: 24),
+                constraints: const BoxConstraints(minHeight: height),
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm,
                   vertical: AppSpacing.xxs,

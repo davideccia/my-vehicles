@@ -20,6 +20,9 @@ class ReportSectionCard extends StatelessWidget {
     super.key,
   });
 
+  /// The header's minimum height: one 40dp icon button.
+  static const double headerMinHeight = 40;
+
   /// The section glyph, from `ReportIcons`.
   final IconData icon;
 
@@ -46,7 +49,7 @@ class ReportSectionCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
+                  constraints: const BoxConstraints(minHeight: headerMinHeight),
                   child: Row(
                     children: [
                       Icon(
@@ -96,22 +99,42 @@ class ReportGroupHeading extends StatelessWidget {
   );
 }
 
-/// A sub-heading inside a section, e.g. "Per veicolo": `titleSmall`, 16dp
+/// A sub-heading inside a section, e.g. "Per veicolo": an optional
+/// [leading] (a vehicle's dot) and the text in `titleSmall`, [spaceAbove]
 /// above and 4dp below, announced as a heading.
 class ReportSubheading extends StatelessWidget {
   /// Creates a sub-heading showing [text].
-  const ReportSubheading(this.text, {super.key});
+  const ReportSubheading(
+    this.text, {
+    this.leading,
+    this.spaceAbove = AppSpacing.lg,
+    super.key,
+  });
 
   /// The sub-heading.
   final String text;
 
+  /// A key before [text].
+  final Widget? leading;
+
+  /// The space above: 16dp after a block, 12dp between repeated groups.
+  final double spaceAbove;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xs),
+    padding: EdgeInsets.only(top: spaceAbove, bottom: AppSpacing.xs),
     child: Semantics(
       container: true,
       header: true,
-      child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+      child: Row(
+        spacing: AppSpacing.sm,
+        children: [
+          ?leading,
+          Flexible(
+            child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+          ),
+        ],
+      ),
     ),
   );
 }

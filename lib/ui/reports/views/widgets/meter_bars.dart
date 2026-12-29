@@ -49,6 +49,9 @@ class MeterRow extends StatelessWidget {
     super.key,
   });
 
+  /// The [scaleMax] of rows with these [totals]: the largest, 0 for none.
+  static double scaleOf(Iterable<double> totals) => totals.fold(0, math.max);
+
   /// The row key.
   final Widget? leading;
 
@@ -76,9 +79,7 @@ class MeterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final small = AppTextStyles.tabular(theme.textTheme.bodySmall!)
-        .copyWith(color: muted);
+    final small = AppTextStyles.tabular(theme.mutedCaption);
     final hasBar = segments.any((s) => s.value > 0) && scaleMax > 0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -109,7 +110,7 @@ class MeterRow extends StatelessWidget {
           ),
           if (hasBar)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: Semantics(
                 label: semanticsLabel,
                 container: semanticsLabel != null,

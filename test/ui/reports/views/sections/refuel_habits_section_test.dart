@@ -7,14 +7,15 @@ import 'package:my_vehicles/ui/reports/views/sections/refuel_habits_section.dart
 import 'package:my_vehicles/ui/reports/views/widgets/report_figures.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/report_row.dart';
 
-import 'fuel_distance_fixtures.dart';
+import '../../../core/widgets/widget_test_app.dart';
+import '../../report_fixtures.dart';
 
-final _pandaHabits = VehicleRefuelHabits(
+const _pandaHabits = VehicleRefuelHabits(
   vehicle: panda,
   count: 4,
   liters: 154,
   totalPrice: 2700,
-  avgDaysBetween: const SectionReady(14.2),
+  avgDaysBetween: SectionReady(14.2),
 );
 
 RefuelHabitsReport _report(List<VehicleRefuelHabits> rows) =>
@@ -27,13 +28,16 @@ RefuelHabitsReport _report(List<VehicleRefuelHabits> rows) =>
 
 void main() {
   testWidgets('single vehicle: four tiles', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       RefuelHabitsSection(
         section: SectionReady(_report([_pandaHabits])),
         allVehicles: false,
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(StatTile), findsNWidgets(4));
     expect(find.text('4'), findsOneWidget);
@@ -45,14 +49,17 @@ void main() {
   });
 
   testWidgets('single vehicle in English', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       RefuelHabitsSection(
         section: SectionReady(_report([_pandaHabits])),
         allVehicles: false,
       ),
       locale: const Locale('en'),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('14.2 days'), findsOneWidget);
     expect(find.text('154.00 L'), findsOneWidget);
@@ -60,20 +67,23 @@ void main() {
   });
 
   testWidgets('one refuel: interval is a dash with its reason', (tester) async {
-    final one = VehicleRefuelHabits(
+    const one = VehicleRefuelHabits(
       vehicle: panda,
       count: 1,
       liters: 40,
       totalPrice: 70,
-      avgDaysBetween: const SectionInsufficient(InsufficientReason.oneRefuel),
+      avgDaysBetween: SectionInsufficient(InsufficientReason.oneRefuel),
     );
-    await pumpSection(
+    await pumpInApp(
       tester,
       RefuelHabitsSection(
         section: SectionReady(_report([one])),
         allVehicles: false,
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('–'), findsOneWidget);
     expect(find.text('Serve più di un rifornimento'), findsOneWidget);
@@ -82,20 +92,23 @@ void main() {
   testWidgets('fleet: tiles, total quantity and rows per vehicle', (
     tester,
   ) async {
-    final golfHabits = VehicleRefuelHabits(
+    const golfHabits = VehicleRefuelHabits(
       vehicle: golf,
       count: 1,
       liters: 46,
       totalPrice: 80,
-      avgDaysBetween: const SectionInsufficient(InsufficientReason.oneRefuel),
+      avgDaysBetween: SectionInsufficient(InsufficientReason.oneRefuel),
     );
-    await pumpSection(
+    await pumpInApp(
       tester,
       RefuelHabitsSection(
         section: SectionReady(_report([_pandaHabits, golfHabits])),
         allVehicles: true,
       ),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(StatTile), findsNWidgets(2));
     expect(find.text('Spesa media'), findsOneWidget);
@@ -109,10 +122,13 @@ void main() {
   });
 
   testWidgets('Empty shows the no-refuels line', (tester) async {
-    await pumpSection(
+    await pumpInApp(
       tester,
       const RefuelHabitsSection(section: SectionEmpty(), allVehicles: true),
+      size: phoneSize,
+      scrollable: true,
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(ReportEmptyLine), findsOneWidget);
     expect(find.text('Nessun rifornimento nel periodo'), findsOneWidget);
