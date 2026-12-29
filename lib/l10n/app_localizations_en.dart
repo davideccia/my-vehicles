@@ -533,84 +533,414 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navReports => 'Reports';
 
   @override
-  String get reportsFilterAll => 'All';
+  String get reportsPeriod => 'Period';
 
   @override
-  String get reportsFilterYear => 'Year';
+  String get reportsPeriodThisMonth => 'This month';
 
   @override
-  String get reportsFilterMonth => 'Month';
+  String get reportsPeriodLast12Months => 'Last 12 months';
 
   @override
-  String get reportsSectionEmpty => 'No data available';
+  String get reportsPeriodYearToDate => 'Year to date';
 
   @override
-  String get reportsSectionError => 'Error loading data';
+  String get reportsPeriodLastYear => 'Last year';
 
   @override
-  String get reportsRefuelsCostPerKm => 'Cost per km';
+  String get reportsPeriodAllTime => 'All time';
 
   @override
-  String get reportsRefuelsEfficiency => 'Average consumption (km/L)';
+  String get reportsPeriodAllTimeHint => 'From the first record to today';
 
   @override
-  String get reportsRefuelsConsumption => 'Average consumption (L/100km)';
+  String get reportsPeriodCustom => 'Custom range…';
 
   @override
-  String get reportsRefuelsAvgPrice => 'Average price per liter';
+  String get reportsPeriodCustomShort => 'Custom';
 
   @override
-  String get reportsRefuelsTotalSpend => 'Total fuel spend';
+  String get reportsPeriodCustomHint => 'Choose start and end date';
 
   @override
-  String get reportsRefuelsMostExpensive => 'Most expensive refuel';
-
-  @override
-  String get reportsRefuelsAvgInterval => 'Average interval between refuels';
-
-  @override
-  String reportsKmInRange(String km) {
-    return '$km km in range';
+  String reportsPeriodRange(String from, String to) {
+    return '$from – $to';
   }
 
   @override
-  String reportsAvgIntervalDays(String days) {
+  String get reportsPeriodNoData => 'No data';
+
+  @override
+  String get reportsPickerTitle => 'Select range';
+
+  @override
+  String get reportsGroupSpending => 'Spending';
+
+  @override
+  String get reportsGroupFuelDistance => 'Fuel and distance';
+
+  @override
+  String get reportsGroupMaintenance => 'Maintenance';
+
+  @override
+  String get reportsSpendTitle => 'Spending';
+
+  @override
+  String get reportsSpendTotal => 'Total in period';
+
+  @override
+  String get reportsFuel => 'Fuel';
+
+  @override
+  String get reportsServices => 'Services';
+
+  @override
+  String reportsRefuelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count refuels',
+      one: '1 refuel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportsServiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count services',
+      one: '1 service',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsPerVehicle => 'By vehicle';
+
+  @override
+  String reportsFuelAndServicesAmounts(String fuel, String services) {
+    return 'Fuel $fuel · Services $services';
+  }
+
+  @override
+  String get reportsTrendTitle => 'Spending over time';
+
+  @override
+  String get reportsPerMonth => 'By month';
+
+  @override
+  String get reportsPerYear => 'By year';
+
+  @override
+  String get reportsTotal => 'Total';
+
+  @override
+  String get reportsTrendTooShort =>
+      'Trend available for periods of 2 months or more';
+
+  @override
+  String get reportsShowTable => 'Show table';
+
+  @override
+  String get reportsShowChart => 'Show chart';
+
+  @override
+  String get reportsTableMonth => 'Month';
+
+  @override
+  String get reportsTableYear => 'Year';
+
+  @override
+  String get reportsTablePeriod => 'Period';
+
+  @override
+  String get reportsCostPerKmTitle => 'Cost per km';
+
+  @override
+  String get reportsFuelOnly => 'Fuel only';
+
+  @override
+  String get reportsFuelAndServices => 'Fuel + services';
+
+  @override
+  String reportsCostPerKmBasis(String km) {
+    return 'Over $km driven in the period';
+  }
+
+  @override
+  String reportsExcludedVehicles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vehicles left out',
+      one: '1 vehicle left out',
+    );
+    return '$_temp0: no distance available in the period';
+  }
+
+  @override
+  String get reportsBiggestTitle => 'Biggest expenses';
+
+  @override
+  String get reportsTopRefuel => 'Most expensive refuel';
+
+  @override
+  String get reportsTopUnitPrice => 'Highest price per litre';
+
+  @override
+  String get reportsTopService => 'Most expensive service';
+
+  @override
+  String get reportsNoRecordInPeriod => 'No record in the period';
+
+  @override
+  String get reportsNoSpendingInPeriod => 'No spending in the period';
+
+  @override
+  String get reportsKmTitle => 'Distance driven';
+
+  @override
+  String reportsKmPerMonth(String km) {
+    return '$km/month';
+  }
+
+  @override
+  String reportsKmRange(
+    String startKm,
+    String startDate,
+    String endKm,
+    String endDate,
+  ) {
+    return 'From $startKm ($startDate) to $endKm ($endDate)';
+  }
+
+  @override
+  String get reportsRefuelsTitle => 'Refuels';
+
+  @override
+  String get reportsAvgInterval => 'Average interval';
+
+  @override
+  String reportsDays(String days) {
     return '$days days';
   }
 
   @override
-  String reportsAvgIntervalSample(int count) {
-    return '($count refuels)';
+  String reportsEveryDays(String days) {
+    return 'Every $days days';
   }
 
   @override
-  String get reportsClusterReminders => 'Service reminders';
+  String get reportsTotalQuantity => 'Total litres';
+
+  @override
+  String get reportsPerRefuel => 'Per refuel';
+
+  @override
+  String get reportsAvgSpend => 'Average spend';
+
+  @override
+  String reportsQuantityInTotal(String quantity) {
+    return '$quantity in total';
+  }
+
+  @override
+  String get reportsNoRefuelsInPeriod => 'No refuels in the period';
+
+  @override
+  String get reportsConsumptionTitle => 'Fuel economy';
+
+  @override
+  String reportsFullToFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stretches',
+      one: '1 stretch',
+    );
+    return 'Full to full · $_temp0';
+  }
+
+  @override
+  String reportsStretches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stretches',
+      one: '1 stretch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsEstimated => 'Estimated';
+
+  @override
+  String reportsEstimatedPairs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pairs of refuels',
+      one: '1 pair of refuels',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsPeriodAverage => 'Period average';
+
+  @override
+  String get reportsSelectVehicleForTrend =>
+      'Select a vehicle to see the trend';
+
+  @override
+  String get reportsConsumptionHelp => 'How fuel economy is calculated';
+
+  @override
+  String get reportsConsumptionHelpFull =>
+      'Full to full. Distance between two refuels that filled the tank (tank level 100%), divided by the litres added from one full tank to the next. This is the precise value.';
+
+  @override
+  String get reportsConsumptionHelpEstimated =>
+      'Estimated. If the period has no stretch between two full tanks: distance between consecutive refuels, divided by the litres of the later one. For a precise value, mark full tanks when you refuel.';
+
+  @override
+  String get reportsConsumptionHelpMissing =>
+      'A refuel missing from the log makes fuel economy look better than it is.';
+
+  @override
+  String get reportsFuelPriceTitle => 'Fuel price';
+
+  @override
+  String reportsPriceRange(String min, String max) {
+    return 'From $min to $max';
+  }
+
+  @override
+  String get reportsAvgPricePerLitre => 'Average €/L';
+
+  @override
+  String get reportsRemindersTitle => 'Reminders';
+
+  @override
+  String reportsOverdueCount(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String reportsDueSoonCount(int count) {
+    return '$count due soon';
+  }
+
+  @override
+  String get reportsAllUpToDate => 'All up to date';
+
+  @override
+  String reportsOutOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String get reportsNextReminder => 'Next';
+
+  @override
+  String get reportsSeeReminders => 'See reminders';
+
+  @override
+  String get reportsNoReminders => 'No reminders';
+
+  @override
+  String get reportsNoRemindersVehicle => 'No reminders for this vehicle';
+
+  @override
+  String get reportsByTypeTitle => 'Spending by type';
+
+  @override
+  String get reportsNoServicesInPeriod => 'No services in the period';
+
+  @override
+  String get reportsUnknownType => 'Unknown type';
+
+  @override
+  String get reportsLastServiceTitle => 'Last service by type';
+
+  @override
+  String reportsDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: '1 day ago',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportsKmAgo(String km) {
+    return '$km ago';
+  }
+
+  @override
+  String get reportsNoServicesRecorded => 'No services recorded';
+
+  @override
+  String get reportsLoadError => 'Couldn\'t load reports';
+
+  @override
+  String get reportsRetry => 'Retry';
+
+  @override
+  String get reportsNoVehicles => 'Add a vehicle to see reports';
+
+  @override
+  String get reportsGoToVehicles => 'Go to vehicles';
+
+  @override
+  String get reportsNoDataInPeriod => 'No refuels or services in the period';
+
+  @override
+  String get reportsShowAllTime => 'Show all time';
+
+  @override
+  String get reportsNotAvailable => 'Not available';
+
+  @override
+  String get reportsReasonNoReadingInPeriod =>
+      'No odometer reading in the period';
+
+  @override
+  String get reportsReasonSingleReading =>
+      'Only one odometer reading: two are needed';
+
+  @override
+  String get reportsReasonInconsistentOdometer =>
+      'Inconsistent odometer readings';
+
+  @override
+  String get reportsReasonZeroKm => 'No distance driven in the period';
+
+  @override
+  String get reportsReasonNoConsumptionPair =>
+      'Two refuels with odometer are needed';
+
+  @override
+  String get reportsReasonOneRefuel => 'More than one refuel is needed';
+
+  @override
+  String reportsChartBucket(String bucket, String values) {
+    return '$bucket: $values';
+  }
+
+  @override
+  String reportsChartSemantics(String series, String unit) {
+    return '$series by $unit';
+  }
 
   @override
   String get reminderOverdueBadge => 'Overdue';
-
-  @override
-  String get reportsClusterRefuels => 'Refuels';
-
-  @override
-  String get reportsClusterServices => 'Maintenance';
-
-  @override
-  String get reportsServicesTotalSpend => 'Total maintenance spend';
-
-  @override
-  String get reportsServicesSpendByType => 'Spend by service type';
-
-  @override
-  String get reportsServicesLastPerType => 'Last service per type';
-
-  @override
-  String get reportsServicesMostExpensive => 'Most expensive service';
-
-  @override
-  String reportsServicesLastOdometer(int km) {
-    return '$km km';
-  }
 
   @override
   String get settingsBackupPingNotExecuted => 'Ping not executed yet';

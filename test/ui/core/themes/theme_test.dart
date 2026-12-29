@@ -1,14 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_vehicles/ui/core/themes/chart_colors.dart';
 import 'package:my_vehicles/ui/core/themes/colors.dart';
 import 'package:my_vehicles/ui/core/themes/dimens.dart';
 import 'package:my_vehicles/ui/core/themes/status_colors.dart';
 import 'package:my_vehicles/ui/core/themes/theme.dart';
 
 void main() {
-  for (final (name, build, scheme, status) in [
-    ('light', AppTheme.light, AppColors.light, StatusColors.light),
-    ('dark', AppTheme.dark, AppColors.dark, StatusColors.dark),
+  for (final (name, build, scheme, status, chart) in [
+    (
+      'light',
+      AppTheme.light,
+      AppColors.light,
+      StatusColors.light,
+      ChartColors.light,
+    ),
+    (
+      'dark',
+      AppTheme.dark,
+      AppColors.dark,
+      StatusColors.dark,
+      ChartColors.dark,
+    ),
   ]) {
     group('AppTheme.$name', () {
       final theme = build();
@@ -18,6 +31,7 @@ void main() {
         expect(theme.colorScheme, scheme);
         expect(theme.brightness, scheme.brightness);
         expect(theme.extension<StatusColors>(), status);
+        expect(theme.extension<ChartColors>(), chart);
         expect(theme.scaffoldBackgroundColor, scheme.surface);
       });
 
@@ -145,6 +159,7 @@ void main() {
         final context = tester.element(find.byType(ListView));
         expect(Theme.of(context).colorScheme, scheme);
         expect(StatusColors.of(context), status);
+        expect(ChartColors.of(context), chart);
         expect(
           tester.getSize(find.byType(FilledButton)).height,
           greaterThanOrEqualTo(48),
@@ -160,6 +175,53 @@ void main() {
     expect(a.lerp(b, 1), b);
     expect(a.lerp(null, 0.5), a);
     expect(a.copyWith(ok: b.ok).ok, b.ok);
+  });
+
+  test('ChartColors.lerp and copyWith cover every field', () {
+    final a = ChartColors.light;
+    final b = ChartColors.dark;
+    expect(a.lerp(b, 0), a);
+    expect(a.lerp(b, 1), b);
+    expect(a.lerp(null, 0.5), a);
+    expect(a.lerp(b, 0.5), isNot(anyOf(a, b)));
+    expect(
+      a.copyWith(
+        series1: b.series1,
+        series2: b.series2,
+        grid: b.grid,
+        axis: b.axis,
+        reference: b.reference,
+      ),
+      b,
+    );
+    expect(a.copyWith(), a);
+    expect(a.series, [a.series1, a.series2]);
+  });
+
+  test('ChartColors match the approved palette (07 §11.4)', () {
+    expect(ChartColors.light.series1, const Color(0xFF2F6FA8));
+    expect(ChartColors.light.series2, const Color(0xFFC4622D));
+    expect(ChartColors.dark.series1, const Color(0xFF5D9BD6));
+    expect(ChartColors.dark.series2, const Color(0xFFE07A45));
+    expect(ChartColors.light.grid, AppColors.light.outlineVariant);
+    expect(ChartColors.dark.axis, AppColors.dark.outline);
+    expect(ChartColors.dark.reference, AppColors.dark.onSurfaceVariant);
+  });
+
+  testWidgets('ChartColors.of falls back by brightness', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      Theme(
+        data: ThemeData(brightness: Brightness.dark),
+        child: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(ChartColors.of(context), ChartColors.dark);
   });
 
   test('motion tokens', () {

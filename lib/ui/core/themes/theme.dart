@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'chart_colors.dart';
 import 'colors.dart';
 import 'dimens.dart';
 import 'status_colors.dart';
@@ -23,11 +24,13 @@ abstract final class AppTheme {
   static final _light = _build(
     AppColors.light,
     StatusColors.light,
+    ChartColors.light,
     Brightness.light,
   );
   static final _dark = _build(
     AppColors.dark,
     StatusColors.dark,
+    ChartColors.dark,
     Brightness.dark,
   );
 
@@ -51,6 +54,7 @@ abstract final class AppTheme {
   static ThemeData _build(
     ColorScheme scheme,
     StatusColors status,
+    ChartColors chart,
     Brightness brightness,
   ) {
     final text = AppTypography.textTheme.apply(
@@ -122,7 +126,7 @@ abstract final class AppTheme {
       colorScheme: scheme,
       fontFamily: AppTypography.fontFamily,
       textTheme: AppTypography.textTheme,
-      extensions: [status],
+      extensions: [status, chart],
       scaffoldBackgroundColor: scheme.surface,
       canvasColor: scheme.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,

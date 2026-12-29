@@ -11,7 +11,12 @@ Map<String, dynamic> _readArb(String locale) =>
 Set<String> _keys(Map<String, dynamic> arb) =>
     arb.keys.where((k) => !k.startsWith('@')).toSet();
 
-final _placeholder = RegExp(r'\{(\w+)\}');
+/// A `{name}` placeholder or the `{name, plural, …}` head of an ICU
+/// message; the bodies of plural cases (`=0{oggi}`, `other{…}`) are not
+/// placeholders.
+final _placeholder = RegExp(
+  r'(?<!=\d+|zero|one|two|few|many|other)\{(\w+)(?:\}|,)',
+);
 
 Set<String> _placeholders(String message) =>
     _placeholder.allMatches(message).map((m) => m.group(1)!).toSet();
@@ -27,7 +32,7 @@ void main() {
 
   test('both ARBs have the same keys', () {
     expect(_keys(en), _keys(it));
-    expect(_keys(it), hasLength(213));
+    expect(_keys(it), hasLength(292));
   });
 
   test('every key has the same placeholders in both ARBs', () {

@@ -228,9 +228,13 @@
   },
   "settingsBackupStatsLabelVehicles": "Veicoli",
   "vehicleStatRefuels": "Rifornimenti",
-  "@vehicleStatRefuels": {"description": "Vehicle card stat label: number of refuels."},
+  "@vehicleStatRefuels": {
+    "description": "Vehicle card stat label: number of refuels."
+  },
   "vehicleStatServices": "Manutenzioni",
-  "@vehicleStatServices": {"description": "Vehicle card stat label: number of services."},
+  "@vehicleStatServices": {
+    "description": "Vehicle card stat label: number of services."
+  },
   "settingsBackupStatsLabelRefuels": "Rifornimenti",
   "settingsBackupStatsLabelServices": "Manutenzioni",
   "settingsBackupStatsLabelServiceTypes": "Tipi serv.",
@@ -260,58 +264,287 @@
     }
   },
   "navReports": "Report",
-  "reportsFilterAll": "Tutti",
-  "reportsFilterYear": "Anno",
-  "reportsFilterMonth": "Mese",
-  "reportsSectionEmpty": "Nessun dato disponibile",
-  "reportsSectionError": "Errore nel caricamento",
-  "reportsRefuelsCostPerKm": "Costo per km",
-  "reportsRefuelsEfficiency": "Consumo medio (km/L)",
-  "reportsRefuelsConsumption": "Consumo medio (L/100km)",
-  "reportsRefuelsAvgPrice": "Prezzo medio per litro",
-  "reportsRefuelsTotalSpend": "Spesa totale carburante",
-  "reportsRefuelsMostExpensive": "Rifornimento più costoso",
-  "reportsRefuelsAvgInterval": "Intervallo medio tra rifornimenti",
-  "reportsKmInRange": "{km} km nel periodo",
-  "@reportsKmInRange": {
+  "reportsPeriod": "Periodo",
+  "reportsPeriodThisMonth": "Questo mese",
+  "reportsPeriodLast12Months": "Ultimi 12 mesi",
+  "reportsPeriodYearToDate": "Da inizio anno",
+  "reportsPeriodLastYear": "Anno scorso",
+  "reportsPeriodAllTime": "Tutto il periodo",
+  "reportsPeriodAllTimeHint": "Dal primo record a oggi",
+  "reportsPeriodCustom": "Intervallo personalizzato…",
+  "reportsPeriodCustomShort": "Personalizzato",
+  "reportsPeriodCustomHint": "Scegli data di inizio e fine",
+  "reportsPeriodRange": "{from} – {to}",
+  "@reportsPeriodRange": {
     "placeholders": {
-      "km": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
         "type": "String"
       }
     }
   },
-  "reportsAvgIntervalDays": "{days} gg",
-  "@reportsAvgIntervalDays": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "reportsAvgIntervalSample": "({count} rif.)",
-  "@reportsAvgIntervalSample": {
+  "reportsPeriodNoData": "Nessun dato",
+  "reportsPickerTitle": "Seleziona intervallo",
+  "reportsGroupSpending": "Spese",
+  "reportsGroupFuelDistance": "Carburante e km",
+  "reportsGroupMaintenance": "Manutenzione",
+  "reportsSpendTitle": "Spesa",
+  "reportsSpendTotal": "Totale nel periodo",
+  "reportsFuel": "Carburante",
+  "reportsServices": "Manutenzioni",
+  "reportsRefuelCount": "{count, plural, =1{1 rifornimento} other{{count} rifornimenti}}",
+  "@reportsRefuelCount": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "reportsClusterReminders": "Promemoria manutenzioni",
-  "reminderOverdueBadge": "Scaduto",
-  "reportsClusterRefuels": "Rifornimenti",
-  "reportsClusterServices": "Manutenzioni",
-  "reportsServicesTotalSpend": "Spesa totale manutenzioni",
-  "reportsServicesSpendByType": "Spesa per tipo di manutenzione",
-  "reportsServicesLastPerType": "Ultima manutenzione per tipo",
-  "reportsServicesMostExpensive": "Manutenzione più costosa",
-  "reportsServicesLastOdometer": "{km} km",
-  "@reportsServicesLastOdometer": {
+  "reportsServiceCount": "{count, plural, =1{1 manutenzione} other{{count} manutenzioni}}",
+  "@reportsServiceCount": {
     "placeholders": {
-      "km": {
+      "count": {
         "type": "int"
       }
     }
   },
+  "reportsPerVehicle": "Per veicolo",
+  "reportsFuelAndServicesAmounts": "Carburante {fuel} · Manutenzioni {services}",
+  "@reportsFuelAndServicesAmounts": {
+    "placeholders": {
+      "fuel": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsTrendTitle": "Andamento della spesa",
+  "reportsPerMonth": "Per mese",
+  "reportsPerYear": "Per anno",
+  "reportsTotal": "Totale",
+  "reportsTrendTooShort": "Andamento disponibile con un periodo di almeno 2 mesi",
+  "reportsShowTable": "Mostra tabella",
+  "reportsShowChart": "Mostra grafico",
+  "reportsTableMonth": "Mese",
+  "reportsTableYear": "Anno",
+  "reportsTablePeriod": "Periodo",
+  "reportsCostPerKmTitle": "Costo per km",
+  "reportsFuelOnly": "Solo carburante",
+  "reportsFuelAndServices": "Carburante + manutenzioni",
+  "reportsCostPerKmBasis": "Su {km} percorsi nel periodo",
+  "@reportsCostPerKmBasis": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsExcludedVehicles": "{count, plural, =1{1 veicolo escluso} other{{count} veicoli esclusi}}: km non disponibili nel periodo",
+  "@reportsExcludedVehicles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsBiggestTitle": "Spese più alte",
+  "reportsTopRefuel": "Rifornimento più caro",
+  "reportsTopUnitPrice": "Prezzo al litro più alto",
+  "reportsTopService": "Manutenzione più cara",
+  "reportsNoRecordInPeriod": "Nessun record nel periodo",
+  "reportsNoSpendingInPeriod": "Nessuna spesa nel periodo",
+  "reportsKmTitle": "Km percorsi",
+  "reportsKmPerMonth": "{km}/mese",
+  "@reportsKmPerMonth": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsKmRange": "Da {startKm} ({startDate}) a {endKm} ({endDate})",
+  "@reportsKmRange": {
+    "placeholders": {
+      "startKm": {
+        "type": "String"
+      },
+      "startDate": {
+        "type": "String"
+      },
+      "endKm": {
+        "type": "String"
+      },
+      "endDate": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsRefuelsTitle": "Rifornimenti",
+  "reportsAvgInterval": "Intervallo medio",
+  "reportsDays": "{days} giorni",
+  "@reportsDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsEveryDays": "Ogni {days} giorni",
+  "@reportsEveryDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsTotalQuantity": "Litri totali",
+  "reportsPerRefuel": "Per rifornimento",
+  "reportsAvgSpend": "Spesa media",
+  "reportsQuantityInTotal": "{quantity} in totale",
+  "@reportsQuantityInTotal": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsNoRefuelsInPeriod": "Nessun rifornimento nel periodo",
+  "reportsConsumptionTitle": "Consumo",
+  "reportsFullToFull": "Da pieno a pieno · {count, plural, =1{1 tratto} other{{count} tratti}}",
+  "@reportsFullToFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsStretches": "{count, plural, =1{1 tratto} other{{count} tratti}}",
+  "@reportsStretches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsEstimated": "Stimato",
+  "reportsEstimatedPairs": "{count, plural, =1{1 coppia di rifornimenti} other{{count} coppie di rifornimenti}}",
+  "@reportsEstimatedPairs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsPeriodAverage": "Media del periodo",
+  "reportsSelectVehicleForTrend": "Seleziona un veicolo per vedere l'andamento",
+  "reportsConsumptionHelp": "Come si calcola il consumo",
+  "reportsConsumptionHelpFull": "Da pieno a pieno. Km fra due rifornimenti col pieno (livello serbatoio 100%), diviso i litri messi da un pieno all'altro. È il valore preciso.",
+  "reportsConsumptionHelpEstimated": "Stimato. Se nel periodo non c'è un tratto fra due pieni: km fra rifornimenti consecutivi, diviso i litri dell'ultimo. Per un valore preciso segna il pieno quando fai rifornimento.",
+  "reportsConsumptionHelpMissing": "Un rifornimento non registrato fa sembrare il consumo migliore del reale.",
+  "reportsFuelPriceTitle": "Prezzo del carburante",
+  "reportsPriceRange": "Da {min} a {max}",
+  "@reportsPriceRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAvgPricePerLitre": "Media €/L",
+  "reportsRemindersTitle": "Promemoria",
+  "reportsOverdueCount": "{count, plural, =1{1 scaduto} other{{count} scaduti}}",
+  "@reportsOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsDueSoonCount": "{count} in scadenza",
+  "@reportsDueSoonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsAllUpToDate": "Tutti in regola",
+  "reportsOutOf": "su {total}",
+  "@reportsOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsNextReminder": "Prossimo",
+  "reportsSeeReminders": "Vedi promemoria",
+  "reportsNoReminders": "Nessun promemoria",
+  "reportsNoRemindersVehicle": "Nessun promemoria per questo veicolo",
+  "reportsByTypeTitle": "Spesa per tipo",
+  "reportsNoServicesInPeriod": "Nessuna manutenzione nel periodo",
+  "reportsUnknownType": "Tipo sconosciuto",
+  "reportsLastServiceTitle": "Ultima manutenzione per tipo",
+  "reportsDaysAgo": "{days, plural, =0{oggi} =1{1 giorno fa} other{{days} giorni fa}}",
+  "@reportsDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsKmAgo": "{km} fa",
+  "@reportsKmAgo": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsNoServicesRecorded": "Nessuna manutenzione registrata",
+  "reportsLoadError": "Impossibile caricare i report",
+  "reportsRetry": "Riprova",
+  "reportsNoVehicles": "Aggiungi un veicolo per vedere i report",
+  "reportsGoToVehicles": "Vai ai veicoli",
+  "reportsNoDataInPeriod": "Nessun rifornimento o manutenzione nel periodo",
+  "reportsShowAllTime": "Mostra tutto il periodo",
+  "reportsNotAvailable": "Non disponibile",
+  "reportsReasonNoReadingInPeriod": "Nessuna lettura del contachilometri nel periodo",
+  "reportsReasonSingleReading": "Una sola lettura del contachilometri: ne servono due",
+  "reportsReasonInconsistentOdometer": "Letture del contachilometri incoerenti",
+  "reportsReasonZeroKm": "Nessun km percorso nel periodo",
+  "reportsReasonNoConsumptionPair": "Servono due rifornimenti con chilometraggio",
+  "reportsReasonOneRefuel": "Serve più di un rifornimento",
+  "reportsChartBucket": "{bucket}: {values}",
+  "@reportsChartBucket": {
+    "placeholders": {
+      "bucket": {
+        "type": "String"
+      },
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsChartSemantics": "{series} per {unit}",
+  "@reportsChartSemantics": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOverdueBadge": "Scaduto",
   "settingsBackupPingNotExecuted": "Ping non ancora eseguito",
   "errorBackupVersionMismatch": "Versione payload non compatibile con il server",
   "errorBackupServer": "Errore server: {code}",

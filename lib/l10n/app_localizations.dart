@@ -1017,149 +1017,628 @@ abstract class AppLocalizations {
   /// **'Report'**
   String get navReports;
 
-  /// No description provided for @reportsFilterAll.
+  /// No description provided for @reportsPeriod.
   ///
   /// In it, this message translates to:
-  /// **'Tutti'**
-  String get reportsFilterAll;
+  /// **'Periodo'**
+  String get reportsPeriod;
 
-  /// No description provided for @reportsFilterYear.
+  /// No description provided for @reportsPeriodThisMonth.
   ///
   /// In it, this message translates to:
-  /// **'Anno'**
-  String get reportsFilterYear;
+  /// **'Questo mese'**
+  String get reportsPeriodThisMonth;
 
-  /// No description provided for @reportsFilterMonth.
+  /// No description provided for @reportsPeriodLast12Months.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi 12 mesi'**
+  String get reportsPeriodLast12Months;
+
+  /// No description provided for @reportsPeriodYearToDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Da inizio anno'**
+  String get reportsPeriodYearToDate;
+
+  /// No description provided for @reportsPeriodLastYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno scorso'**
+  String get reportsPeriodLastYear;
+
+  /// No description provided for @reportsPeriodAllTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto il periodo'**
+  String get reportsPeriodAllTime;
+
+  /// No description provided for @reportsPeriodAllTimeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal primo record a oggi'**
+  String get reportsPeriodAllTimeHint;
+
+  /// No description provided for @reportsPeriodCustom.
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo personalizzato…'**
+  String get reportsPeriodCustom;
+
+  /// No description provided for @reportsPeriodCustomShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizzato'**
+  String get reportsPeriodCustomShort;
+
+  /// No description provided for @reportsPeriodCustomHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli data di inizio e fine'**
+  String get reportsPeriodCustomHint;
+
+  /// No description provided for @reportsPeriodRange.
+  ///
+  /// In it, this message translates to:
+  /// **'{from} – {to}'**
+  String reportsPeriodRange(String from, String to);
+
+  /// No description provided for @reportsPeriodNoData.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun dato'**
+  String get reportsPeriodNoData;
+
+  /// No description provided for @reportsPickerTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona intervallo'**
+  String get reportsPickerTitle;
+
+  /// No description provided for @reportsGroupSpending.
+  ///
+  /// In it, this message translates to:
+  /// **'Spese'**
+  String get reportsGroupSpending;
+
+  /// No description provided for @reportsGroupFuelDistance.
+  ///
+  /// In it, this message translates to:
+  /// **'Carburante e km'**
+  String get reportsGroupFuelDistance;
+
+  /// No description provided for @reportsGroupMaintenance.
+  ///
+  /// In it, this message translates to:
+  /// **'Manutenzione'**
+  String get reportsGroupMaintenance;
+
+  /// No description provided for @reportsSpendTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa'**
+  String get reportsSpendTitle;
+
+  /// No description provided for @reportsSpendTotal.
+  ///
+  /// In it, this message translates to:
+  /// **'Totale nel periodo'**
+  String get reportsSpendTotal;
+
+  /// No description provided for @reportsFuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Carburante'**
+  String get reportsFuel;
+
+  /// No description provided for @reportsServices.
+  ///
+  /// In it, this message translates to:
+  /// **'Manutenzioni'**
+  String get reportsServices;
+
+  /// No description provided for @reportsRefuelCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 rifornimento} other{{count} rifornimenti}}'**
+  String reportsRefuelCount(int count);
+
+  /// No description provided for @reportsServiceCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 manutenzione} other{{count} manutenzioni}}'**
+  String reportsServiceCount(int count);
+
+  /// No description provided for @reportsPerVehicle.
+  ///
+  /// In it, this message translates to:
+  /// **'Per veicolo'**
+  String get reportsPerVehicle;
+
+  /// No description provided for @reportsFuelAndServicesAmounts.
+  ///
+  /// In it, this message translates to:
+  /// **'Carburante {fuel} · Manutenzioni {services}'**
+  String reportsFuelAndServicesAmounts(String fuel, String services);
+
+  /// No description provided for @reportsTrendTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Andamento della spesa'**
+  String get reportsTrendTitle;
+
+  /// No description provided for @reportsPerMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Per mese'**
+  String get reportsPerMonth;
+
+  /// No description provided for @reportsPerYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Per anno'**
+  String get reportsPerYear;
+
+  /// No description provided for @reportsTotal.
+  ///
+  /// In it, this message translates to:
+  /// **'Totale'**
+  String get reportsTotal;
+
+  /// No description provided for @reportsTrendTooShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Andamento disponibile con un periodo di almeno 2 mesi'**
+  String get reportsTrendTooShort;
+
+  /// No description provided for @reportsShowTable.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tabella'**
+  String get reportsShowTable;
+
+  /// No description provided for @reportsShowChart.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra grafico'**
+  String get reportsShowChart;
+
+  /// No description provided for @reportsTableMonth.
   ///
   /// In it, this message translates to:
   /// **'Mese'**
-  String get reportsFilterMonth;
+  String get reportsTableMonth;
 
-  /// No description provided for @reportsSectionEmpty.
+  /// No description provided for @reportsTableYear.
   ///
   /// In it, this message translates to:
-  /// **'Nessun dato disponibile'**
-  String get reportsSectionEmpty;
+  /// **'Anno'**
+  String get reportsTableYear;
 
-  /// No description provided for @reportsSectionError.
+  /// No description provided for @reportsTablePeriod.
   ///
   /// In it, this message translates to:
-  /// **'Errore nel caricamento'**
-  String get reportsSectionError;
+  /// **'Periodo'**
+  String get reportsTablePeriod;
 
-  /// No description provided for @reportsRefuelsCostPerKm.
+  /// No description provided for @reportsCostPerKmTitle.
   ///
   /// In it, this message translates to:
   /// **'Costo per km'**
-  String get reportsRefuelsCostPerKm;
+  String get reportsCostPerKmTitle;
 
-  /// No description provided for @reportsRefuelsEfficiency.
+  /// No description provided for @reportsFuelOnly.
   ///
   /// In it, this message translates to:
-  /// **'Consumo medio (km/L)'**
-  String get reportsRefuelsEfficiency;
+  /// **'Solo carburante'**
+  String get reportsFuelOnly;
 
-  /// No description provided for @reportsRefuelsConsumption.
+  /// No description provided for @reportsFuelAndServices.
   ///
   /// In it, this message translates to:
-  /// **'Consumo medio (L/100km)'**
-  String get reportsRefuelsConsumption;
+  /// **'Carburante + manutenzioni'**
+  String get reportsFuelAndServices;
 
-  /// No description provided for @reportsRefuelsAvgPrice.
+  /// No description provided for @reportsCostPerKmBasis.
   ///
   /// In it, this message translates to:
-  /// **'Prezzo medio per litro'**
-  String get reportsRefuelsAvgPrice;
+  /// **'Su {km} percorsi nel periodo'**
+  String reportsCostPerKmBasis(String km);
 
-  /// No description provided for @reportsRefuelsTotalSpend.
+  /// No description provided for @reportsExcludedVehicles.
   ///
   /// In it, this message translates to:
-  /// **'Spesa totale carburante'**
-  String get reportsRefuelsTotalSpend;
+  /// **'{count, plural, =1{1 veicolo escluso} other{{count} veicoli esclusi}}: km non disponibili nel periodo'**
+  String reportsExcludedVehicles(int count);
 
-  /// No description provided for @reportsRefuelsMostExpensive.
+  /// No description provided for @reportsBiggestTitle.
   ///
   /// In it, this message translates to:
-  /// **'Rifornimento più costoso'**
-  String get reportsRefuelsMostExpensive;
+  /// **'Spese più alte'**
+  String get reportsBiggestTitle;
 
-  /// No description provided for @reportsRefuelsAvgInterval.
+  /// No description provided for @reportsTopRefuel.
   ///
   /// In it, this message translates to:
-  /// **'Intervallo medio tra rifornimenti'**
-  String get reportsRefuelsAvgInterval;
+  /// **'Rifornimento più caro'**
+  String get reportsTopRefuel;
 
-  /// No description provided for @reportsKmInRange.
+  /// No description provided for @reportsTopUnitPrice.
   ///
   /// In it, this message translates to:
-  /// **'{km} km nel periodo'**
-  String reportsKmInRange(String km);
+  /// **'Prezzo al litro più alto'**
+  String get reportsTopUnitPrice;
 
-  /// No description provided for @reportsAvgIntervalDays.
+  /// No description provided for @reportsTopService.
   ///
   /// In it, this message translates to:
-  /// **'{days} gg'**
-  String reportsAvgIntervalDays(String days);
+  /// **'Manutenzione più cara'**
+  String get reportsTopService;
 
-  /// No description provided for @reportsAvgIntervalSample.
+  /// No description provided for @reportsNoRecordInPeriod.
   ///
   /// In it, this message translates to:
-  /// **'({count} rif.)'**
-  String reportsAvgIntervalSample(int count);
+  /// **'Nessun record nel periodo'**
+  String get reportsNoRecordInPeriod;
 
-  /// No description provided for @reportsClusterReminders.
+  /// No description provided for @reportsNoSpendingInPeriod.
   ///
   /// In it, this message translates to:
-  /// **'Promemoria manutenzioni'**
-  String get reportsClusterReminders;
+  /// **'Nessuna spesa nel periodo'**
+  String get reportsNoSpendingInPeriod;
+
+  /// No description provided for @reportsKmTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Km percorsi'**
+  String get reportsKmTitle;
+
+  /// No description provided for @reportsKmPerMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'{km}/mese'**
+  String reportsKmPerMonth(String km);
+
+  /// No description provided for @reportsKmRange.
+  ///
+  /// In it, this message translates to:
+  /// **'Da {startKm} ({startDate}) a {endKm} ({endDate})'**
+  String reportsKmRange(
+    String startKm,
+    String startDate,
+    String endKm,
+    String endDate,
+  );
+
+  /// No description provided for @reportsRefuelsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifornimenti'**
+  String get reportsRefuelsTitle;
+
+  /// No description provided for @reportsAvgInterval.
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo medio'**
+  String get reportsAvgInterval;
+
+  /// No description provided for @reportsDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{days} giorni'**
+  String reportsDays(String days);
+
+  /// No description provided for @reportsEveryDays.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni {days} giorni'**
+  String reportsEveryDays(String days);
+
+  /// No description provided for @reportsTotalQuantity.
+  ///
+  /// In it, this message translates to:
+  /// **'Litri totali'**
+  String get reportsTotalQuantity;
+
+  /// No description provided for @reportsPerRefuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Per rifornimento'**
+  String get reportsPerRefuel;
+
+  /// No description provided for @reportsAvgSpend.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa media'**
+  String get reportsAvgSpend;
+
+  /// No description provided for @reportsQuantityInTotal.
+  ///
+  /// In it, this message translates to:
+  /// **'{quantity} in totale'**
+  String reportsQuantityInTotal(String quantity);
+
+  /// No description provided for @reportsNoRefuelsInPeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun rifornimento nel periodo'**
+  String get reportsNoRefuelsInPeriod;
+
+  /// No description provided for @reportsConsumptionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Consumo'**
+  String get reportsConsumptionTitle;
+
+  /// No description provided for @reportsFullToFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Da pieno a pieno · {count, plural, =1{1 tratto} other{{count} tratti}}'**
+  String reportsFullToFull(int count);
+
+  /// No description provided for @reportsStretches.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 tratto} other{{count} tratti}}'**
+  String reportsStretches(int count);
+
+  /// No description provided for @reportsEstimated.
+  ///
+  /// In it, this message translates to:
+  /// **'Stimato'**
+  String get reportsEstimated;
+
+  /// No description provided for @reportsEstimatedPairs.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 coppia di rifornimenti} other{{count} coppie di rifornimenti}}'**
+  String reportsEstimatedPairs(int count);
+
+  /// No description provided for @reportsPeriodAverage.
+  ///
+  /// In it, this message translates to:
+  /// **'Media del periodo'**
+  String get reportsPeriodAverage;
+
+  /// No description provided for @reportsSelectVehicleForTrend.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona un veicolo per vedere l\'andamento'**
+  String get reportsSelectVehicleForTrend;
+
+  /// No description provided for @reportsConsumptionHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Come si calcola il consumo'**
+  String get reportsConsumptionHelp;
+
+  /// No description provided for @reportsConsumptionHelpFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Da pieno a pieno. Km fra due rifornimenti col pieno (livello serbatoio 100%), diviso i litri messi da un pieno all\'altro. È il valore preciso.'**
+  String get reportsConsumptionHelpFull;
+
+  /// No description provided for @reportsConsumptionHelpEstimated.
+  ///
+  /// In it, this message translates to:
+  /// **'Stimato. Se nel periodo non c\'è un tratto fra due pieni: km fra rifornimenti consecutivi, diviso i litri dell\'ultimo. Per un valore preciso segna il pieno quando fai rifornimento.'**
+  String get reportsConsumptionHelpEstimated;
+
+  /// No description provided for @reportsConsumptionHelpMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Un rifornimento non registrato fa sembrare il consumo migliore del reale.'**
+  String get reportsConsumptionHelpMissing;
+
+  /// No description provided for @reportsFuelPriceTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzo del carburante'**
+  String get reportsFuelPriceTitle;
+
+  /// No description provided for @reportsPriceRange.
+  ///
+  /// In it, this message translates to:
+  /// **'Da {min} a {max}'**
+  String reportsPriceRange(String min, String max);
+
+  /// No description provided for @reportsAvgPricePerLitre.
+  ///
+  /// In it, this message translates to:
+  /// **'Media €/L'**
+  String get reportsAvgPricePerLitre;
+
+  /// No description provided for @reportsRemindersTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria'**
+  String get reportsRemindersTitle;
+
+  /// No description provided for @reportsOverdueCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 scaduto} other{{count} scaduti}}'**
+  String reportsOverdueCount(int count);
+
+  /// No description provided for @reportsDueSoonCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} in scadenza'**
+  String reportsDueSoonCount(int count);
+
+  /// No description provided for @reportsAllUpToDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti in regola'**
+  String get reportsAllUpToDate;
+
+  /// No description provided for @reportsOutOf.
+  ///
+  /// In it, this message translates to:
+  /// **'su {total}'**
+  String reportsOutOf(String total);
+
+  /// No description provided for @reportsNextReminder.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo'**
+  String get reportsNextReminder;
+
+  /// No description provided for @reportsSeeReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi promemoria'**
+  String get reportsSeeReminders;
+
+  /// No description provided for @reportsNoReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun promemoria'**
+  String get reportsNoReminders;
+
+  /// No description provided for @reportsNoRemindersVehicle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun promemoria per questo veicolo'**
+  String get reportsNoRemindersVehicle;
+
+  /// No description provided for @reportsByTypeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa per tipo'**
+  String get reportsByTypeTitle;
+
+  /// No description provided for @reportsNoServicesInPeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna manutenzione nel periodo'**
+  String get reportsNoServicesInPeriod;
+
+  /// No description provided for @reportsUnknownType.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipo sconosciuto'**
+  String get reportsUnknownType;
+
+  /// No description provided for @reportsLastServiceTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima manutenzione per tipo'**
+  String get reportsLastServiceTitle;
+
+  /// No description provided for @reportsDaysAgo.
+  ///
+  /// In it, this message translates to:
+  /// **'{days, plural, =0{oggi} =1{1 giorno fa} other{{days} giorni fa}}'**
+  String reportsDaysAgo(int days);
+
+  /// No description provided for @reportsKmAgo.
+  ///
+  /// In it, this message translates to:
+  /// **'{km} fa'**
+  String reportsKmAgo(String km);
+
+  /// No description provided for @reportsNoServicesRecorded.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna manutenzione registrata'**
+  String get reportsNoServicesRecorded;
+
+  /// No description provided for @reportsLoadError.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile caricare i report'**
+  String get reportsLoadError;
+
+  /// No description provided for @reportsRetry.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get reportsRetry;
+
+  /// No description provided for @reportsNoVehicles.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un veicolo per vedere i report'**
+  String get reportsNoVehicles;
+
+  /// No description provided for @reportsGoToVehicles.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai ai veicoli'**
+  String get reportsGoToVehicles;
+
+  /// No description provided for @reportsNoDataInPeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun rifornimento o manutenzione nel periodo'**
+  String get reportsNoDataInPeriod;
+
+  /// No description provided for @reportsShowAllTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutto il periodo'**
+  String get reportsShowAllTime;
+
+  /// No description provided for @reportsNotAvailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non disponibile'**
+  String get reportsNotAvailable;
+
+  /// No description provided for @reportsReasonNoReadingInPeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna lettura del contachilometri nel periodo'**
+  String get reportsReasonNoReadingInPeriod;
+
+  /// No description provided for @reportsReasonSingleReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Una sola lettura del contachilometri: ne servono due'**
+  String get reportsReasonSingleReading;
+
+  /// No description provided for @reportsReasonInconsistentOdometer.
+  ///
+  /// In it, this message translates to:
+  /// **'Letture del contachilometri incoerenti'**
+  String get reportsReasonInconsistentOdometer;
+
+  /// No description provided for @reportsReasonZeroKm.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun km percorso nel periodo'**
+  String get reportsReasonZeroKm;
+
+  /// No description provided for @reportsReasonNoConsumptionPair.
+  ///
+  /// In it, this message translates to:
+  /// **'Servono due rifornimenti con chilometraggio'**
+  String get reportsReasonNoConsumptionPair;
+
+  /// No description provided for @reportsReasonOneRefuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve più di un rifornimento'**
+  String get reportsReasonOneRefuel;
+
+  /// No description provided for @reportsChartBucket.
+  ///
+  /// In it, this message translates to:
+  /// **'{bucket}: {values}'**
+  String reportsChartBucket(String bucket, String values);
+
+  /// No description provided for @reportsChartSemantics.
+  ///
+  /// In it, this message translates to:
+  /// **'{series} per {unit}'**
+  String reportsChartSemantics(String series, String unit);
 
   /// No description provided for @reminderOverdueBadge.
   ///
   /// In it, this message translates to:
   /// **'Scaduto'**
   String get reminderOverdueBadge;
-
-  /// No description provided for @reportsClusterRefuels.
-  ///
-  /// In it, this message translates to:
-  /// **'Rifornimenti'**
-  String get reportsClusterRefuels;
-
-  /// No description provided for @reportsClusterServices.
-  ///
-  /// In it, this message translates to:
-  /// **'Manutenzioni'**
-  String get reportsClusterServices;
-
-  /// No description provided for @reportsServicesTotalSpend.
-  ///
-  /// In it, this message translates to:
-  /// **'Spesa totale manutenzioni'**
-  String get reportsServicesTotalSpend;
-
-  /// No description provided for @reportsServicesSpendByType.
-  ///
-  /// In it, this message translates to:
-  /// **'Spesa per tipo di manutenzione'**
-  String get reportsServicesSpendByType;
-
-  /// No description provided for @reportsServicesLastPerType.
-  ///
-  /// In it, this message translates to:
-  /// **'Ultima manutenzione per tipo'**
-  String get reportsServicesLastPerType;
-
-  /// No description provided for @reportsServicesMostExpensive.
-  ///
-  /// In it, this message translates to:
-  /// **'Manutenzione più costosa'**
-  String get reportsServicesMostExpensive;
-
-  /// No description provided for @reportsServicesLastOdometer.
-  ///
-  /// In it, this message translates to:
-  /// **'{km} km'**
-  String reportsServicesLastOdometer(int km);
 
   /// No description provided for @settingsBackupPingNotExecuted.
   ///

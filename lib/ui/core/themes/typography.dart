@@ -64,6 +64,10 @@ abstract final class AppTypography {
   static final TextStyle _figureLarge = _figure(textTheme.displaySmall!);
   static final TextStyle _figureMedium = _figure(textTheme.titleMedium!);
   static final TextStyle _figureSmall = _figure(textTheme.titleSmall!);
+  static final TextStyle _figureKey = _figure(textTheme.headlineSmall!);
+  static final TextStyle _figureHero = _figureLarge.copyWith(
+    fontFeatures: const [],
+  );
 }
 
 /// Figure styles: weight 600 with tabular figures (OpenType `tnum`), for the
@@ -73,6 +77,13 @@ abstract final class AppTypography {
 abstract final class AppTextStyles {
   /// Reports hero figure (36/44).
   static TextStyle get figureLarge => AppTypography._figureLarge;
+
+  /// Reports hero total (36/44) with **proportional** figures: tabular
+  /// digits look loose at display size (`docs/07-design-system.md` §11.6).
+  static TextStyle get figureHero => AppTypography._figureHero;
+
+  /// Reports section key figure (24/32), e.g. `11.237 km`, `15,38 km/L`.
+  static TextStyle get figureKey => AppTypography._figureKey;
 
   /// Record-row amount (`€58,02`), vehicle stat values (16/24).
   static TextStyle get figureMedium => AppTypography._figureMedium;

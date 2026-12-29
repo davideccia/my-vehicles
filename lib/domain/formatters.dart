@@ -28,6 +28,10 @@ String formatDate(DateTime date) {
 /// locale's thousands separator, e.g. `48.210 km` in Italian and
 /// `48,210 km` in English.
 ///
+/// The report formats (`docs/06-reports.md` §3.5) group thousands, also
+/// with only four digits (`€1.712,40`, `4.920 km`): ICU's "minimum grouping
+/// digits = 2" rule of `it` is not applied.
+///
 /// [monthName] needs the locale's date symbols: call
 /// `initializeDateFormatting` from `package:intl/date_symbol_data_local.dart`
 /// (or set up `flutter_localizations`) before using it.
@@ -42,7 +46,10 @@ final class Formatters {
       _n1 = NumberFormat('0.0', locale),
       _n2 = NumberFormat('0.00', locale),
       _n3 = NumberFormat('0.000', locale),
-      _grouped = NumberFormat('#,##0', locale);
+      _grouped = NumberFormat('#,##0', locale),
+      _grouped1 = NumberFormat('#,##0.0', locale),
+      _grouped2 = NumberFormat('#,##0.00', locale),
+      _grouped3 = NumberFormat('#,##0.000', locale);
 
   /// The canonical language tag these formats were built for, e.g. `it_IT`.
   final String locale;
@@ -51,6 +58,9 @@ final class Formatters {
   final NumberFormat _n2;
   final NumberFormat _n3;
   final NumberFormat _grouped;
+  final NumberFormat _grouped1;
+  final NumberFormat _grouped2;
+  final NumberFormat _grouped3;
 
   /// The calendar date of [date] as `dd/MM/yyyy`; see [formatDate].
   String date(DateTime date) => formatDate(date);
@@ -66,19 +76,76 @@ final class Formatters {
 
   /// A distance in km with thousands grouping and no unit, e.g. `48.210`,
   /// for messages that place the unit themselves (`Mancano {km} km`).
-  String distance(int value) => _grouped.format(value);
+  /// A fractional [value] is rounded to the nearest km.
+  String distance(num value) => _grouped.format(value.round());
 
   /// A count of things with thousands grouping, e.g. `1.234` refuels.
   String count(int value) => _grouped.format(value);
 
   /// A distance with its unit, e.g. `48.210 km`.
-  String km(int value) => '${distance(value)} km';
+  /// A fractional [value] (a km/month figure) is rounded to the nearest km.
+  String km(num value) => '${distance(value)} km';
 
   /// An amount in euro with two fraction digits, e.g. `€74,00`.
   String money(num value) => '$currencySymbol${decimal2(value)}';
 
   /// A unit price in euro with three fraction digits, e.g. `€1,850`.
   String moneyUnit(num value) => '$currencySymbol${decimal3(value)}';
+
+  // Report formats (`docs/06-reports.md` §3.5): grouped thousands.
+
+  /// An amount in euro with two fraction digits and thousands grouping,
+  /// e.g. `€6.819,92` (`€6,819.92` in English): report totals.
+  String moneyGrouped(num value) => '$currencySymbol${_grouped2.format(value)}';
+
+  /// A cost per km in euro with three fraction digits, e.g. `€0,112/km`.
+  String costPerKm(num value) => '$currencySymbol${_grouped3.format(value)}/km';
+
+  /// An average price per fuel [unit] (`FuelUnit.physicalUnit`) with three
+  /// fraction digits, e.g. `€1,724/L`.
+  String pricePerUnit(num value, String unit) =>
+      '$currencySymbol${_grouped3.format(value)}/$unit';
+
+  /// A fuel quantity in [unit] with two fraction digits and grouping, e.g.
+  /// `1.234,50 L`.
+  String quantity(num value, String unit) => '${_grouped2.format(value)} $unit';
+
+  /// Distance per unit of fuel with two fraction digits, e.g. `15,38 km/L`:
+  /// the headline consumption figure.
+  String kmPerUnit(num value, String unit) =>
+      '${_grouped2.format(value)} km/$unit';
+
+  /// Fuel per 100 km with one fraction digit, e.g. `6,5 L/100 km`: the
+  /// secondary consumption figure.
+  String unitsPer100Km(num value, String unit) =>
+      '${_grouped1.format(value)} $unit/100 km';
+
+  /// A number of days with one fraction digit and no unit, e.g. `14,2`, for
+  /// messages that place the unit (`{days} giorni`).
+  String days(num value) => _grouped1.format(value);
+
+  /// A [share] between 0 and 1 as a whole percentage, e.g. `0.5` → `50%`.
+  String percent(num share) => '${_grouped.format((share * 100).round())}%';
+
+  /// The abbreviated name of [month] (1 to 12) for chart axes, e.g. `gen`
+  /// in Italian and `Jan` in English. Needs the locale's date symbols, as
+  /// [monthName].
+  ///
+  /// Throws a [RangeError] when [month] is outside 1..12.
+  String monthShort(int month) {
+    RangeError.checkValueInInterval(month, 1, 12, 'month');
+    return DateFormat.MMM(locale).format(DateTime(2000, month));
+  }
+
+  /// The full name of [month] (1 to 12) followed by [year], e.g.
+  /// `ottobre 2026` / `October 2026`: a monthly chart bucket in tooltips and
+  /// tables. Needs the locale's date symbols, as [monthName].
+  ///
+  /// Throws a [RangeError] when [month] is outside 1..12.
+  String monthYear(int year, int month) {
+    RangeError.checkValueInInterval(month, 1, 12, 'month');
+    return DateFormat.yMMMM(locale).format(DateTime(year, month));
+  }
 
   /// The full name of [month] (1 to 12) in this locale, e.g. `gennaio`.
   ///

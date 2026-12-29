@@ -93,6 +93,74 @@ void main() {
       expect(() => en.monthName(13), throwsRangeError);
     });
 
+    group('report formats (06 §3.5)', () {
+      test('moneyGrouped groups thousands, also with four digits', () {
+        expect(it.moneyGrouped(6819.92), '€6.819,92');
+        expect(en.moneyGrouped(6819.92), '€6,819.92');
+        expect(it.moneyGrouped(1712.4), '€1.712,40');
+        expect(it.moneyGrouped(0), '€0,00');
+        expect(it.moneyGrouped(1234567.891), '€1.234.567,89');
+      });
+
+      test('costPerKm has three decimals and the /km unit', () {
+        expect(it.costPerKm(0.11234), '€0,112/km');
+        expect(en.costPerKm(0.11234), '€0.112/km');
+      });
+
+      test('pricePerUnit has three decimals and the fuel unit', () {
+        expect(it.pricePerUnit(1.7241, 'L'), '€1,724/L');
+        expect(en.pricePerUnit(1.7241, 'L'), '€1.724/L');
+      });
+
+      test('quantity has two decimals, grouping and the unit', () {
+        expect(it.quantity(1234.5, 'L'), '1.234,50 L');
+        expect(en.quantity(42, 'L'), '42.00 L');
+      });
+
+      test('kmPerUnit has two decimals', () {
+        expect(it.kmPerUnit(15.3846, 'L'), '15,38 km/L');
+        expect(en.kmPerUnit(15.3846, 'L'), '15.38 km/L');
+      });
+
+      test('unitsPer100Km has one decimal', () {
+        expect(it.unitsPer100Km(6.5, 'L'), '6,5 L/100 km');
+        expect(en.unitsPer100Km(6.4999, 'L'), '6.5 L/100 km');
+      });
+
+      test('km and distance round fractional values, grouped', () {
+        expect(it.km(921.6), '922 km');
+        expect(it.km(4920), '4.920 km');
+        expect(en.km(11237.4), '11,237 km');
+        expect(it.distance(1460.5), '1.461');
+      });
+
+      test('days has one decimal', () {
+        expect(it.days(14.25), '14,3');
+        expect(en.days(14.2), '14.2');
+        expect(it.days(1200), '1.200,0');
+      });
+
+      test('percent turns a share into a whole percentage', () {
+        expect(it.percent(0.5), '50%');
+        expect(en.percent(0.666), '67%');
+        expect(it.percent(0), '0%');
+        expect(it.percent(1), '100%');
+      });
+
+      test('monthShort is the abbreviated month for chart axes', () {
+        expect(it.monthShort(1), 'gen');
+        expect(it.monthShort(10), 'ott');
+        expect(en.monthShort(1), 'Jan');
+        expect(() => it.monthShort(13), throwsRangeError);
+      });
+
+      test('monthYear is the full month and year', () {
+        expect(it.monthYear(2026, 10), 'ottobre 2026');
+        expect(en.monthYear(2026, 10), 'October 2026');
+        expect(() => en.monthYear(2026, 0), throwsRangeError);
+      });
+    });
+
     test('accepts underscore and hyphen language tags', () {
       expect(Formatters('it_IT').money(1.5), '€1,50');
       expect(Formatters('it-IT').money(1.5), '€1,50');
