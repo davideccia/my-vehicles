@@ -55,7 +55,7 @@ Recommendation (minSdk 35 = only the Android 12+ system splash exists). Visual p
 ### 1.5 Gradle config and signing
 
 `android/app/build.gradle.kts`:
-- `applicationId = "com.davideccia.myvehicles_an"`, namespace as above, `minSdk = 35`, `targetSdk = 36`, `versionCode = flutter.versionCode`, `versionName = flutter.versionName` (from pubspec `version: x.y.z+code`).
+- `applicationId` and `namespace` = `"com.davideccia.myvehicles"` (D1(b)), `minSdk = 35`, `targetSdk = 36`, `versionCode = flutter.versionCode`, `versionName = flutter.versionName` (from pubspec `version: x.y.z+code`).
 - Read `android/keystore.properties` via `rootProject.file("keystore.properties")` (rootProject = `android/`), same four keys; create `release` signing config only if all present. **Remove the template's debug-signing fallback**: release must fail loudly without the keystore (or fall back only with an explicit `-PallowDebugSigning`). Add `keystore.properties`, `*.jks`, `*.keystore` to `.gitignore`.
 - `debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }`.
 - Java/Kotlin 17 (Flutter requirement; old app used 11).
@@ -70,14 +70,14 @@ Same targets and interactive flow, Flutter commands. `SHELL := /bin/bash`, `.DEF
 |---|---|
 | `help` | grep `## ` annotations |
 | `get` | `flutter pub get` |
-| `gen` | `dart run build_runner build --delete-conflicting-outputs` |
+| `gen` | `dart run build_runner build` (the `--delete-conflicting-outputs` flag is gone) |
 | `analyze` | `flutter analyze` |
 | `test` | `flutter test` |
-| `integration-test` | `flutter test integration_test` (device) |
+| `integration-test` | `flutter test integration_test` (device); skipped with a message while there is no `integration_test/` |
 | `debug` | `flutter build apk --debug` |
 | `release-apk` | `flutter build apk --release` (universal, no `--split-per-abi`) |
 | `bundle` | `flutter build appbundle --release` |
-| `install` | `flutter install --debug` or `adb install -r build/app/outputs/flutter-apk/app-debug.apk` |
+| `install` | `flutter install --debug` |
 | `clean` | `flutter clean` |
 | `deps-updates` | `flutter pub outdated` |
 | `build-install` | `test debug integration-test install` |
@@ -87,12 +87,12 @@ Same targets and interactive flow, Flutter commands. `SHELL := /bin/bash`, `.DEF
 `release` (port of `RELEASE_SCRIPT`, Italian messages as original):
 1. Warn on dirty `git status --porcelain`, ask to continue.
 2. Check `android/keystore.properties`; if missing prompt for keystore path (offer `keytool -genkey -v ... -keyalg RSA -keysize 2048 -validity 10000`), passwords, alias; write the file.
-3. Read `version: name+code` from `pubspec.yaml`; bump patch/minor/major/manual/none; `NEW_CODE = code + 1` (first Flutter release must exceed 1136, seed pubspec at `+1137` or more); `sed -i '' "s/^version: .*/version: ${NEW_NAME}+${NEW_CODE}/" pubspec.yaml`.
-4. Unless `SKIP_TESTS=1`: `flutter analyze`, `flutter test`, and `flutter test integration_test` if `adb devices` lists a device (else ask).
+3. Read `version: name+code` from `pubspec.yaml`; bump patch/minor/major/manual/none; `NEW_CODE = code + 1` (numbering starts at `1.0.0+1`: new applicationId per **D1**, so no need to exceed the Kotlin versionCode); `sed -i '' -E "s/^version:.*/version: ${NEW_NAME}+${NEW_CODE}/" pubspec.yaml`.
+4. Unless `SKIP_TESTS=1`: `flutter analyze`, `flutter test`, and `flutter test integration_test` if `integration_test/` exists and `adb devices` lists a device (else ask).
 5. `flutter build apk --release` (plus `flutter build appbundle --release` when `AAB=1`).
 6. Rename `build/app/outputs/flutter-apk/app-release.apk` to `my-vehicles_<x-y-z>.apk`.
 7. Unless `NO_TAG=1`: commit `pubspec.yaml` (`chore(release): bump version to X`), annotated tag `vX`, remind `git push origin vX`.
-8. Summary box. Verify with `apksigner verify --print-certs`; the SHA-256 must equal the Kotlin release cert.
+8. Summary box, then a hint to check the signature with `apksigner verify --print-certs <apk>` (any keystore works: new applicationId per **D1**).
 
 ### 1.7 Platform scope
 
@@ -125,17 +125,17 @@ Rules that keep the shared code portable from day one:
 Depends on other docs: DB/drift (01) before 5.3 and 5.7.
 
 ### A. Platform foundation
-- [ ] **Step 5.1 - Android identity and build config.** Edit `android/app/build.gradle.kts`: `applicationId com.davideccia.myvehicles_an`, namespace, `minSdk 35`, `targetSdk 36`, debug suffix `.debug`/`-debug`, Java/Kotlin 17; move `MainActivity.kt` to the new package; add `INTERNET`, copy `network_security_config.xml`, `locales_config.xml`, backup xmls, `allowBackup`, `localeConfig`, label `My Vehicles`. Verify: `flutter build apk --debug` succeeds; `apkanalyzer manifest print` shows package `com.davideccia.myvehicles_an.debug`, minSdk 35, only INTERNET.
-- [ ] **Step 5.2 - Signing from `keystore.properties`.** Implement 1.5 signing block, remove debug-sign fallback, update `.gitignore`. Verify with a throwaway keystore: `flutter build apk --release` signs (`apksigner verify --print-certs`); without the file the build fails with a clear message.
+- [x] **Step 5.1 - Android identity and build config.** Edit `android/app/build.gradle.kts`: `applicationId com.davideccia.myvehicles`, namespace, `minSdk 35`, `targetSdk 36`, debug suffix `.debug`/`-debug`, Java/Kotlin 17; move `MainActivity.kt` to the new package; add `INTERNET`, copy `network_security_config.xml`, `locales_config.xml`, backup xmls, `allowBackup`, `localeConfig`, label `My Vehicles`. Verify: `flutter build apk --debug` succeeds; `apkanalyzer manifest print` shows package `com.davideccia.myvehicles.debug`, minSdk 35, only INTERNET.
+- [x] **Step 5.2 - Signing from `keystore.properties`.** Implement 1.5 signing block, remove debug-sign fallback, update `.gitignore`. Verify with a throwaway keystore: `flutter build apk --release` signs (`apksigner verify --print-certs`); without the file the build fails with a clear message.
 - [ ] ~~**Step 5.3 - DB path contract.**~~ *Dropped by D1(b): drift's default location (`driftDatabase(name: 'myvehicles')`), set in doc 01 Step 1.5.* Dart `AppPaths.databaseFile`: on Android `<support dir>/../databases/myvehicles.db` (creates the dir; the Kotlin app's file), on other native platforms drift_flutter's default location, on web drift's wasm storage. Consumed by doc 01. Test: path ends with `/databases/myvehicles.db` and sits in the same data dir as `getApplicationSupportDirectory()` (unit test with a fake path provider + one on-device check).
-- [ ] **Step 5.4 - Icons, splash, edge-to-edge.** Copy icon resources, delete template PNG mipmaps, set splash attributes (`#1E2A30`), add edge-to-edge system UI setup + per-theme icon brightness. Verify on an Android 15+ emulator: adaptive and themed icon, system splash on dark ink, transparent bars in light and dark; widget test for overlay style per theme mode.
-- [ ] **Step 5.5 - Version and Makefile basics.** Set `pubspec.yaml` `version: 3.1.0+1137` (or chosen). Create `Makefile` (1.6) with `help/get/gen/analyze/test/debug/release-apk/bundle/install/clean/deps-updates/build-install/quick-install`. Verify: `make help` lists targets; `make quick-install` installs on a device.
-- [ ] **Step 5.6 - `make release`.** Port the interactive script. Verify on a repo copy: patch bump rewrites only the `version:` line (code +1), tag created, APK renamed `my-vehicles_3-1-1.apk`, `NO_TAG=1`/`SKIP_TESTS=1` honoured, cert equals the Kotlin release cert.
+- [x] **Step 5.4 - Icons, splash, edge-to-edge.** Copy icon resources, delete template PNG mipmaps, set splash attributes (`#1E2A30`), add edge-to-edge system UI setup + per-theme icon brightness. Verify on an Android 15+ emulator: adaptive and themed icon, system splash on dark ink, transparent bars in light and dark; widget test for overlay style per theme mode. Done: brand kit icons copied unchanged from `brand/kit/android/res` (adaptive + round + monochrome), template PNG mipmaps deleted; splash per `07` §8 instead of `#1E2A30` everywhere: `values-v31`/`values-night-v31` `LaunchTheme` with `drawable/splash_symbol.xml` (M-tornante, 240dp canvas, inside the 160dp circle, `@color/splash_symbol`) on `@color/splash_background` (Cream/Ink light, Ink/Cream dark, `values[-night]/colors.xml`); `NormalTheme` window = app surface (`#F1EEE8` / `#0F1A1F`); legacy `launch_background` = splash colour. Edge-to-edge was already in place (`main.dart`, `AppTheme.systemOverlayStyle`); widget test in `test/main_test.dart` (light/dark forced against the opposite system brightness, system). Predictive back (`04` Step 4.19) stays with the manifest owner. Device check of icon/splash/bars pending in the next build.
+- [x] **Step 5.5 - Version and Makefile basics.** `pubspec.yaml` stays at `version: 1.0.0+1` (new applicationId per **D1**). Create `Makefile` (1.6) with `help/get/gen/analyze/test/integration-test/debug/release-apk/bundle/install/clean/deps-updates/build-install/quick-install`. Verify: `make help` lists targets (GNU Make 3.81); `make -n <target>` shows the right command; `make quick-install` installs on a device (checked in the Step 5.9 smoke test).
+- [x] **Step 5.6 - `make release`.** Port the interactive script. Verify on a repo copy with `flutter` stubbed: patch bump rewrites only the `version:` line (`1.0.0+1` → `1.0.1+2`), commit + tag `v1.0.1` created, APK renamed `my-vehicles_1-0-1.apk`, `NO_TAG=1`/`SKIP_TESTS=1`/`AAB=1` honoured, keystore prompt writes `android/keystore.properties`.
 
 ### B. Upgrade and release hardening
 - [ ] ~~**Step 5.7 - In-place upgrade test.**~~ *Dropped by D1(b).* Install the last Kotlin release (same keystore), create vehicles/services, `adb install -r` the Flutter release APK. Verify: DB opens with `user_version 6` and no `onUpgrade`, all rows visible, settings behaviour per doc 03. Document `INSTALL_FAILED_UPDATE_INCOMPATIBLE` troubleshooting.
 - [ ] ~~**Step 5.8 - Legacy DB guard and pre-migration backup.**~~ *Dropped by D1(b).* On startup, if `user_version < 6` show a blocking "update the previous version first" error without touching the file; before any drift migration to v7+, copy `myvehicles.db` (+ `-wal`) to `databases/myvehicles.pre-vN.bak`. Tests: a v5 fixture is refused; migration creates the backup.
-- [ ] **Step 5.9 - Release smoke test.** `make release SKIP_TESTS=1 NO_TAG=1`, install the release APK. Check: backup agent reachable over HTTP (cleartext config), icon/splash, cert equals the Kotlin release cert, `versionCode > 1136`.
+- [ ] **Step 5.9 - Release smoke test.** `make release SKIP_TESTS=1 NO_TAG=1`, install the release APK. Check: backup agent reachable over HTTP (cleartext config), icon/splash, `apksigner verify --print-certs` shows the release key, package `com.davideccia.myvehicles` installs side by side with the Kotlin app.
 
 ### C. Other platforms (after the Android release)
 - [ ] **Step 5.10 - iOS.** Bundle id, signing, ATS exception + local-network description for the backup agent, icons/splash, dynamic-color fallback check. Verify on a simulator and a device: CRUD, backup/restore against a LAN server.

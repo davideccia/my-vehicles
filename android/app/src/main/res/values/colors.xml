@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brand colours for the native launch (docs/07-design-system.md §8).
+     values-night/colors.xml overrides them for the system dark mode. -->
+<resources>
+    <!-- Splash background: Cream in light. -->
+    <color name="splash_background">#F1EEE8</color>
+    <!-- Splash symbol: Ink in light. -->
+    <color name="splash_symbol">#1E2A30</color>
+    <!-- Window behind the Flutter UI: the light theme surface (Cream). -->
+    <color name="window_background">#F1EEE8</color>
+</resources>

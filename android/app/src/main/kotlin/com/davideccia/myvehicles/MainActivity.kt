@@ -1,4 +1,4 @@
-package com.example.my_vehicles
+package com.davideccia.myvehicles
 
 import io.flutter.embedding.android.FlutterActivity
 

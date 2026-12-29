@@ -16,7 +16,7 @@ Where two docs describe the same work, the step below names the one that owns it
 
 | # | Decision | Needed by | Options / default |
 |---|---|---|---|
-| D1 | **Upgrade path** from the installed Kotlin app | Step 1.5 | **Decided: (b) fresh install.** drift starts at `schemaVersion = 1` with the v6 table layout in its default location (`driftDatabase(name: 'myvehicles')`); users move their data with backup (Kotlin app) → restore (Flutter app) through the backup agent (`01` §0). No in-place upgrade: Steps 5.7–5.8 are dropped and Step 5.3 shrinks to drift's default path. Whether the Flutter app keeps `applicationId` `com.davideccia.myvehicles_an` or takes a new one (both apps side by side during the move) is settled in Step 5.1. |
+| D1 | **Upgrade path** from the installed Kotlin app | Step 1.5 | **Decided: (b) fresh install.** drift starts at `schemaVersion = 1` with the v6 table layout in its default location (`driftDatabase(name: 'myvehicles')`); users move their data with backup (Kotlin app) → restore (Flutter app) through the backup agent (`01` §0). No in-place upgrade: Steps 5.7–5.8 are dropped and Step 5.3 shrinks to drift's default path. **applicationId: `com.davideccia.myvehicles`** (new id, decided 2026-12-29): the Flutter app installs side by side with the Kotlin app (`com.davideccia.myvehicles_an`), so any keystore works and the move is backup → restore, then uninstall Kotlin. Version numbering restarts at `1.0.0+1`. |
 | D2 | Settings migration (Kotlin DataStore is protobuf, unreadable from Dart) | Step 3.4 | **Decided** by D1(b): nothing to migrate, settings start at defaults. |
 | D3 | Backup API key storage | Step 3.4 | **Decided: `shared_preferences`** (Kotlin parity, no extra dependency), next to URL, locale and theme mode. |
 | D4 | Kotlin quirks: keep or fix — edits skip the odometer check; service types have no delete guard; URL/API key edits reset different backup states | Phases 2, 3 | **Decided** (domain): (1) edits keep skipping the odometer check (Kotlin parity); (2) **fix**: service-type delete is blocked while services or reminders reference it (`HasServices`/`HasReminders`, like the vehicle guard); (3) **fix**: prices, liters and amount must be > 0, vehicle year within 1886..current year + 1. Phase 5: URL/API key edits reset every backup state (a harmless deviation: Kotlin's URL edit leaves the restore state alone; decided in Step 3.13). Each deviation gets its own test (`02` Step 2.18). |
@@ -126,11 +126,11 @@ Input: the Kotlin metric inventory in `02` §5 and the reports inventory in `04`
 
 | Step | What | Skills |
 |---|---|---|
-| 5.1 | Android identity/build config (settle the applicationId, see **D1**), INTERNET + cleartext config. | `run` |
-| 5.2 | Signing from `keystore.properties`. | — |
+| 5.1 | Android identity/build config (applicationId `com.davideccia.myvehicles`, see **D1**), INTERNET + cleartext config. **Done**. | `run` |
+| 5.2 | Signing from `keystore.properties`. **Done**. | — |
 | 5.3 | ~~DB path contract~~ dropped by **D1**(b): drift's default location, set in Step 1.5. | — |
-| 5.4 | Icons, splash, edge-to-edge (owns `04` Step 4.19). | `ui-ux-pro-max`, `flutter-add-widget-test` |
-| 5.5–5.6 | Version + Makefile + `make release`. | `dart-run-static-analysis` |
+| 5.4 | Icons, splash, edge-to-edge (owns `04` Step 4.19). **Done** (device check pending; predictive back flag goes with the manifest work). | `ui-ux-pro-max`, `flutter-add-widget-test` |
+| 5.5–5.6 | Version + Makefile + `make release`. **Done** (`Makefile`, GNU Make 3.81; version stays `1.0.0+1`; release flow verified on a repo copy with `flutter` stubbed). | `dart-run-static-analysis` |
 | 5.7–5.8 | ~~In-place upgrade test + legacy DB guard~~ dropped by **D1**(b); the move is covered by the backup/restore end-to-end test (Step 3.17). | — |
 | 5.9 | Release smoke test. | `run` |
 | 5.10 | iOS. | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |

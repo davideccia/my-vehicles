@@ -1,12 +1,27 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Release signing credentials live in android/keystore.properties (git-ignored),
+// with the keys storeFile, storePassword, keyAlias and keyPassword.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val signingKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val hasReleaseSigning = signingKeys.all { !keystoreProperties.getProperty(it).isNullOrBlank() }
+// Escape hatch for local release builds without a keystore: -PallowDebugSigning
+val allowDebugSigning = project.hasProperty("allowDebugSigning")
+
 android {
-    namespace = "com.example.my_vehicles"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.davideccia.myvehicles"
+    compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -15,26 +30,60 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.my_vehicles"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
+        applicationId = "com.davideccia.myvehicles"
+        minSdk = 35
+        targetSdk = 36
+        // From pubspec.yaml `version: name+code`.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
         }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            signingConfig = when {
+                hasReleaseSigning -> signingConfigs.getByName("release")
+                allowDebugSigning -> signingConfigs.getByName("debug")
+                else -> null
+            }
+        }
+    }
+}
+
+// Fail release builds loudly when no keystore is configured, but only when a
+// release task actually runs, so debug builds and `flutter test` never need it.
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { task ->
+        task.project == project && task.name.contains("Release") &&
+            (task.name.startsWith("assemble") || task.name.startsWith("bundle") ||
+                task.name.startsWith("package") || task.name.startsWith("sign"))
+    }
+    if (buildsRelease && !hasReleaseSigning && !allowDebugSigning) {
+        val missing = signingKeys.filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+        throw GradleException(
+            "Release signing is not configured: " +
+                (if (keystorePropertiesFile.exists()) {
+                    "${keystorePropertiesFile.path} is missing ${missing.joinToString()}."
+                } else {
+                    "${keystorePropertiesFile.path} not found."
+                }) +
+                " Create it with storeFile, storePassword, keyAlias and keyPassword " +
+                "(storeFile relative to android/), or pass -PallowDebugSigning to sign with the debug key."
+        )
     }
 }
 

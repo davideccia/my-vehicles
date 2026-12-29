@@ -1442,12 +1442,6 @@ abstract class AppLocalizations {
   /// **'Da {min} a {max}'**
   String reportsPriceRange(String min, String max);
 
-  /// No description provided for @reportsAvgPricePerLitre.
-  ///
-  /// In it, this message translates to:
-  /// **'Media €/L'**
-  String get reportsAvgPricePerLitre;
-
   /// No description provided for @reportsRemindersTitle.
   ///
   /// In it, this message translates to:

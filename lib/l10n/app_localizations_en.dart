@@ -819,9 +819,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reportsAvgPricePerLitre => 'Average €/L';
-
-  @override
   String get reportsRemindersTitle => 'Reminders';
 
   @override

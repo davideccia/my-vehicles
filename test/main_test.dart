@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import 'package:my_vehicles/data/services/settings/settings_service.dart';
 import 'package:my_vehicles/domain/models/app_theme_mode.dart';
 import 'package:my_vehicles/main.dart';
 import 'package:my_vehicles/ui/core/l10n/l10n.dart';
+import 'package:my_vehicles/ui/core/themes/theme.dart';
 import 'package:my_vehicles/ui/core/view_models/app_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -91,5 +93,41 @@ void main() {
     await tester.runAsync(() => repository.setThemeMode(AppThemeMode.light));
     await tester.pumpAndSettle();
     expect(appThemeMode(tester), ThemeMode.light);
+  });
+
+  group('system bars follow the app theme mode, not the system', () {
+    SystemUiOverlayStyle rootOverlayStyle(WidgetTester tester) => tester
+        .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
+        )
+        .value;
+
+    for (final (mode, system, expected) in [
+      (AppThemeMode.light, Brightness.dark, Brightness.light),
+      (AppThemeMode.dark, Brightness.light, Brightness.dark),
+      (AppThemeMode.system, Brightness.dark, Brightness.dark),
+      (AppThemeMode.system, Brightness.light, Brightness.light),
+    ]) {
+      testWidgets('${mode.name} on a ${system.name} system', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = system;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await pumpApp(tester);
+        await tester.runAsync(() => repository.setThemeMode(mode));
+        await tester.pumpAndSettle();
+
+        final style = rootOverlayStyle(tester);
+        expect(style, AppTheme.systemOverlayStyle(expected));
+        expect(style.statusBarColor, const Color(0x00000000));
+        expect(style.systemNavigationBarColor, const Color(0x00000000));
+        expect(style.systemNavigationBarContrastEnforced, isFalse);
+        final icons = expected == Brightness.light
+            ? Brightness.dark
+            : Brightness.light;
+        expect(style.statusBarIconBrightness, icons);
+        expect(style.systemNavigationBarIconBrightness, icons);
+        // The region reaches the engine on the next frame.
+        expect(SystemChrome.latestStyle, style);
+      });
+    }
   });
 }

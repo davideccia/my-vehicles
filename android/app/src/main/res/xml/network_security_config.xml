@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Cleartext HTTP is allowed on purpose: users point the backup feature at
+    self-hosted backup agents, typically on a LAN over plain HTTP. This is a
+    conscious security trade-off, kept from the Kotlin app.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
