@@ -7,8 +7,8 @@ part 'vehicle_dao.g.dart';
 
 /// Queries on `vehicles`; reach it as `db.vehicleDao`.
 ///
-/// Lists are ordered `brand ASC, model ASC, id`: the Kotlin order plus `id`
-/// as a tie-breaker, so pages stay stable when two vehicles share brand and
+/// Lists are ordered `brand ASC, model ASC, id`: `id` is a
+/// tie-breaker, so pages stay stable when two vehicles share brand and
 /// model.
 @DriftAccessor(tables: [Vehicles])
 class VehicleDao extends DatabaseAccessor<AppDatabase> with _$VehicleDaoMixin {

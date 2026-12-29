@@ -101,7 +101,7 @@ void main() {
     );
   });
 
-  test('D4 deviation: service amount must be > 0', () {
+  test('service amount must be > 0', () {
     for (final amount in ['0', '-10', '0,00']) {
       expect(
         errorsOf(valid.copyWith(amount: amount)).amount,

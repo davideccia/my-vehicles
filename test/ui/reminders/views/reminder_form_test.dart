@@ -116,7 +116,7 @@ void main() {
     expect((launcher.result()! as VehicleServiceReminder).vehicleId, 'v2');
   });
 
-  group('port of Kotlin VehicleServiceReminderFormDialogTest', () {
+  group('reminder form', () {
     testWidgets('add mode shows the add title', (tester) async {
       await _open(tester);
       expect(find.text('Add reminder'), findsOneWidget);

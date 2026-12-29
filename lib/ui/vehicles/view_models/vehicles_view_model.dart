@@ -109,7 +109,7 @@ class VehiclesViewModel extends ChangeNotifier {
   /// The highest odometer among the refuels and services of the vehicle
   /// with [vehicleId], or `null` when none records one.
   ///
-  /// As in the Kotlin app, the purchase odometer is not considered.
+  /// The purchase odometer is deliberately not considered.
   int? currentOdometerOf(String vehicleId) {
     final refuel = _maxRefuelOdometers[vehicleId];
     final service = _maxServiceOdometers[vehicleId];

@@ -1,12 +1,12 @@
 /// The liters of a refuel worked out from its total and unit price.
 ///
 /// Returns `ceil(totalPrice / unitPrice * 100) / 100`: the quotient rounded
-/// up to two decimals, computed on doubles exactly as the Kotlin app does
+/// up to two decimals, computed on plain doubles
 /// (so one-ULP artefacts of the division are kept, not corrected).
 ///
 /// Returns null, meaning "leave the liters field as it is", when either
 /// input is null, when [unitPrice] is zero, or when the result is not a
-/// finite number (the Kotlin app would show `NaN` or `Infinity` there).
+/// finite number (instead of showing `NaN` or `Infinity`).
 double? litersFromTotal({
   required double? totalPrice,
   required double? unitPrice,

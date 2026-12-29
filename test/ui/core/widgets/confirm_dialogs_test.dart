@@ -6,7 +6,6 @@ import 'dialog_test_app.dart';
 
 void main() {
   group('DeleteConfirmationDialog', () {
-    // Port of Kotlin DeleteConfirmationDialogTest.
     testWidgets('Elimina confirms', (tester) async {
       final launcher = await pumpDialogLauncher(
         tester,

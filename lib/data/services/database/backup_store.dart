@@ -7,7 +7,7 @@ import 'backup_mappers.dart';
 
 export '../backup/backup_api_models.dart' show BackupRows;
 
-/// The five backed-up tables, in the order the Kotlin app uploads them.
+/// The five backed-up tables, in upload order.
 enum BackupTable {
   vehicles('vehicles'),
   vehicleRefuels('vehicle_refuels'),

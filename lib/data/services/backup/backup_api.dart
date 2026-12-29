@@ -27,8 +27,7 @@ import 'backup_api_models.dart';
 ///   within [timeout] without one;
 /// - a body that is not the expected JSON → [FormatException].
 ///
-/// Timeout: the Kotlin app keeps OkHttp's 10 s connect/read/write
-/// defaults. Portable `http` clients have no per-phase timeouts, so each
+/// Timeout: portable `http` clients have no per-phase timeouts, so each
 /// call gets one overall limit, default [defaultTimeout] (30 s): long
 /// enough to upload or download a whole table on a slow LAN. On timeout
 /// the request is aborted, closing its connection.

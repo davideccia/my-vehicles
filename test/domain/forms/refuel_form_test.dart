@@ -134,7 +134,7 @@ void main() {
     );
   });
 
-  test('D4 deviation: unit price, total price and liters must be > 0', () {
+  test('unit price, total price and liters must be > 0', () {
     final input = RefuelFormInput(
       vehicleId: 'v1',
       date: date,

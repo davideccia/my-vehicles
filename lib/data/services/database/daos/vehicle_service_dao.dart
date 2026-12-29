@@ -13,8 +13,8 @@ part 'vehicle_service_dao.g.dart';
 ///
 /// "Latest" is the reports' chronological order: date, then odometer (a null
 /// one lowest), then id. So the Reminders screen and the Reports reminders
-/// summary agree on same-day services; the Kotlin DAO's bare-column GROUP BY
-/// picked one arbitrarily. A null odometer is reported as 0.
+/// summary agree on same-day services, instead of picking one arbitrarily.
+/// A null odometer is reported as 0.
 const String _lastServiceSql = '''
 SELECT vs.vehicle_id AS vehicleId,
        vs.vehicle_service_type_id AS vehicleServiceTypeId,

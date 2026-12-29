@@ -154,7 +154,7 @@ void main() {
     expect(reminder, {..._reminder('rem', 'v1'), 'created_at': _today});
   });
 
-  test('restoreAll accepts Gson-style integer-valued doubles', () async {
+  test('restoreAll accepts integer-valued doubles', () async {
     final backup = _backup(
       refuels: [
         {..._refuel('r1', 'v1'), 'liters': 40, 'total_price': 74},

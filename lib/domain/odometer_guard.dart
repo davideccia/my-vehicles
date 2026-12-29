@@ -2,7 +2,7 @@
 /// added: refuels, services and the purchase reading share one increasing
 /// sequence per vehicle.
 ///
-/// Edits and deletes are never checked, as in the Kotlin app.
+/// Edits and deletes are never checked.
 library;
 
 import 'models/save_record_error.dart';

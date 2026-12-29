@@ -76,7 +76,7 @@ void main() {
     expect(viewModel.serviceTypes, isEmpty);
   });
 
-  group('D4 deviation: delete guard surfaces through the command', () {
+  group('delete guard surfaces through the command', () {
     late String vehicleId;
 
     setUp(() async {

@@ -22,9 +22,9 @@ final RegExp _hexColor = RegExp(r'^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$');
 /// Parses a stored vehicle colour, returning [fallback] when [hex] is null
 /// or malformed.
 ///
-/// Accepts `#RRGGBB` and `#AARRGGBB` in any letter case, as Android's
-/// `Color.parseColor` did for the Kotlin app. Stored values can be corrupt
-/// (an old migration, a hand-edited backup), so this never throws.
+/// Accepts `#RRGGBB` and `#AARRGGBB` in any letter case. Stored values can
+/// be corrupt (an old migration, a hand-edited backup), so this never
+/// throws.
 Color parseVehicleColor(String? hex, {Color fallback = vehicleColorFallback}) {
   if (hex == null || !_hexColor.hasMatch(hex)) return fallback;
   final value = int.parse(hex.substring(1), radix: 16);

@@ -1,4 +1,4 @@
-// Port of the Kotlin VehicleServiceReminderRepositoryTest, plus paging.
+// Guards VehicleServiceReminderRepositoryLocal: CRUD and paging.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/repositories/vehicle_service_reminder_repository_local.dart';
@@ -30,7 +30,7 @@ void main() {
   Future<List<VehicleServiceReminder>> all() =>
       repo.watchPage(limit: 100).first;
 
-  group('VehicleServiceReminderRepository (Kotlin port)', () {
+  group('VehicleServiceReminderRepository CRUD', () {
     test('create inserts a reminder', () async {
       okValue(await repo.add(_reminder()));
 

@@ -1,12 +1,12 @@
-/// Rows <-> backup JSON, in the wire format of the Kotlin app's Gson.
+/// Rows <-> backup JSON, in the backup wire format.
 ///
 /// The keys are the SQL column names (drift's `use_sql_column_name_as_json_key`
 /// in build.yaml), dates are epoch-day ints and enums their wire names (the
 /// columns' `JsonTypeConverter`s). On top of drift's generated
 /// `toJson`/`fromJson` these mappers:
-/// - omit null fields on write, as Gson does without `serializeNulls`;
+/// - omit null fields on write;
 /// - read a missing key as null;
-/// - read numbers as leniently as Gson: an integral number for a double
+/// - read numbers leniently: an integral number for a double
 ///   (`74` -> `74.0`), an integral double for an int (`10000.0` -> `10000`);
 /// - throw a [FormatException] naming the table and row for any invalid row
 ///   (missing or null required value, wrong type, unknown enum name).
@@ -95,7 +95,7 @@ T _parse<T>(
 }
 
 /// Type-checks every JSON value instead of drift's default unchecked casts,
-/// with Gson's numeric leniency.
+/// with lenient numbers (integral values accepted for doubles and ints).
 class _BackupValueSerializer extends ValueSerializer {
   const _BackupValueSerializer();
 

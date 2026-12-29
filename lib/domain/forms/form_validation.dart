@@ -24,8 +24,7 @@ enum FieldError {
 
   /// The number parses but is zero or negative.
   ///
-  /// A deliberate deviation from the Kotlin app (decision D4), which
-  /// accepted any parsable number for prices, liters and amounts.
+  /// Prices, liters and amounts must be greater than zero.
   notPositive,
 
   /// The vehicle year is empty, unparsable or out of range

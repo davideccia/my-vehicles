@@ -1,4 +1,5 @@
-// Port of the Kotlin VehicleRefuelDaoTest plus new checks.
+// Guards VehicleRefuelDao: CRUD, paging, counts, max odometer and the reports
+// query.
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,7 +60,7 @@ void main() {
   Future<List<VehicleRefuelRow>> loadPage({String? vehicleId}) =>
       dao.watchPage(vehicleId: vehicleId, limit: 10).first;
 
-  group('ported from VehicleRefuelDaoTest', () {
+  group('CRUD', () {
     test('insert adds a refuel', () async {
       await insertV1();
       await dao.insert(refuel());

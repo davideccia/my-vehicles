@@ -35,8 +35,8 @@ class const Vehicle({
 
   /// The display colour as a `#RRGGBB` hex string.
   ///
-  /// Kept as a string, not a colour type, so stored and backed-up data stay
-  /// compatible with the Kotlin app.
+  /// Kept as a string, not a colour type, so stored and backed-up data keep
+  /// their format.
   final String color = defaultColor,
 }) {
   /// The colour given to a vehicle when none is chosen.

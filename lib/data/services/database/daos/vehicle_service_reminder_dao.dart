@@ -8,9 +8,8 @@ part 'vehicle_service_reminder_dao.g.dart';
 /// Queries on `vehicle_service_reminders`; reach it as
 /// `db.vehicleServiceReminderDao`.
 ///
-/// Lists are ordered by `id`: the Kotlin query has no `ORDER BY` (rowid
-/// order), which is not a stable basis for paging. Ids are random UUIDs, so
-/// the visible order is arbitrary but deterministic, as before.
+/// Lists are ordered by `id`, a stable basis for paging. Ids are random
+/// UUIDs, so the visible order is arbitrary but deterministic.
 @DriftAccessor(tables: [VehicleServiceReminders])
 class VehicleServiceReminderDao extends DatabaseAccessor<AppDatabase>
     with _$VehicleServiceReminderDaoMixin {

@@ -17,7 +17,6 @@ abstract class VehicleServiceTypeRepository {
 
   /// Deletes the service type with [id] unless records still use it.
   ///
-  /// A deliberate deviation from the Kotlin app, which deletes unguarded.
   /// Checks run in order and the first hit is returned as a
   /// [DeleteServiceTypeError]: services ([ServiceTypeHasServicesError]),
   /// reminders ([ServiceTypeHasServiceRemindersError]). Other failures are

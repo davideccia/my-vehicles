@@ -1,7 +1,7 @@
-// Backup JSON must stay byte-compatible with what the Kotlin app's Gson
-// uploads: snake_case keys, epoch-day ints, enum
-// names, null fields omitted. Reminder rows follow the v7 contract instead:
-// every field is written, nulls included.
+// Backup JSON must stay byte-compatible with the backup wire format:
+// snake_case keys, epoch-day ints, enum wire names, null fields omitted.
+// Reminder rows follow the v7 contract instead: every field is written, nulls
+// included.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,32 +11,32 @@ import 'package:my_vehicles/domain/models/fuel_type.dart';
 import 'package:my_vehicles/domain/models/fuel_unit.dart';
 import 'package:my_vehicles/domain/models/interval_unit.dart';
 
-/// Rows as the Kotlin app's Gson (LOWER_CASE_WITH_UNDERSCORES, no
-/// serializeNulls, LocalDate as epoch day) writes them: doubles always carry
-/// a fraction (`40.0`), Longs never do, null fields are absent.
-const _gsonVehicle =
+/// Rows in the backup wire format (snake_case keys, dates as epoch days):
+/// doubles always carry a fraction (`40.0`), integers never do, null fields
+/// are absent.
+const _wireVehicle =
     '{"id":"v1","plate_number":"AA123BB","brand":"Fiat","model":"Punto",'
     '"year":2019,"fuel_type":"DIESEL","fuel_unit":"LITERS",'
     '"purchase_date":18048,"purchase_odometer":0,"color":"#FF0000"}';
 // One literal: the lint on adjacent strings trips over "Alfa Romeo".
-const _gsonVehicleNoNulls =
+const _wireVehicleNoNulls =
     '{"id":"v2","plate_number":"CC456DD","brand":"Alfa Romeo","model":"Giulia","year":2021,"fuel_type":"PETROL","fuel_unit":"LITERS","color":"#4CAF50"}';
-const _gsonRefuel =
+const _wireRefuel =
     '{"id":"r1","vehicle_id":"v1","date":19737,"unit_price":1.85,'
     '"liters":40.0,"total_price":74.0,"tank_status":100,"place":"Roma",'
     '"odometer":10000}';
-const _gsonRefuelNoNulls =
+const _wireRefuelNoNulls =
     '{"id":"r2","vehicle_id":"v1","date":19738,"unit_price":1.8,'
     '"liters":40.0,"total_price":72.0}';
-const _gsonType = '{"id":"st1","icon":"mdi-car-wrench","label":"Tagliando"}';
-const _gsonService =
+const _wireType = '{"id":"st1","icon":"mdi-car-wrench","label":"Tagliando"}';
+const _wireService =
     '{"id":"s1","vehicle_id":"v1","vehicle_service_type_id":"st1",'
     '"date":19792,"amount":89.5,"place":"Officina","notes":"Filtri",'
     '"odometer":20000}';
-const _gsonServiceNoNulls =
+const _wireServiceNoNulls =
     '{"id":"s2","vehicle_id":"v1","vehicle_service_type_id":"st1",'
     '"date":19792,"amount":150.0}';
-const _gsonReminder =
+const _wireReminder =
     '{"id":"rem1","vehicle_id":"v1","vehicle_service_type_id":"st1",'
     '"every":10000}';
 
@@ -63,58 +63,58 @@ Map<String, Object?> _decode(String json) =>
     jsonDecode(json) as Map<String, Object?>;
 
 void main() {
-  group('Gson fixtures', () {
+  group('wire format fixtures', () {
     test('vehicle round trip is byte-identical', () {
-      final row = vehicleFromBackupJson(_decode(_gsonVehicle));
+      final row = vehicleFromBackupJson(_decode(_wireVehicle));
       expect(row.plateNumber, 'AA123BB');
       expect(row.fuelType, FuelType.diesel);
       expect(row.fuelUnit, FuelUnit.liters);
       expect(row.purchaseDate, 18048);
       expect(row.purchaseOdometer, 0);
-      expect(jsonEncode(toBackupJson(row)), _gsonVehicle);
+      expect(jsonEncode(toBackupJson(row)), _wireVehicle);
     });
 
     test('vehicle with null fields: absent keys read as null, written '
         'absent', () {
-      final row = vehicleFromBackupJson(_decode(_gsonVehicleNoNulls));
+      final row = vehicleFromBackupJson(_decode(_wireVehicleNoNulls));
       expect(row.purchaseDate, isNull);
       expect(row.purchaseOdometer, isNull);
-      expect(jsonEncode(toBackupJson(row)), _gsonVehicleNoNulls);
+      expect(jsonEncode(toBackupJson(row)), _wireVehicleNoNulls);
     });
 
     test('refuel round trip is byte-identical, doubles keep .0', () {
-      final row = refuelFromBackupJson(_decode(_gsonRefuel));
+      final row = refuelFromBackupJson(_decode(_wireRefuel));
       expect(row.liters, 40.0);
       expect(row.totalPrice, 74.0);
       expect(row.tankStatus, 100);
-      expect(jsonEncode(toBackupJson(row)), _gsonRefuel);
+      expect(jsonEncode(toBackupJson(row)), _wireRefuel);
     });
 
     test('refuel with null fields', () {
-      final row = refuelFromBackupJson(_decode(_gsonRefuelNoNulls));
+      final row = refuelFromBackupJson(_decode(_wireRefuelNoNulls));
       expect(row.tankStatus, isNull);
       expect(row.place, isNull);
       expect(row.odometer, isNull);
-      expect(jsonEncode(toBackupJson(row)), _gsonRefuelNoNulls);
+      expect(jsonEncode(toBackupJson(row)), _wireRefuelNoNulls);
     });
 
     test('service type round trip', () {
-      final row = serviceTypeFromBackupJson(_decode(_gsonType));
+      final row = serviceTypeFromBackupJson(_decode(_wireType));
       expect(row.label, 'Tagliando');
-      expect(jsonEncode(toBackupJson(row)), _gsonType);
+      expect(jsonEncode(toBackupJson(row)), _wireType);
     });
 
     test('service round trip, with and without null fields', () {
-      final full = serviceFromBackupJson(_decode(_gsonService));
+      final full = serviceFromBackupJson(_decode(_wireService));
       expect(full.amount, 89.5);
       expect(full.notes, 'Filtri');
-      expect(jsonEncode(toBackupJson(full)), _gsonService);
+      expect(jsonEncode(toBackupJson(full)), _wireService);
 
-      final bare = serviceFromBackupJson(_decode(_gsonServiceNoNulls));
+      final bare = serviceFromBackupJson(_decode(_wireServiceNoNulls));
       expect(bare.place, isNull);
       expect(bare.notes, isNull);
       expect(bare.odometer, isNull);
-      expect(jsonEncode(toBackupJson(bare)), _gsonServiceNoNulls);
+      expect(jsonEncode(toBackupJson(bare)), _wireServiceNoNulls);
     });
   });
 
@@ -135,7 +135,7 @@ void main() {
     });
 
     test('a v6 row (no interval, no created_at) gets today as created_at', () {
-      final row = _readReminder(_decode(_gsonReminder));
+      final row = _readReminder(_decode(_wireReminder));
       expect(row.every, 10000);
       expect(row.intervalValue, isNull);
       expect(row.intervalUnit, isNull);
@@ -185,23 +185,23 @@ void main() {
     });
   });
 
-  group('lenient numbers (as Gson reads them)', () {
+  group('lenient numbers', () {
     test('an integer-valued JSON number is accepted for a double', () {
       final row = refuelFromBackupJson({
-        ..._decode(_gsonRefuel),
+        ..._decode(_wireRefuel),
         'liters': 40,
         'total_price': 74,
       });
       expect(row.liters, isA<double>());
       expect(row.liters, 40.0);
       expect(row.totalPrice, 74.0);
-      // Written back the way Gson writes a Double.
-      expect(jsonEncode(toBackupJson(row)), _gsonRefuel);
+      // Written back as a double, with a fraction.
+      expect(jsonEncode(toBackupJson(row)), _wireRefuel);
     });
 
     test('an integral double is accepted for an int', () {
       final row = refuelFromBackupJson({
-        ..._decode(_gsonRefuel),
+        ..._decode(_wireRefuel),
         'date': 19737.0,
         'odometer': 10000.0,
       });
@@ -211,7 +211,7 @@ void main() {
 
     test('a fractional number for an int is rejected', () {
       expect(
-        () => refuelFromBackupJson({..._decode(_gsonRefuel), 'date': 1.5}),
+        () => refuelFromBackupJson({..._decode(_wireRefuel), 'date': 1.5}),
         throwsFormatException,
       );
     });
@@ -219,20 +219,20 @@ void main() {
 
   group('invalid rows throw FormatException', () {
     test('missing required key', () {
-      final json = _decode(_gsonVehicle)..remove('plate_number');
+      final json = _decode(_wireVehicle)..remove('plate_number');
       expect(() => vehicleFromBackupJson(json), throwsFormatException);
     });
 
     test('explicit null for a required key', () {
       expect(
-        () => _readReminder({..._decode(_gsonReminder), 'vehicle_id': null}),
+        () => _readReminder({..._decode(_wireReminder), 'vehicle_id': null}),
         throwsFormatException,
       );
     });
 
     test('wrong type', () {
       expect(
-        () => serviceTypeFromBackupJson({..._decode(_gsonType), 'label': 3}),
+        () => serviceTypeFromBackupJson({..._decode(_wireType), 'label': 3}),
         throwsFormatException,
       );
     });
@@ -240,7 +240,7 @@ void main() {
     test('unknown enum name', () {
       expect(
         () => vehicleFromBackupJson({
-          ..._decode(_gsonVehicle),
+          ..._decode(_wireVehicle),
           'fuel_type': 'ELECTRIC',
         }),
         throwsFormatException,
@@ -250,7 +250,7 @@ void main() {
 
   test('explicit nulls for optional keys read as null', () {
     final row = vehicleFromBackupJson({
-      ..._decode(_gsonVehicleNoNulls),
+      ..._decode(_wireVehicleNoNulls),
       'purchase_date': null,
       'purchase_odometer': null,
     });

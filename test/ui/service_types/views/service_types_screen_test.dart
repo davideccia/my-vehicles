@@ -82,7 +82,7 @@ void main() {
     expect(find.text('Nessuna tipologia aggiunta'), findsOneWidget);
   });
 
-  testWidgets('a type used by services cannot be deleted (D4)', (tester) async {
+  testWidgets('a type used by services cannot be deleted', (tester) async {
     final panda = await fixture.addVehicle();
     final oil = await fixture.addType('Tagliando');
     await fixture.addService(panda.id, oil.id);
@@ -99,9 +99,7 @@ void main() {
     expect(find.widgetWithText(RecordCard, 'Tagliando'), findsOneWidget);
   });
 
-  testWidgets('a type used by reminders cannot be deleted (D4)', (
-    tester,
-  ) async {
+  testWidgets('a type used by reminders cannot be deleted', (tester) async {
     final panda = await fixture.addVehicle();
     final oil = await fixture.addType('Tagliando');
     await fixture.addReminder(panda.id, oil.id);

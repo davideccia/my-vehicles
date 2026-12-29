@@ -19,8 +19,8 @@ part 'app_database.g.dart';
 
 /// The schema version sent to and checked by the backup server.
 ///
-/// Version 6 was the Kotlin app's Room version; version 7 adds the
-/// time-based reminder fields. Independent of drift's
+/// Version 6 is the original layout; version 7 adds the time-based
+/// reminder fields. Independent of drift's
 /// [AppDatabase.schemaVersion]: the server answers 409 to any other value.
 const int kBackupSchemaVersion = 7;
 
@@ -38,7 +38,7 @@ bool databaseInSupportDirectory(TargetPlatform platform) => switch (platform) {
   TargetPlatform.fuchsia => false,
 };
 
-/// The local SQLite database: the v6 layout of the Kotlin app plus the
+/// The local SQLite database: the original v6 layout plus the
 /// time-based reminder columns (backup schema v7).
 @DriftDatabase(
   tables: [

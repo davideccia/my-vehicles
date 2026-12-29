@@ -10,7 +10,7 @@ import 'package:my_vehicles/domain/models/vehicle_refuel.dart';
 import 'package:my_vehicles/domain/models/vehicle_service.dart';
 
 /// In-memory drift database with the three repositories the odometer guard
-/// reads, as in the Kotlin `*ViewModelOdometerTest` setups.
+/// reads.
 class OdometerFixture {
   OdometerFixture() : db = AppDatabase(NativeDatabase.memory()) {
     vehicles = VehicleRepositoryLocal(database: db);
@@ -30,7 +30,7 @@ class OdometerFixture {
       services.watchPage(limit: 100).first;
 }
 
-/// The Kotlin test vehicle: Fiat 500 AA000AA, PETROL, LITERS.
+/// The test vehicle: Fiat 500 AA000AA, PETROL, LITERS.
 Vehicle testVehicle({int? purchaseOdometer}) => Vehicle(
   id: '',
   plateNumber: 'AA000AA',
@@ -42,7 +42,7 @@ Vehicle testVehicle({int? purchaseOdometer}) => Vehicle(
   purchaseOdometer: purchaseOdometer,
 );
 
-/// The Kotlin test refuel: 2024-01-15, 1.85 €/L, 40 L, 74 €.
+/// The test refuel: 2024-01-15, 1.85 €/L, 40 L, 74 €.
 VehicleRefuel testRefuel({String vehicleId = 'v1', int? odometer = 10000}) =>
     VehicleRefuel(
       id: '',

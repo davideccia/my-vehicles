@@ -130,7 +130,7 @@ class const VehicleFormErrors({
 ///
 /// Plate, brand and model must not be blank and are saved trimmed, the
 /// plate also uppercased. The year must be within [minYear] and the
-/// current year + 1 (a D4 deviation: the Kotlin app accepted any integer).
+/// current year + 1.
 /// The purchase odometer is required. Plate uniqueness is not checked
 /// here: the repository reports a duplicate on save.
 final class VehicleFormValidator

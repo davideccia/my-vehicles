@@ -4,7 +4,7 @@ import 'package:my_vehicles/domain/models/fuel_unit.dart';
 
 void main() {
   group('FuelType', () {
-    test('wire names match the Kotlin enum names', () {
+    test('wire names are the stored names, which must not change', () {
       expect(FuelType.values.map((e) => e.wireName), ['PETROL', 'DIESEL']);
     });
 

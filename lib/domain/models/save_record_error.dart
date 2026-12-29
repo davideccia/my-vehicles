@@ -1,8 +1,7 @@
 /// Why a new refuel or service was not saved.
 ///
-/// Returned as the error of a `Result` by the add use cases, so the
-/// Kotlin `SaveRecordResult.Success` is the `Ok` case and each failure is a
-/// subclass here:
+/// Returned as the error of a `Result` by the add use cases: success is the
+/// `Ok` case and each failure is a subclass here:
 ///
 /// ```dart
 /// final message = switch (error) {

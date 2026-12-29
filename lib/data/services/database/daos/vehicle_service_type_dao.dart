@@ -13,8 +13,8 @@ class VehicleServiceTypeDao extends DatabaseAccessor<AppDatabase>
   /// Creates the DAO on [db].
   VehicleServiceTypeDao(super.db);
 
-  /// Every service type ordered `label ASC, id` (the Kotlin order plus `id`
-  /// as a tie-breaker), re-emitted on each change.
+  /// Every service type ordered `label ASC, id` (`id` as a
+  /// tie-breaker), re-emitted on each change.
   Stream<List<VehicleServiceTypeRow>> watchAll() =>
       (select(vehicleServiceTypes)..orderBy([
             (t) => OrderingTerm.asc(t.label),

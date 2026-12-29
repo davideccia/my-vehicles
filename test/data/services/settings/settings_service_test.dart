@@ -15,7 +15,7 @@ void main() {
     service = SettingsService(preferences: preferences);
   });
 
-  test('keys match the Kotlin DataStore names', () {
+  test('keys are the stored key names, which must not change', () {
     expect(SettingsService.keys, {
       'locale_key',
       'theme_mode_key',

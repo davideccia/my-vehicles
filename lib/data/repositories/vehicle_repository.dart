@@ -25,7 +25,7 @@ abstract class VehicleRepository {
 
   /// Overwrites the vehicle with the id of [vehicle].
   ///
-  /// A missing id is a no-op, as in the Kotlin app. Fails like [add].
+  /// A missing id is a no-op. Fails like [add].
   Future<Result<void>> update(Vehicle vehicle);
 
   /// Deletes the vehicle with [id] unless records still reference it.

@@ -4,7 +4,7 @@ import 'package:my_vehicles/domain/refuel_calculator.dart';
 void main() {
   group('litersFromTotal', () {
     test('divides total by unit price', () {
-      // Pinned from the Kotlin formula ceil(tp / up * 100) / 100.
+      // Pinned to the formula ceil(tp / up * 100) / 100.
       expect(litersFromTotal(totalPrice: 74, unitPrice: 1.85), 40.0);
       expect(litersFromTotal(totalPrice: 60, unitPrice: 1.5), 40.0);
     });

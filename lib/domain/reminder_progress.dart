@@ -286,7 +286,7 @@ class const ReminderProgress({
 ///
 /// A vehicle's current odometer is the higher of its refuel and service
 /// maxima, 0 when it has neither. The purchase odometer is deliberately not
-/// included, as in the Kotlin app.
+/// included.
 ///
 /// The km threshold counts from the odometer of the last service of the
 /// reminder's kind (0 when none). The time threshold counts from the date

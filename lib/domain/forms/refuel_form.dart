@@ -180,7 +180,7 @@ class const RefuelFormErrors({
 /// Validates the refuel form.
 ///
 /// Vehicle, unit price, total price, liters and odometer are required; the
-/// prices and liters must be greater than zero (a D4 deviation). Place is
+/// prices and liters must be greater than zero. Place is
 /// saved trimmed, blank as null; the tank level only when enabled. There is
 /// no check that price × liters matches the total, nor on the date. The
 /// odometer-too-low rule needs the database and is checked on save.

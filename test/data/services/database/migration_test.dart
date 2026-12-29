@@ -1,5 +1,5 @@
-// Upgrades a database created by drift schema 1 (the v6 layout of the
-// Kotlin app) to schema 2 (v7: time-based reminders).
+// Upgrades a database created by drift schema 1 (the original v6 layout)
+// to schema 2 (v7: time-based reminders).
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -57,7 +57,7 @@ bool _cellVisibleInGrid(WidgetTester tester, String key) {
 }
 
 void main() {
-  group('port of Kotlin VehicleServiceTypeFormDialogTest', () {
+  group('service type form', () {
     testWidgets('add mode shows the add title', (tester) async {
       await _open(tester);
       expect(find.text('Add type'), findsOneWidget);

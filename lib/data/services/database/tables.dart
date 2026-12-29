@@ -1,4 +1,4 @@
-// The five tables of the Kotlin Room schema v6, with the exact table and
+// The five tables of the original schema v6, with the exact table and
 // column names, plus the time-based reminder columns of backup schema v7: the
 // backup JSON uses the names as keys, so a rename breaks restore compatibility
 // (guarded by test/data/services/database/schema_test.dart).

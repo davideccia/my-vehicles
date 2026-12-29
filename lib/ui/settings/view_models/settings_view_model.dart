@@ -25,8 +25,7 @@ import 'backup_states.dart';
 /// The backup section runs the four state machines ([pingState],
 /// [statsState], [backupState], [restoreState]) against the
 /// [BackupRepository]. Every edit of the URL or the key resets all four
-/// (the Kotlin app skips the restore reset on URL edits; resetting it too
-/// is harmless) and discards the answers of calls started before it.
+/// and discards the answers of calls started before it.
 /// Backup actions are no-ops while [inputsValid] is false.
 ///
 /// A failed write of any setting raises [saveFailed] until the view
