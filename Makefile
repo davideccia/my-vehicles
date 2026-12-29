@@ -105,6 +105,9 @@ else
     echo ""
     read -rp "Percorso assoluto del file keystore (es. /path/to/release.jks): " KS_FILE
     [[ -z "$$KS_FILE" ]] && error "Percorso keystore obbligatorio."
+    # Gradle risolve storeFile da android/ (rootProject.file): serve un percorso assoluto.
+    [[ "$$KS_FILE" == "~" || "$$KS_FILE" == "~/"* ]] && KS_FILE="$$HOME$${KS_FILE:1}"
+    [[ "$$KS_FILE" == /* ]] || error "Il percorso del keystore deve essere assoluto (o iniziare con ~/): $$KS_FILE"
     if [[ ! -f "$$KS_FILE" ]]; then
         echo ""
         warn "File keystore non trovato. Vuoi crearne uno nuovo? [s/N]"
@@ -122,8 +125,11 @@ else
     read -rp "Store password: " -s KS_STORE_PASS; echo ""
     read -rp "Key alias: " KS_ALIAS
     read -rp "Key password: " -s KS_KEY_PASS; echo ""
-    printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-        "$$KS_FILE" "$$KS_STORE_PASS" "$$KS_ALIAS" "$$KS_KEY_PASS" > "$$KEYSTORE_PROPS"
+    # java.util.Properties tratta \ come escape: raddoppialo nei valori.
+    esc() { printf '%s' "$${1//\\/\\\\}"; }
+    (umask 077; printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+        "$$(esc "$$KS_FILE")" "$$(esc "$$KS_STORE_PASS")" "$$(esc "$$KS_ALIAS")" "$$(esc "$$KS_KEY_PASS")" > "$$KEYSTORE_PROPS")
+    chmod 600 "$$KEYSTORE_PROPS"
     success "$$KEYSTORE_PROPS creato."
 fi
 
@@ -141,7 +147,7 @@ echo "  1) patch  → $${major}.$${minor}.$$((patch + 1))"
 echo "  2) minor  → $${major}.$$((minor + 1)).0"
 echo "  3) major  → $$((major + 1)).0.0"
 echo "  4) manuale"
-echo "  5) nessun bump (mantieni $${current_name})"
+echo "  5) solo build number (mantieni $${current_name}, code → $$((current_code + 1)))"
 echo ""
 read -rp "Scelta [1-5]: " BUMP_CHOICE
 case "$$BUMP_CHOICE" in
@@ -155,12 +161,17 @@ case "$$BUMP_CHOICE" in
     *) error "Scelta non valida." ;;
 esac
 NEW_CODE=$$((current_code + 1))
-if [[ "$$NEW_NAME" != "$$current_name" || "$$NEW_CODE" != "$$current_code" ]]; then
-    sed -i '' -E "s/^version:.*/version: $${NEW_NAME}+$${NEW_CODE}/" "$$PUBSPEC"
-    success "Versione aggiornata → $${NEW_NAME} (code: $${NEW_CODE})"
-else
-    success "Versione invariata → $${NEW_NAME} (code: $${NEW_CODE})"
-fi
+# Se un passo successivo fallisce prima della fine della build, ripristina il pubspec
+# originale: altrimenti la prossima esecuzione salterebbe una versione.
+PUBSPEC_BACKUP=$$(mktemp)
+cp "$$PUBSPEC" "$$PUBSPEC_BACKUP"
+restore_pubspec() {
+    cp "$$PUBSPEC_BACKUP" "$$PUBSPEC"; rm -f "$$PUBSPEC_BACKUP"
+    warn "Release interrotta: $$PUBSPEC ripristinato a $${current_name}+$${current_code}."
+}
+trap restore_pubspec EXIT
+sed -i '' -E "s/^version:.*/version: $${NEW_NAME}+$${NEW_CODE}/" "$$PUBSPEC"
+success "Versione aggiornata → $${NEW_NAME} (code: $${NEW_CODE})"
 
 # 4. Test
 if [[ -z "$${SKIP_TESTS:-}" ]]; then
@@ -201,6 +212,9 @@ if [[ -n "$${AAB:-}" ]]; then
     flutter build appbundle --release
     success "App Bundle generato."
 fi
+# Build riuscita: il bump resta.
+trap - EXIT
+rm -f "$$PUBSPEC_BACKUP"
 
 # 6. Rinomina APK
 version_name=$$(get_version_name)
@@ -215,8 +229,12 @@ if [[ -z "$${NO_TAG:-}" ]]; then
     if git rev-parse "$$tag" &>/dev/null; then
         warn "Tag $$tag esiste già, saltato."
     else
-        git add "$$PUBSPEC"
-        git commit -m "chore(release): bump version to $${version_name}" 2>/dev/null || true
+        if git diff --quiet HEAD -- "$$PUBSPEC"; then
+            warn "$$PUBSPEC già committato, nessun commit di release."
+        else
+            git commit -m "chore(release): bump version to $${version_name}" -- "$$PUBSPEC" \
+                || error "Commit di $$PUBSPEC fallito: tag $$tag non creato."
+        fi
         git tag -a "$$tag" -m "Release $${version_name}"
         success "Tag git creato: $$tag"
         echo ""

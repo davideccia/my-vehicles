@@ -35,8 +35,6 @@
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>My Vehicles si collega al server di backup sulla rete locale per salvare e ripristinare i tuoi dati.</string>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Window background while Flutter starts, after the system splash: the splash
-     colour (Cream in light, Ink in dark), so the hand-off does not flash. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/splash_background" />
-</layer-list>

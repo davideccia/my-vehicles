@@ -23,4 +23,3 @@ flutter_launcher_icons:
     icon_size: 256
   macos:
     generate: true
-    image_path: "brand/kit/web/my-vehicles-app-icon-1024.png"
