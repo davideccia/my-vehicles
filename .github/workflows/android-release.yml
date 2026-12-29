@@ -25,8 +25,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-    outputs:
-      apk-name: ${{ steps.version.outputs.apk-name }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,12 +123,18 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
-      APK_NAME: ${{ needs.build.outputs.apk-name }}
     steps:
+      # Il nome dell'APK non passa dagli output del job: contiene "my-vehicles",
+      # uguale a un secret, e GitHub scarta gli output che contengono un secret.
       - name: Download APK artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: apk
+          path: apk
 
       - name: Attach APK to release
-        run: gh release upload "$TAG" "$APK_NAME" --clobber
+        run: |
+          shopt -s nullglob
+          files=(apk/*.apk)
+          [ "${#files[@]}" -eq 1 ] || { echo "::error::Attesi 1 APK, trovati ${#files[@]}."; exit 1; }
+          gh release upload "$TAG" "${files[0]}" --clobber
