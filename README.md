@@ -16,6 +16,14 @@
 > Android and web are feature-complete. iOS and desktop have their platform
 > setup in place but are not yet built or verified on a device.
 
+<p align="center">
+  <img src="screenshots/vehicles.png" alt="Vehicles list" width="19%">
+  <img src="screenshots/refuels.png" alt="Refuels with tank gauge" width="19%">
+  <img src="screenshots/services.png" alt="Services" width="19%">
+  <img src="screenshots/reminders.png" alt="Service reminders, km and time based" width="19%">
+  <img src="screenshots/reports.png" alt="Spending report" width="19%">
+</p>
+
 ## Features
 
 - **Vehicles** — brand, model, unique plate, year, fuel type, purchase date and
@@ -27,8 +35,9 @@
   date, amount, place, notes and odometer.
 - **Odometer guard** — a new refuel or service can't record an odometer below the
   vehicle's highest known reading (purchase, refuels, services).
-- **Reminders** — "every N km" per vehicle and service type, with progress,
-  remaining/overdue kilometres and an overdue warning.
+- **Reminders** — per vehicle and service type, every N km, every N days/months/
+  years, or both (due at whichever comes first), with progress, remaining/overdue
+  distance and time, and an overdue warning.
 - **Reports** — redesigned from scratch, not a port of the old screens.
 - **Self-hosted backup & restore** — sync to your own backup agent on the LAN:
   connection test with schema-version check, remote dashboard stats, full backup
@@ -38,9 +47,10 @@
 
 ## Data compatibility
 
-The SQLite layout mirrors the original Room schema v6 exactly (table and column
-names, enum wire values, dates as epoch-day integers), and backup JSON uses the
-same snake_case rows and schema version `"6"`. There is no in-place upgrade from
+The SQLite layout mirrors the original Room schema v6 (table and column names,
+enum wire values, dates as epoch-day integers), plus the reminder interval
+columns; backup JSON uses the same snake_case rows with schema version `"7"`,
+so it needs the backup agent ≥ 0.3.0. There is no in-place upgrade from
 the Android app: install the Flutter app fresh and move your data with
 **backup (Kotlin app) → restore (Flutter app)** through the backup agent.
 
