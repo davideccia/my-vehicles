@@ -97,4 +97,39 @@ void main() {
     await pumpChips(tester);
     expect(find.byType(Wrap), findsOneWidget);
   });
+
+  testWidgets('compact: the selected chip is scrolled into view', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final many = [
+      for (var i = 0; i < 8; i++) _vehicle('m$i', 'Brand$i', 'Model$i', 'P$i'),
+    ];
+    Future<void> pumpSelected(String? id) => pumpInApp(
+      tester,
+      VehicleFilterChips(
+        vehicles: many,
+        selectedVehicleId: id,
+        onSelected: (_) {},
+      ),
+    );
+
+    await pumpSelected(null);
+    await tester.pumpAndSettle();
+    final scrollable = find.byType(Scrollable);
+    double offset() =>
+        tester.state<ScrollableState>(scrollable).position.pixels;
+    expect(offset(), 0);
+
+    await pumpSelected('m7');
+    await tester.pumpAndSettle();
+    expect(offset(), greaterThan(0));
+    final chip = tester.getRect(
+      find.widgetWithText(FilterChip, 'Brand7 Model7'),
+    );
+    expect(chip.left, greaterThanOrEqualTo(0));
+    expect(chip.right, lessThanOrEqualTo(360));
+  });
 }
