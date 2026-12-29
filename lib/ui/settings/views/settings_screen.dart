@@ -308,6 +308,7 @@ class _NotificationsSection extends StatelessWidget {
             builder: (context, _) => ToggleRow(
               label: l10n.settingsNotificationsOverdue,
               subtitle: l10n.settingsNotificationsOverdueHint,
+              icon: Symbols.notifications_rounded,
               value: viewModel.notificationsEnabled,
               enabled: !command.running,
               contentPadding: const EdgeInsets.symmetric(
