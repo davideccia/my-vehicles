@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/themes/chart_colors.dart';
 import '../../../core/themes/dimens.dart';
+import '../widgets/insufficient_value.dart';
 import '../widgets/series_keys.dart';
 import 'chart_axes.dart';
 import 'chart_data.dart';
@@ -93,7 +94,10 @@ class TrendLineChart extends StatelessWidget {
         buckets[i].fullLabel,
         [
           for (final s in series)
-            '${s.name} ${valueOf(s.values[i], gap: l10n.reportsNotAvailable)}',
+            l10n.reportsSeriesValue(
+              s.name,
+              valueOf(s.values[i], gap: l10n.reportsNotAvailable),
+            ),
         ].join(', '),
       ),
       dataKey: Object.hashAll([
@@ -106,7 +110,7 @@ class TrendLineChart extends StatelessWidget {
           ChartTooltipRow(
             marker: SeriesLineKey(s.color),
             name: s.name,
-            value: valueOf(s.values[i], gap: '–'),
+            value: valueOf(s.values[i], gap: InsufficientFigure.dash),
           ),
       ],
       plotBuilder: (context, selected, _) => _plot(context, scale, selected),
@@ -157,8 +161,8 @@ class TrendLineChart extends StatelessWidget {
               HorizontalLine(
                 y: referenceValue!,
                 color: colors.reference,
-                strokeWidth: 1.5,
-                dashArray: const [6, 4],
+                strokeWidth: ReferenceLineStroke.width,
+                dashArray: ReferenceLineStroke.dashArray,
               ),
           ],
           verticalLines: [

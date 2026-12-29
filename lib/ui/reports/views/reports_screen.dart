@@ -9,6 +9,7 @@ import '../../../routing/routes.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/themes/dimens.dart';
+import '../../core/themes/typography.dart';
 import '../../core/vehicle_colors.dart';
 import '../../core/widgets/content_layout.dart';
 import '../../core/widgets/empty_state.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/error_state.dart';
 import '../../core/widgets/list_slivers.dart';
 import '../../core/widgets/loading_state.dart';
 import '../view_models/reports_view_model.dart';
+import 'charts/chart_frame.dart';
 import 'filters/report_filters.dart';
 import 'filters/report_period_labels.dart';
 import 'report_icons.dart';
@@ -159,10 +161,14 @@ class ReportsScreen extends StatelessWidget {
           inset,
           AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
         ),
-        sliver: SliverList.separated(
-          itemCount: rows.length,
-          itemBuilder: (context, index) => rows[index].build(gap),
-          separatorBuilder: (context, index) => SizedBox(height: gap),
+        // A filter change clears any chart selection (§11.5).
+        sliver: ChartSelectionReset(
+          resetKey: filter,
+          child: SliverList.separated(
+            itemCount: rows.length,
+            itemBuilder: (context, index) => rows[index].build(gap),
+            separatorBuilder: (context, index) => SizedBox(height: gap),
+          ),
         ),
       ),
     ];
@@ -332,10 +338,8 @@ class _NoDataNotice extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
                     '$range · $scope',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: muted,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    style: AppTextStyles.tabular(theme.textTheme.bodySmall!)
+                        .copyWith(color: muted),
                   ),
                   if (filter.period is! AllTimePeriod) ...[
                     const SizedBox(height: AppSpacing.sm),

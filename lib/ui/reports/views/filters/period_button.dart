@@ -44,7 +44,7 @@ class PeriodButton extends StatelessWidget {
     final name = period.label(l10n);
     final range = periodRangeLabel(l10n, context.formatters, bounds);
     return Semantics(
-      label: '${l10n.reportsPeriod}: $name, $range',
+      label: l10n.reportsPeriodButtonSemantics(name, range),
       excludeSemantics: true,
       button: true,
       child: OutlinedButton(

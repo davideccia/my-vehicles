@@ -945,8 +945,12 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String reportsChartSemantics(String series, String unit) {
-    return '$series per $unit';
+  String reportsChartSemantics(String series, String granularity) {
+    String _temp0 = intl.Intl.selectLogic(granularity, {
+      'year': 'per anno',
+      'other': 'per mese',
+    });
+    return '$series $_temp0';
   }
 
   @override
@@ -1082,4 +1086,68 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helperLitersComputed => 'Calcolato da prezzo totale e unitario';
+
+  @override
+  String reportsConsumptionTrendLegend(String unit, String granularity) {
+    String _temp0 = intl.Intl.selectLogic(granularity, {
+      'year': 'per anno',
+      'other': 'per mese',
+    });
+    return '$unit $_temp0';
+  }
+
+  @override
+  String reportsAvgPricePerLitreTrend(String granularity) {
+    String _temp0 = intl.Intl.selectLogic(granularity, {
+      'year': 'per anno',
+      'other': 'per mese',
+    });
+    return 'Media €/L $_temp0';
+  }
+
+  @override
+  String reportsFuelOnlyValue(String value) {
+    return 'Solo carburante $value';
+  }
+
+  @override
+  String reportsDotSeparated(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String reportsSeriesValue(String series, String value) {
+    return '$series $value';
+  }
+
+  @override
+  String reportsNameWithUnit(String name, String unit) {
+    return '$name $unit';
+  }
+
+  @override
+  String reportsPeriodButtonSemantics(String period, String range) {
+    return 'Periodo: $period, $range';
+  }
+
+  @override
+  String reportsSpendBarSemantics(
+    String fuel,
+    String fuelShare,
+    String services,
+    String servicesShare,
+  ) {
+    return 'Carburante $fuel ($fuelShare), manutenzioni $services ($servicesShare)';
+  }
+
+  @override
+  String reportsVehicleSpendSemantics(
+    String vehicle,
+    String total,
+    String share,
+    String fuel,
+    String services,
+  ) {
+    return '$vehicle: $total, $share del totale; carburante $fuel, manutenzioni $services';
+  }
 }

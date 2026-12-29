@@ -935,8 +935,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String reportsChartSemantics(String series, String unit) {
-    return '$series by $unit';
+  String reportsChartSemantics(String series, String granularity) {
+    String _temp0 = intl.Intl.selectLogic(granularity, {
+      'year': 'by year',
+      'other': 'by month',
+    });
+    return '$series $_temp0';
   }
 
   @override
@@ -1072,4 +1076,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helperLitersComputed => 'Computed from total and unit price';
+
+  @override
+  String reportsConsumptionTrendLegend(String unit, String granularity) {
+    String _temp0 = intl.Intl.selectLogic(granularity, {
+      'year': 'by year',
+      'other': 'by month',
+    });
+    return '$unit $_temp0';
+  }
+
+  @override
+  String reportsAvgPricePerLitreTrend(String granularity) {
+    String _temp0 = intl.Intl.selectLogic(granularity, {
+      'year': 'by year',
+      'other': 'by month',
+    });
+    return 'Average €/L $_temp0';
+  }
+
+  @override
+  String reportsFuelOnlyValue(String value) {
+    return 'Fuel only $value';
+  }
+
+  @override
+  String reportsDotSeparated(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String reportsSeriesValue(String series, String value) {
+    return '$series $value';
+  }
+
+  @override
+  String reportsNameWithUnit(String name, String unit) {
+    return '$name $unit';
+  }
+
+  @override
+  String reportsPeriodButtonSemantics(String period, String range) {
+    return 'Period: $period, $range';
+  }
+
+  @override
+  String reportsSpendBarSemantics(
+    String fuel,
+    String fuelShare,
+    String services,
+    String servicesShare,
+  ) {
+    return 'Fuel $fuel ($fuelShare), services $services ($servicesShare)';
+  }
+
+  @override
+  String reportsVehicleSpendSemantics(
+    String vehicle,
+    String total,
+    String share,
+    String fuel,
+    String services,
+  ) {
+    return '$vehicle: $total, $share of the total; fuel $fuel, services $services';
+  }
 }

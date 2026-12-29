@@ -127,6 +127,12 @@ void main() {
         expect(en.unitsPer100Km(6.4999, 'L'), '6.5 L/100 km');
       });
 
+      test('unit labels for table headers and legends', () {
+        expect(it.pricePerUnitLabel('L'), '€/L');
+        expect(it.kmPerUnitLabel('L'), 'km/L');
+        expect(en.unitsPer100KmLabel('L'), 'L/100 km');
+      });
+
       test('km and distance round fractional values, grouped', () {
         expect(it.km(921.6), '922 km');
         expect(it.km(4920), '4.920 km');

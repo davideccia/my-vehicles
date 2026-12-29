@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/themes/dimens.dart';
 import '../../../core/widgets/section_title.dart';
+import '../charts/chart_frame.dart';
 
 /// The static outlined card every report section sits in
 /// (`docs/07-design-system.md` §11.1): a header row with a 20dp [icon] in
@@ -35,37 +36,43 @@ class ReportSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
-                child: Row(
-                  children: [
-                    Icon(
-                      icon,
-                      size: AppIconSize.dense,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Semantics(
-                        container: true,
-                        header: true,
-                        child: Text(title, style: theme.textTheme.titleMedium),
+      // Chart tooltips stay inside the card (§11.5).
+      child: ChartTooltipBounds(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Row(
+                    children: [
+                      Icon(
+                        icon,
+                        size: AppIconSize.dense,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                    ),
-                    ...actions,
-                  ],
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Semantics(
+                          container: true,
+                          header: true,
+                          child: Text(
+                            title,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                      ),
+                      ...actions,
+                    ],
+                  ),
                 ),
               ),
-            ),
-            child,
-          ],
+              child,
+            ],
+          ),
         ),
       ),
     );

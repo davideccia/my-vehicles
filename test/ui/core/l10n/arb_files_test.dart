@@ -32,7 +32,7 @@ void main() {
 
   test('both ARBs have the same keys', () {
     expect(_keys(en), _keys(it));
-    expect(_keys(it), hasLength(292));
+    expect(_keys(it), hasLength(300));
   });
 
   test('every key has the same placeholders in both ARBs', () {

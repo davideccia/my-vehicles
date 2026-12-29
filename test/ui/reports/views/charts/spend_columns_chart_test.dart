@@ -247,6 +247,68 @@ void main() {
     expect(find.byType(ChartTooltip), findsNothing);
   });
 
+  testWidgets('a filter change clears the selection, even on the same data', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      ChartSelectionReset(resetKey: 'filter-a', child: _chart()),
+    );
+    await tester.tap(_slot(0));
+    await tester.pump();
+    expect(find.byType(ChartTooltip), findsOneWidget);
+
+    await _pump(
+      tester,
+      ChartSelectionReset(resetKey: 'filter-a', child: _chart()),
+    );
+    expect(find.byType(ChartTooltip), findsOneWidget, reason: 'same filter');
+
+    await _pump(
+      tester,
+      ChartSelectionReset(resetKey: 'filter-b', child: _chart()),
+    );
+    expect(find.byType(ChartTooltip), findsNothing);
+  });
+
+  testWidgets('the tooltip sits above the plot, inside the bounds', (
+    tester,
+  ) async {
+    const boundsKey = Key('bounds');
+    await _pump(
+      tester,
+      ChartTooltipBounds(
+        key: boundsKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [const SizedBox(height: 160), _chart()],
+        ),
+      ),
+    );
+    await tester.tap(_slot(1));
+    await tester.pump();
+
+    final tooltip = tester.getRect(find.byType(ChartTooltip));
+    final chart = tester.getRect(find.byType(ChartFrame));
+    final bounds = tester.getRect(find.byKey(boundsKey));
+    expect(tooltip.bottom, lessThanOrEqualTo(chart.top));
+    expect(tooltip.top, greaterThanOrEqualTo(bounds.top));
+  });
+
+  testWidgets('without room above, the tooltip is clamped inside the bounds', (
+    tester,
+  ) async {
+    const boundsKey = Key('bounds');
+    await _pump(tester, ChartTooltipBounds(key: boundsKey, child: _chart()));
+    await tester.tap(_slot(1));
+    await tester.pump();
+
+    final tooltip = tester.getRect(find.byType(ChartTooltip));
+    final bounds = tester.getRect(find.byKey(boundsKey));
+    expect(tooltip.top, greaterThanOrEqualTo(bounds.top));
+    expect(tooltip.bottom, lessThanOrEqualTo(bounds.bottom));
+  });
+
   testWidgets('fewer than 2 buckets draw nothing', (tester) async {
     await _pump(
       tester,

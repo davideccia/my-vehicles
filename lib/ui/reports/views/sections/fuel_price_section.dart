@@ -151,8 +151,7 @@ class _FuelPriceSectionState extends State<FuelPriceSection> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '${l10n.reportsAvgPricePerLitre} '
-          '${plan.granularity.caption(l10n).toLowerCase()}',
+          l10n.reportsAvgPricePerLitreTrend(plan.granularity.name),
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -189,7 +188,10 @@ class _FuelPriceSectionState extends State<FuelPriceSection> {
       bucketHeader: plan.granularity.tableHeader(l10n),
       columns: [
         for (final g in groups)
-          '${_name(l10n, g)} €/${g.fuelUnit.physicalUnit}',
+          l10n.reportsNameWithUnit(
+            _name(l10n, g),
+            f.pricePerUnitLabel(g.fuelUnit.physicalUnit),
+          ),
       ],
       rows: [
         for (final (i, b) in buckets.indexed)

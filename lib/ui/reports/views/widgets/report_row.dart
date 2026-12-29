@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
+import 'insufficient_value.dart';
 
 /// A row inside a section (legend rows, per-vehicle rows, fuel groups,
 /// biggest expenses, last service per type): optional [leading] (ColorDot,
@@ -77,13 +78,13 @@ class ReportRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  ReportFigureText(
                     value!,
                     textAlign: TextAlign.end,
                     style: valueStyle ?? AppTextStyles.figureSmall,
                   ),
                   if (valueDetail case final detail?)
-                    Text(
+                    ReportFigureText(
                       detail,
                       textAlign: TextAlign.end,
                       style: AppTextStyles.tabular(small),

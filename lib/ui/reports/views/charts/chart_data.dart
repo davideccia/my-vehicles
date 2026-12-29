@@ -87,10 +87,7 @@ extension BucketGranularityLabels on BucketGranularity {
   /// The chart's accessible name, e.g. "Carburante, Manutenzioni per mese"
   /// (`reportsChartSemantics`).
   String chartSemanticsLabel(AppLocalizations l10n, List<String> seriesNames) =>
-      l10n.reportsChartSemantics(
-        seriesNames.join(', '),
-        tableHeader(l10n).toLowerCase(),
-      );
+      l10n.reportsChartSemantics(seriesNames.join(', '), name);
 }
 
 /// One stacked series of a `SpendColumnsChart`.

@@ -51,6 +51,7 @@ Official Flutter architecture guide, as in its `compass_app` sample (skill `flut
   lib/data/repositories/
   lib/domain/models/                 entities and enums (FuelType: lowerCamel values + wireName)
   lib/domain/use_cases/              logic spanning repositories (e.g. odometer guard); the only domain code that may import lib/data, and only repository interfaces
+  lib/domain/reports/                pure report calculations (one file per concern), `buildReport` facade
   lib/domain/*.dart                  pure helpers: formatters, decimal input, validators
   lib/ui/core/themes/ core/widgets/  shared theme and widgets
   lib/ui/<feature>/view_models/ views/   vehicles, refuels, services, service_types, reminders, reports, settings, shell

@@ -9,12 +9,13 @@ import '../tables.dart';
 
 part 'vehicle_service_dao.g.dart';
 
-/// The latest service per (vehicle, service type), verbatim from the Kotlin
-/// DAO.
+/// The latest service per (vehicle, service type).
 ///
-/// When two services of a pair share the latest date, SQLite's bare-column
-/// GROUP BY picks one of them arbitrarily: kept as is, not "fixed". A null
-/// odometer is reported as 0.
+/// "Latest" is the reports' chronological order (`docs/06-reports.md`
+/// §3.2): date, then odometer (a null one lowest), then id. So the
+/// Reminders screen and the Reports reminders summary agree on same-day
+/// services; the Kotlin DAO's bare-column GROUP BY picked one arbitrarily.
+/// A null odometer is reported as 0.
 const String _lastServiceSql = '''
 SELECT vs.vehicle_id AS vehicleId,
        vs.vehicle_service_type_id AS vehicleServiceTypeId,
@@ -22,13 +23,14 @@ SELECT vs.vehicle_id AS vehicleId,
        vs.date AS lastDate,
        vs.amount AS lastAmount
 FROM vehicle_services vs
-WHERE vs.date = (
-    SELECT MAX(s2.date)
+WHERE vs.id = (
+    SELECT s2.id
     FROM vehicle_services s2
     WHERE s2.vehicle_id = vs.vehicle_id
       AND s2.vehicle_service_type_id = vs.vehicle_service_type_id
-)
-GROUP BY vs.vehicle_id, vs.vehicle_service_type_id''';
+    ORDER BY s2.date DESC, COALESCE(s2.odometer, -1) DESC, s2.id DESC
+    LIMIT 1
+)''';
 
 /// Queries on `vehicle_services`; reach it as `db.vehicleServiceDao`.
 @DriftAccessor(tables: [VehicleServices])

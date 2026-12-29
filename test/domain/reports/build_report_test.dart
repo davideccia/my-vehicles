@@ -85,9 +85,9 @@ void main() {
     });
 
     test('fleet: only vehicles with km > 0, E excluded', () {
-      expect(costs.fleet.fuelPerKm, closeTo(0.0763, 0.00005));
-      expect(costs.fleet.runningPerKm, closeTo(0.1553, 0.00005));
-      expect(costs.fleet.km, 1900);
+      expect(costs.fleet!.fuelPerKm, closeTo(0.0763, 0.00005));
+      expect(costs.fleet!.runningPerKm, closeTo(0.1553, 0.00005));
+      expect(costs.fleet!.km, 1900);
       expect(costs.excludedVehicleCount, 1);
     });
 
@@ -117,10 +117,33 @@ void main() {
       );
     });
 
+    test('all vehicles without usable km keep rows, no fleet value', () {
+      final data = _data(
+        vehicles: [vehicle('X'), vehicleE],
+        refuels: [
+          refuel('a', 'X', (2025, 12, 1), odometer: 5000),
+          refuel('b', 'X', (2026, 1, 10), odometer: 5000),
+          refuelE,
+        ],
+      );
+      final costs = _build(data, period: _januaryPeriod).costPerKm.dataOrNull!;
+      expect(costs.fleet, isNull);
+      expect(costs.excludedVehicleCount, 2);
+      expect(
+        {for (final r in costs.rows) r.vehicle.id: r.value},
+        {
+          'X': const SectionInsufficient<CostPerKm>(InsufficientReason.zeroKm),
+          'E': const SectionInsufficient<CostPerKm>(
+            InsufficientReason.noReadingInPeriod,
+          ),
+        },
+      );
+    });
+
     test('a single vehicle with km > 0 is Ready', () {
       final single = _build(_f3, vehicleId: 'C', period: _januaryPeriod);
       final data = single.costPerKm.dataOrNull!;
-      expect(data.fleet.runningPerKm, closeTo(265 / 1500, 1e-9));
+      expect(data.fleet!.runningPerKm, closeTo(265 / 1500, 1e-9));
       expect(data.rows, hasLength(1));
     });
   });
@@ -152,11 +175,15 @@ void main() {
       );
     });
 
-    test('all vehicles without any defined km is Insufficient', () {
+    test('all vehicles without any defined km keep per-vehicle rows', () {
       final data = _data(vehicles: [vehicleE], refuels: [refuelE]);
+      final km = _build(data, period: _januaryPeriod).km.dataOrNull!;
+      expect(km.fleetKm, isNull);
+      expect(km.fleetKmPerMonth, isNull);
+      expect(km.rows.map((r) => r.vehicle.id), ['E']);
       expect(
-        _build(data, period: _januaryPeriod).km,
-        const SectionInsufficient<KmReport>(
+        km.rows.single.km,
+        const SectionInsufficient<KmDriven>(
           InsufficientReason.noReadingInPeriod,
         ),
       );

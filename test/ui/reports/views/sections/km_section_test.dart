@@ -4,6 +4,7 @@ import 'package:my_vehicles/domain/models/odometer_reading.dart';
 import 'package:my_vehicles/domain/models/report_results.dart';
 import 'package:my_vehicles/domain/models/report_section.dart';
 import 'package:my_vehicles/ui/reports/views/sections/km_section.dart';
+import 'package:my_vehicles/ui/reports/views/widgets/insufficient_value.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/meter_bars.dart';
 
 import 'fuel_distance_fixtures.dart';
@@ -115,5 +116,41 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Da 74.909'), findsNothing);
+  });
+
+  testWidgets('fleet without any defined km: "–" total, rows with reasons', (
+    tester,
+  ) async {
+    final report = KmReport(
+      rows: [
+        VehicleKmRow(
+          vehicle: panda,
+          km: const SectionInsufficient(InsufficientReason.singleReading),
+        ),
+        VehicleKmRow(
+          vehicle: golf,
+          km: const SectionInsufficient(InsufficientReason.noReadingInPeriod),
+        ),
+      ],
+      fleetKm: null,
+      fleetKmPerMonth: null,
+    );
+    await pumpSection(
+      tester,
+      KmSection(section: SectionReady(report), allVehicles: true),
+    );
+
+    expect(find.byType(InsufficientFigure), findsOneWidget);
+    expect(find.byType(MeterRow), findsNWidgets(2));
+    expect(find.text('Fiat Panda'), findsOneWidget);
+    expect(
+      find.text('Una sola lettura del contachilometri: ne servono due'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Nessuna lettura del contachilometri nel periodo'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('km/mese'), findsNothing);
   });
 }

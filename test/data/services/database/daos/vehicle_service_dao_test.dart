@@ -291,6 +291,33 @@ void main() {
       expect(await dao.getLastServiceByVehicleAndType(), hasLength(1));
     });
 
+    test('on a date tie, picks the highest odometer, then the highest id '
+        '(reports order, docs/06-reports.md §3.2)', () async {
+      await dao.insert(
+        service(id: 'z', date: 100, amount: 20, odometer: const Value(2000)),
+      );
+      await dao.insert(
+        service(id: 'a', date: 100, amount: 10, odometer: const Value(1000)),
+      );
+      await dao.insert(
+        service(id: 'n', date: 100, amount: 5, odometer: const Value(null)),
+      );
+      final last = (await dao.getLastServiceByVehicleAndType()).single;
+      expect(last.lastOdometer, 2000);
+      expect(last.lastAmount, 20);
+
+      await dao.insert(
+        service(id: 'y', date: 100, amount: 30, odometer: const Value(2000)),
+      );
+      await dao.insert(
+        service(id: 'zz', date: 100, amount: 40, odometer: const Value(2000)),
+      );
+      expect(
+        (await dao.getLastServiceByVehicleAndType()).single.lastAmount,
+        40,
+      );
+    });
+
     test('watch variant emits again after an insert', () async {
       final expectation = expectLater(
         dao.watchLastServiceByVehicleAndType().map((rows) => rows.length),

@@ -138,4 +138,38 @@ void main() {
     expect(find.text('€0.100/km'), findsOneWidget);
     expect(find.text('Over 11,237 km driven in the period'), findsOneWidget);
   });
+
+  testWidgets('fleet without usable km: "–" tiles, rows with reasons', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const SectionReady(
+        CostPerKmReport(
+          fleet: null,
+          rows: [
+            VehicleCostPerKmRow(
+              vehicle: _golf,
+              value: SectionInsufficient(InsufficientReason.zeroKm),
+            ),
+            VehicleCostPerKmRow(
+              vehicle: _panda,
+              value: SectionInsufficient(InsufficientReason.noReadingInPeriod),
+            ),
+          ],
+          excludedVehicleCount: 2,
+        ),
+      ),
+      allVehicles: true,
+    );
+    expect(find.byType(InsufficientFigure), findsNWidgets(2));
+    expect(find.text('Per veicolo'), findsOneWidget);
+    expect(find.text('VW Golf'), findsOneWidget);
+    expect(find.text('Nessun km percorso nel periodo'), findsOneWidget);
+    expect(
+      find.text('Nessuna lettura del contachilometri nel periodo'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('esclusi'), findsOneWidget);
+  });
 }

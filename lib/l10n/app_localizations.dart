@@ -1628,11 +1628,11 @@ abstract class AppLocalizations {
   /// **'{bucket}: {values}'**
   String reportsChartBucket(String bucket, String values);
 
-  /// No description provided for @reportsChartSemantics.
+  /// Accessible name of a chart: the series names, then by month or by year (granularity: month or year).
   ///
   /// In it, this message translates to:
-  /// **'{series} per {unit}'**
-  String reportsChartSemantics(String series, String unit);
+  /// **'{series} {granularity, select, year{per anno} other{per mese}}'**
+  String reportsChartSemantics(String series, String granularity);
 
   /// No description provided for @reminderOverdueBadge.
   ///
@@ -1855,6 +1855,71 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Calcolato da prezzo totale e unitario'**
   String get helperLitersComputed;
+
+  /// Legend of the consumption trend line, e.g. km/L per mese (granularity: month or year).
+  ///
+  /// In it, this message translates to:
+  /// **'{unit} {granularity, select, year{per anno} other{per mese}}'**
+  String reportsConsumptionTrendLegend(String unit, String granularity);
+
+  /// Caption above the fuel price chart (granularity: month or year).
+  ///
+  /// In it, this message translates to:
+  /// **'Media €/L {granularity, select, year{per anno} other{per mese}}'**
+  String reportsAvgPricePerLitreTrend(String granularity);
+
+  /// Per-vehicle cost per km subtitle: the fuel-only cost per km.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo carburante {value}'**
+  String reportsFuelOnlyValue(String value);
+
+  /// Two facts on one line, separated by a middle dot.
+  ///
+  /// In it, this message translates to:
+  /// **'{first} · {second}'**
+  String reportsDotSeparated(String first, String second);
+
+  /// A series and its value in a chart bucket's accessible label, e.g. Carburante €93,05.
+  ///
+  /// In it, this message translates to:
+  /// **'{series} {value}'**
+  String reportsSeriesValue(String series, String value);
+
+  /// A chart table column header: a series name and its unit, e.g. Benzina €/L.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} {unit}'**
+  String reportsNameWithUnit(String name, String unit);
+
+  /// Accessible label of the period button.
+  ///
+  /// In it, this message translates to:
+  /// **'Periodo: {period}, {range}'**
+  String reportsPeriodButtonSemantics(String period, String range);
+
+  /// Accessible label of the fuel vs services bar: amounts and shares.
+  ///
+  /// In it, this message translates to:
+  /// **'Carburante {fuel} ({fuelShare}), manutenzioni {services} ({servicesShare})'**
+  String reportsSpendBarSemantics(
+    String fuel,
+    String fuelShare,
+    String services,
+    String servicesShare,
+  );
+
+  /// Accessible label of a vehicle's spend bar: total, share of the period total, and the amounts.
+  ///
+  /// In it, this message translates to:
+  /// **'{vehicle}: {total}, {share} del totale; carburante {fuel}, manutenzioni {services}'**
+  String reportsVehicleSpendSemantics(
+    String vehicle,
+    String total,
+    String share,
+    String fuel,
+    String services,
+  );
 }
 
 class _AppLocalizationsDelegate

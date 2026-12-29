@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart'
+    show BoxHitTestResult, BoxParentData, RenderProxyBox, RenderShiftedBox;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,7 +139,9 @@ typedef ChartPlotBuilder = Widget Function(
 /// Holds the selection. A bucket is selected by tap, hover or ←/→ while the
 /// chart has keyboard focus; tapping it again, tapping outside, scrolling
 /// the enclosing scrollable or `Esc` clears it, and so does a change of
-/// [dataKey] (a filter change). Each slot spans the full chart height and
+/// [dataKey] or of the enclosing [ChartSelectionReset] key (a filter
+/// change). The tooltip sits above the plot, clamped inside the enclosing
+/// [ChartTooltipBounds] (the section card). Each slot spans the full chart height and
 /// is a `Semantics` button whose label reads every value of the bucket.
 /// The plot, axis and tooltip are excluded from semantics: the slots and
 /// the table view carry the values.
@@ -187,10 +191,16 @@ class _ChartFrameState extends State<ChartFrame> {
   bool _fromHover = false;
   bool _focused = false;
   ScrollPosition? _scrollPosition;
+  Object? _resetKey;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final resetKey = ChartSelectionReset.maybeKeyOf(context);
+    if (resetKey != _resetKey) {
+      _resetKey = resetKey;
+      _selected = null;
+    }
     final position = Scrollable.maybeOf(context)?.position;
     if (position != _scrollPosition) {
       _scrollPosition?.removeListener(_clear);
@@ -433,8 +443,8 @@ class _ChartFrameState extends State<ChartFrame> {
                         Positioned.fill(
                           child: IgnorePointer(
                             child: ExcludeSemantics(
-                              child: CustomSingleChildLayout(
-                                delegate: _TooltipLayout(centerOf(selected)),
+                              child: _TooltipAnchor(
+                                centerX: centerOf(selected),
                                 child: ChartTooltip(
                                   title: widget.buckets[selected].fullLabel,
                                   rows: widget.tooltipRows(selected),
@@ -455,25 +465,114 @@ class _ChartFrameState extends State<ChartFrame> {
   }
 }
 
-/// Places the tooltip at the top of the chart, centred on the selected
-/// bucket and clamped inside the chart's width.
-class _TooltipLayout extends SingleChildLayoutDelegate {
-  _TooltipLayout(this.centerX);
+/// Clears the selection of every [ChartFrame] below it when [resetKey]
+/// changes: the Report screen passes its filter, so changing a filter
+/// clears the selection even when the charted data stays the same (§11.5).
+class ChartSelectionReset extends InheritedWidget {
+  /// Creates the scope for [resetKey].
+  const ChartSelectionReset({
+    required this.resetKey,
+    required super.child,
+    super.key,
+  });
+
+  /// The value whose change clears the selection.
+  final Object? resetKey;
+
+  /// The [resetKey] of the nearest scope, null when there is none.
+  static Object? maybeKeyOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<ChartSelectionReset>()
+      ?.resetKey;
+
+  @override
+  bool updateShouldNotify(ChartSelectionReset oldWidget) =>
+      oldWidget.resetKey != resetKey;
+}
+
+/// The box a [ChartFrame] tooltip stays inside (§11.5): the section card
+/// wraps its content in one. Without it the tooltip stays inside the
+/// chart itself.
+class ChartTooltipBounds extends SingleChildRenderObjectWidget {
+  /// Marks [child] as the tooltip bounds.
+  const ChartTooltipBounds({super.child, super.key});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderChartTooltipBounds();
+}
+
+class _RenderChartTooltipBounds extends RenderProxyBox {}
+
+/// Places the tooltip above the plot, its bottom on the chart's top edge,
+/// centred on the selected bucket and clamped inside the chart's width;
+/// moved down only as far as needed to stay inside the nearest
+/// [ChartTooltipBounds] (inset by `_RenderTooltipAnchor._inset`).
+class _TooltipAnchor extends SingleChildRenderObjectWidget {
+  const _TooltipAnchor({required this.centerX, required super.child});
 
   final double centerX;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints.loose(constraints.biggest);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTooltipAnchor(centerX);
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    final maxLeft = math.max(0.0, size.width - childSize.width);
-    final left = (centerX - childSize.width / 2).clamp(0.0, maxLeft);
-    return Offset(left, 0);
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTooltipAnchor renderObject,
+  ) => renderObject.centerX = centerX;
+}
+
+class _RenderTooltipAnchor extends RenderShiftedBox {
+  _RenderTooltipAnchor(this._centerX) : super(null);
+
+  /// The tooltip's distance from the bounds' edges.
+  static const double _inset = AppSpacing.sm;
+
+  double _centerX;
+  set centerX(double value) {
+    if (value == _centerX) return;
+    _centerX = value;
+    markNeedsLayout();
   }
 
   @override
-  bool shouldRelayout(_TooltipLayout oldDelegate) =>
-      oldDelegate.centerX != centerX;
+  void performLayout() {
+    size = constraints.biggest;
+    child?.layout(BoxConstraints(maxWidth: size.width), parentUsesSize: true);
+  }
+
+  /// The offset of the tooltip, which depends on where the chart sits in
+  /// its bounds: known only once every ancestor is laid out, so computed
+  /// at paint time.
+  Offset _childOffset(RenderBox child) {
+    final childSize = child.size;
+    final maxLeft = math.max(0.0, size.width - childSize.width);
+    final left = (_centerX - childSize.width / 2).clamp(0.0, maxLeft);
+    var minTop = 0.0;
+    for (var node = parent; node != null; node = node.parent) {
+      if (node is _RenderChartTooltipBounds) {
+        final top = MatrixUtils.transformPoint(
+          getTransformTo(node),
+          Offset.zero,
+        ).dy;
+        minTop = _inset - top;
+        break;
+      }
+    }
+    return Offset(left, math.max(-childSize.height, minTop));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    final childOffset = _childOffset(child);
+    (child.parentData! as BoxParentData).offset = childOffset;
+    context.paintChild(child, offset + childOffset);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      false;
 }

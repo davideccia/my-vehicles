@@ -223,7 +223,6 @@
   "reportsConsumptionHelpMissing": "A refuel missing from the log makes fuel economy look better than it is.",
   "reportsFuelPriceTitle": "Fuel price",
   "reportsPriceRange": "From {min} to {max}",
-  "reportsAvgPricePerLitre": "Average €/L",
   "reportsRemindersTitle": "Reminders",
   "reportsOverdueCount": "{count} overdue",
   "reportsDueSoonCount": "{count} due soon",
@@ -254,7 +253,7 @@
   "reportsReasonNoConsumptionPair": "Two refuels with odometer are needed",
   "reportsReasonOneRefuel": "More than one refuel is needed",
   "reportsChartBucket": "{bucket}: {values}",
-  "reportsChartSemantics": "{series} by {unit}",
+  "reportsChartSemantics": "{series} {granularity, select, year{by year} other{by month}}",
   "reminderOverdueBadge": "Overdue",
   "settingsBackupPingNotExecuted": "Ping not executed yet",
   "errorBackupVersionMismatch": "Payload version not compatible with the server",
@@ -291,5 +290,14 @@
   "errorNotPositive": "Enter a value greater than zero",
   "cdPickDate": "Pick date",
   "cdClearDate": "Clear date",
-  "helperLitersComputed": "Computed from total and unit price"
+  "helperLitersComputed": "Computed from total and unit price",
+  "reportsConsumptionTrendLegend": "{unit} {granularity, select, year{by year} other{by month}}",
+  "reportsAvgPricePerLitreTrend": "Average €/L {granularity, select, year{by year} other{by month}}",
+  "reportsFuelOnlyValue": "Fuel only {value}",
+  "reportsDotSeparated": "{first} · {second}",
+  "reportsSeriesValue": "{series} {value}",
+  "reportsNameWithUnit": "{name} {unit}",
+  "reportsPeriodButtonSemantics": "Period: {period}, {range}",
+  "reportsSpendBarSemantics": "Fuel {fuel} ({fuelShare}), services {services} ({servicesShare})",
+  "reportsVehicleSpendSemantics": "{vehicle}: {total}, {share} of the total; fuel {fuel}, services {services}"
 }

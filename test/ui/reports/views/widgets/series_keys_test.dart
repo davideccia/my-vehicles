@@ -19,7 +19,18 @@ void main() {
     );
     expect(tester.getSize(find.byType(SeriesSwatch)), const Size(12, 12));
     expect(tester.getSize(find.byType(SeriesLineKey).first), const Size(16, 3));
-    expect(tester.getSize(find.byType(SeriesLineKey).last), const Size(16, 2));
+    // The dashed key matches the reference line: 1.5dp, dash 6 / gap 4.
+    final dashed = find.byType(SeriesLineKey).last;
+    expect(tester.getSize(dashed), const Size(16, 1.5));
+    final dashes = find.descendant(
+      of: dashed,
+      matching: find.byType(Container),
+    );
+    expect(tester.getSize(dashes.first).width, 6);
+    expect(
+      tester.getTopLeft(dashes.last).dx - tester.getTopRight(dashes.first).dx,
+      4,
+    );
   });
 
   testWidgets('ChartLegend names every series next to its key', (tester) async {

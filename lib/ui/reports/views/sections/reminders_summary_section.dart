@@ -204,7 +204,10 @@ class _NextReminder extends StatelessWidget {
                   l10n.reportsNextReminder,
                   style: theme.textTheme.labelMedium?.copyWith(color: muted),
                 ),
-                Text('$type · $vehicle', style: theme.textTheme.bodyMedium),
+                Text(
+                  l10n.reportsDotSeparated(type, vehicle),
+                  style: theme.textTheme.bodyMedium,
+                ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: AppSpacing.xs,

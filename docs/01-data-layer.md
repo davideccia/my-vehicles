@@ -193,7 +193,7 @@ SELECT MAX(odometer) FROM vehicle_services WHERE vehicle_id = :vehicleId AND odo
 SELECT * FROM vehicle_services
 DELETE FROM vehicle_services
 ```
-Notes: the last-service query returns, per (vehicle, type), the row at the latest date; when two rows tie on date, GROUP BY picks an arbitrary one (SQLite bare columns) - port verbatim, do not "fix". A null odometer becomes 0.
+Notes: the last-service query returns, per (vehicle, type), the row at the latest date; when two rows tie on date, the Kotlin GROUP BY picked an arbitrary one (SQLite bare columns); the port breaks the tie by highest odometer (null lowest), then highest id, the reports' §3.2 order (`06-reports.md`), so the Reminders screen and the Reports reminders summary agree. A null odometer becomes 0.
 
 Reports:
 ```sql

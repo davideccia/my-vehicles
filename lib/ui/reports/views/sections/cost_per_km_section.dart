@@ -22,7 +22,8 @@ import '../widgets/report_section_card.dart';
 /// km percorsi nel periodo". All vehicles add the excluded-vehicles
 /// footnote (when any) and "Per veicolo" rows in the domain's order
 /// (running €/km desc, undefined last): an undefined row shows its reason
-/// as subtitle and "–" as value. Insufficient shows "–" in both tiles and
+/// as subtitle and "–" as value, and the tiles show "–" when no vehicle has
+/// usable km. Insufficient (a single vehicle) shows "–" in both tiles and
 /// the reason line under them (§11.6).
 class CostPerKmSection extends StatelessWidget {
   /// Creates the section for [costPerKm].
@@ -116,7 +117,7 @@ class _ReadyBody extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Text(
-              l10n.reportsCostPerKmBasis(formatters.km(report.fleet.km)),
+              l10n.reportsCostPerKmBasis(formatters.km(report.fleet!.km)),
               style: caption,
             ),
           )
@@ -139,8 +140,9 @@ class _ReadyBody extends StatelessWidget {
                   title: labels[row.vehicle.id]!,
                   subtitle: switch (row.value) {
                     SectionReady(:final data) => Text(
-                      '${l10n.reportsFuelOnly} '
-                      '${formatters.costPerKm(data.fuelPerKm)}',
+                      l10n.reportsFuelOnlyValue(
+                        formatters.costPerKm(data.fuelPerKm),
+                      ),
                     ),
                     SectionInsufficient(:final reason) => Text(
                       reason.label(l10n),

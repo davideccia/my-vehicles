@@ -306,8 +306,8 @@ class const KmReport({
   /// desc, then name; undefined km last.
   required final List<VehicleKmRow> rows,
 
-  /// Σ km of the vehicles whose km is defined.
-  required final int fleetKm,
+  /// Σ km of the vehicles whose km is defined; null when none has.
+  required final int? fleetKm,
 
   /// Σ km per month of the vehicles that have one; null when none has.
   required final double? fleetKmPerMonth,
@@ -358,8 +358,9 @@ class const VehicleCostPerKmRow({
 
 /// What each km costs (§4.4).
 class const CostPerKmReport({
-  /// Summed over the vehicles with km > 0 only.
-  required final CostPerKm fleet,
+  /// Summed over the vehicles with km > 0 only; null when none has
+  /// (All vehicles only: a single vehicle is then Insufficient).
+  required final CostPerKm? fleet,
 
   /// One row per vehicle in scope, running cost per km desc, then name;
   /// undefined values last.

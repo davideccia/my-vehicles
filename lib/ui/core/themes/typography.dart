@@ -17,14 +17,17 @@ abstract final class AppTypography {
   /// Weight of the key figures only.
   static const figure = FontWeight.w600;
 
-  static const _wght500 = [FontVariation('wght', 500)];
-  static const _wght600 = [FontVariation('wght', 600)];
+  /// The variable-font axis of [regular]; set it with that weight.
+  static const regularVariations = [FontVariation('wght', 500)];
+
+  /// The variable-font axis of [figure]; set it with that weight.
+  static const figureVariations = [FontVariation('wght', 600)];
 
   static TextStyle _style(double size, double line, double tracking) =>
       TextStyle(
         fontFamily: fontFamily,
         fontWeight: regular,
-        fontVariations: _wght500,
+        fontVariations: regularVariations,
         fontSize: size,
         height: line / size,
         letterSpacing: tracking,
@@ -56,7 +59,7 @@ abstract final class AppTypography {
 
   static TextStyle _figure(TextStyle base) => base.copyWith(
     fontWeight: figure,
-    fontVariations: _wght600,
+    fontVariations: figureVariations,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 

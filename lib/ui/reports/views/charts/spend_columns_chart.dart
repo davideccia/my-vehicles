@@ -77,8 +77,9 @@ class SpendColumnsChart extends StatelessWidget {
     String bucketLabel(int i) => l10n.reportsChartBucket(
       buckets[i].fullLabel,
       [
-        for (final s in series) '${s.name} ${formatValue(s.values[i])}',
-        '${l10n.reportsTotal} ${formatValue(totals[i])}',
+        for (final s in series)
+          l10n.reportsSeriesValue(s.name, formatValue(s.values[i])),
+        l10n.reportsSeriesValue(l10n.reportsTotal, formatValue(totals[i])),
       ].join(', '),
     );
 

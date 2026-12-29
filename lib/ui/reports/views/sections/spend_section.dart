@@ -66,9 +66,12 @@ class SpendSection extends StatelessWidget {
                   MeterSegment(value: spend.fuel, color: colors.series1),
                   MeterSegment(value: spend.services, color: colors.series2),
                 ],
-                semanticsLabel:
-                    '${l10n.reportsFuel} ${share(spend.fuel)}, '
-                    '${l10n.reportsServices} ${share(spend.services)}',
+                semanticsLabel: l10n.reportsSpendBarSemantics(
+                  formatters.moneyGrouped(spend.fuel),
+                  share(spend.fuel),
+                  formatters.moneyGrouped(spend.services),
+                  share(spend.services),
+                ),
               ),
             ),
           ReportRowList(
@@ -93,7 +96,7 @@ class SpendSection extends StatelessWidget {
           ),
           if (spend.rows.isNotEmpty) ...[
             ReportSubheading(l10n.reportsPerVehicle),
-            _VehicleRows(rows: spend.rows, colors: colors),
+            _VehicleRows(rows: spend.rows, total: total, colors: colors),
           ],
         ],
       ),
@@ -104,9 +107,16 @@ class SpendSection extends StatelessWidget {
 /// One meter row per vehicle, its bar fuel + services on a scale shared by
 /// every row (the largest total fills the width).
 class _VehicleRows extends StatelessWidget {
-  const _VehicleRows({required this.rows, required this.colors});
+  const _VehicleRows({
+    required this.rows,
+    required this.total,
+    required this.colors,
+  });
 
   final List<VehicleSpend> rows;
+
+  /// The period total, for each vehicle's share.
+  final double total;
   final ChartColors colors;
 
   @override
@@ -137,7 +147,15 @@ class _VehicleRows extends StatelessWidget {
                 ],
                 scaleMax: scaleMax,
                 caption: amounts,
-                semanticsLabel: '$name: $amounts',
+                semanticsLabel: l10n.reportsVehicleSpendSemantics(
+                  name,
+                  formatters.moneyGrouped(row.total),
+                  total > 0
+                      ? formatters.percent(row.total / total)
+                      : InsufficientFigure.dash,
+                  formatters.moneyGrouped(row.fuel),
+                  formatters.moneyGrouped(row.services),
+                ),
               );
             },
           ),

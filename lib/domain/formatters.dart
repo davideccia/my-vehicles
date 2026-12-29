@@ -106,6 +106,9 @@ final class Formatters {
   String pricePerUnit(num value, String unit) =>
       '$currencySymbol${_grouped3.format(value)}/$unit';
 
+  /// The unit of [pricePerUnit] alone, e.g. `€/L`: table headers.
+  String pricePerUnitLabel(String unit) => '$currencySymbol/$unit';
+
   /// A fuel quantity in [unit] with two fraction digits and grouping, e.g.
   /// `1.234,50 L`.
   String quantity(num value, String unit) => '${_grouped2.format(value)} $unit';
@@ -113,12 +116,18 @@ final class Formatters {
   /// Distance per unit of fuel with two fraction digits, e.g. `15,38 km/L`:
   /// the headline consumption figure.
   String kmPerUnit(num value, String unit) =>
-      '${_grouped2.format(value)} km/$unit';
+      '${_grouped2.format(value)} ${kmPerUnitLabel(unit)}';
+
+  /// The unit of [kmPerUnit] alone, e.g. `km/L`: legends, table headers.
+  String kmPerUnitLabel(String unit) => 'km/$unit';
 
   /// Fuel per 100 km with one fraction digit, e.g. `6,5 L/100 km`: the
   /// secondary consumption figure.
   String unitsPer100Km(num value, String unit) =>
-      '${_grouped1.format(value)} $unit/100 km';
+      '${_grouped1.format(value)} ${unitsPer100KmLabel(unit)}';
+
+  /// The unit of [unitsPer100Km] alone, e.g. `L/100 km`: table headers.
+  String unitsPer100KmLabel(String unit) => '$unit/100 km';
 
   /// A number of days with one fraction digit and no unit, e.g. `14,2`, for
   /// messages that place the unit (`{days} giorni`).

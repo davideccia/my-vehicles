@@ -67,6 +67,12 @@ void main() {
     expect(find.text('€100,00'), findsOneWidget);
     expect(find.text('7%'), findsOneWidget);
     expect(find.text('Per veicolo'), findsNothing);
+    expect(
+      find.bySemanticsLabel(
+        'Carburante €1.234,50 (93%), manutenzioni €100,00 (7%)',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('fleet: per-vehicle meter rows on a shared scale', (
@@ -112,7 +118,8 @@ void main() {
     );
     expect(
       rows.first.semanticsLabel,
-      'VW Golf: Carburante €600,00 · Manutenzioni €300,00',
+      'VW Golf: €900,00, 75% del totale; carburante €600,00, '
+      'manutenzioni €300,00',
     );
   });
 
@@ -133,6 +140,12 @@ void main() {
     expect(find.text('0 rifornimenti'), findsOneWidget);
     expect(find.text('0 manutenzioni'), findsOneWidget);
     expect(find.text('–'), findsNWidgets(2));
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == 'Non disponibile',
+      ),
+      findsNWidgets(2),
+    );
     expect(find.byType(SegmentedBar), findsNothing);
   });
 

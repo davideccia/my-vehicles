@@ -25,8 +25,24 @@ class SeriesSwatch extends StatelessWidget {
   );
 }
 
-/// The 16×3 key that names a line series; [dashed] draws the 2dp dashed
-/// reference-line key (dash 6/3) instead.
+/// The stroke of the dashed reference line (the period average) and of its
+/// legend key (`docs/07-design-system.md` §11.4).
+abstract final class ReferenceLineStroke {
+  /// Line thickness.
+  static const double width = 1.5;
+
+  /// Dash length.
+  static const int dash = 6;
+
+  /// Gap between two dashes.
+  static const int gap = 4;
+
+  /// The dash pattern, as fl_chart's `dashArray`.
+  static const List<int> dashArray = [dash, gap];
+}
+
+/// The 16×3 key that names a line series; [dashed] draws the
+/// reference-line key ([ReferenceLineStroke]) instead.
 class SeriesLineKey extends StatelessWidget {
   /// Creates a line key of [color].
   const SeriesLineKey(this.color, {this.dashed = false, super.key});
@@ -52,14 +68,15 @@ class SeriesLineKey extends StatelessWidget {
         ),
       );
     }
+    // Dash · gap · dash: 6 + 4 + 6 = [width].
     return SizedBox(
       width: width,
-      height: 2,
+      height: ReferenceLineStroke.width,
       child: Row(
         children: [
-          Container(width: 6, color: color),
-          const SizedBox(width: 3),
-          Container(width: 6, color: color),
+          Container(width: ReferenceLineStroke.dash.toDouble(), color: color),
+          SizedBox(width: ReferenceLineStroke.gap.toDouble()),
+          Container(width: ReferenceLineStroke.dash.toDouble(), color: color),
         ],
       ),
     );

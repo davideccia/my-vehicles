@@ -457,7 +457,6 @@
       }
     }
   },
-  "reportsAvgPricePerLitre": "Media €/L",
   "reportsRemindersTitle": "Promemoria",
   "reportsOverdueCount": "{count, plural, =1{1 scaduto} other{{count} scaduti}}",
   "@reportsOverdueCount": {
@@ -533,13 +532,14 @@
       }
     }
   },
-  "reportsChartSemantics": "{series} per {unit}",
+  "reportsChartSemantics": "{series} {granularity, select, year{per anno} other{per mese}}",
   "@reportsChartSemantics": {
+    "description": "Accessible name of a chart: the series names, then by month or by year (granularity: month or year).",
     "placeholders": {
       "series": {
         "type": "String"
       },
-      "unit": {
+      "granularity": {
         "type": "String"
       }
     }
@@ -702,5 +702,122 @@
   "helperLitersComputed": "Calcolato da prezzo totale e unitario",
   "@helperLitersComputed": {
     "description": "Supporting text of the refuel quantity field while it is computed from the total and unit price."
+  },
+  "reportsConsumptionTrendLegend": "{unit} {granularity, select, year{per anno} other{per mese}}",
+  "@reportsConsumptionTrendLegend": {
+    "description": "Legend of the consumption trend line, e.g. km/L per mese (granularity: month or year).",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "granularity": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAvgPricePerLitreTrend": "Media €/L {granularity, select, year{per anno} other{per mese}}",
+  "@reportsAvgPricePerLitreTrend": {
+    "description": "Caption above the fuel price chart (granularity: month or year).",
+    "placeholders": {
+      "granularity": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsFuelOnlyValue": "Solo carburante {value}",
+  "@reportsFuelOnlyValue": {
+    "description": "Per-vehicle cost per km subtitle: the fuel-only cost per km.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsDotSeparated": "{first} · {second}",
+  "@reportsDotSeparated": {
+    "description": "Two facts on one line, separated by a middle dot.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsSeriesValue": "{series} {value}",
+  "@reportsSeriesValue": {
+    "description": "A series and its value in a chart bucket's accessible label, e.g. Carburante €93,05.",
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsNameWithUnit": "{name} {unit}",
+  "@reportsNameWithUnit": {
+    "description": "A chart table column header: a series name and its unit, e.g. Benzina €/L.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsPeriodButtonSemantics": "Periodo: {period}, {range}",
+  "@reportsPeriodButtonSemantics": {
+    "description": "Accessible label of the period button.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsSpendBarSemantics": "Carburante {fuel} ({fuelShare}), manutenzioni {services} ({servicesShare})",
+  "@reportsSpendBarSemantics": {
+    "description": "Accessible label of the fuel vs services bar: amounts and shares.",
+    "placeholders": {
+      "fuel": {
+        "type": "String"
+      },
+      "fuelShare": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      },
+      "servicesShare": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsVehicleSpendSemantics": "{vehicle}: {total}, {share} del totale; carburante {fuel}, manutenzioni {services}",
+  "@reportsVehicleSpendSemantics": {
+    "description": "Accessible label of a vehicle's spend bar: total, share of the period total, and the amounts.",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      },
+      "fuel": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      }
+    }
   }
 }

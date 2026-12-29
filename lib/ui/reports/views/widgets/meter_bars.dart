@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/themes/dimens.dart';
 import '../../../core/themes/typography.dart';
+import 'insufficient_value.dart';
 
 /// One coloured part of a [MeterRow] bar or a [SegmentedBar].
 @immutable
@@ -100,10 +101,10 @@ class MeterRow extends StatelessWidget {
               ),
               if (valueDetail case final detail?) ...[
                 const SizedBox(width: AppSpacing.sm),
-                Text(detail, style: small),
+                ReportFigureText(detail, style: small),
               ],
               const SizedBox(width: AppSpacing.sm),
-              Text(value, style: AppTextStyles.figureSmall),
+              ReportFigureText(value, style: AppTextStyles.figureSmall),
             ],
           ),
           if (hasBar)

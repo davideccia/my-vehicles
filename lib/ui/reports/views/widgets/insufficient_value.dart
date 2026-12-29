@@ -45,10 +45,37 @@ class InsufficientFigure extends StatelessWidget {
         dash,
         style: (style ?? AppTextStyles.figureKey).copyWith(
           fontWeight: AppTypography.regular,
-          fontVariations: const [FontVariation('wght', 500)],
+          fontVariations: AppTypography.regularVariations,
           color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
+    );
+  }
+}
+
+/// A row figure: [text] in [style], read as "Non disponibile" when it is
+/// the [InsufficientFigure.dash] (§11.8).
+class ReportFigureText extends StatelessWidget {
+  /// Creates the figure showing [text].
+  const ReportFigureText(this.text, {this.style, this.textAlign, super.key});
+
+  /// The formatted figure, or [InsufficientFigure.dash].
+  final String text;
+
+  /// The figure style.
+  final TextStyle? style;
+
+  /// The figure alignment.
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final figure = Text(text, style: style, textAlign: textAlign);
+    if (text != InsufficientFigure.dash) return figure;
+    return Semantics(
+      label: context.l10n.reportsNotAvailable,
+      excludeSemantics: true,
+      child: figure,
     );
   }
 }

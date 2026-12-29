@@ -10,6 +10,7 @@ import 'package:my_vehicles/routing/routes.dart';
 import 'package:my_vehicles/ui/core/l10n/l10n.dart';
 import 'package:my_vehicles/ui/core/themes/theme.dart';
 import 'package:my_vehicles/ui/reports/view_models/reports_view_model.dart';
+import 'package:my_vehicles/ui/reports/views/charts/chart_frame.dart';
 import 'package:my_vehicles/ui/reports/views/reports_screen.dart';
 import 'package:my_vehicles/ui/reports/views/sections/biggest_expenses_section.dart';
 import 'package:my_vehicles/ui/reports/views/sections/consumption_section.dart';
@@ -229,6 +230,23 @@ void main() {
     expect(hero('€200,00'), findsOneWidget);
   });
 
+  testWidgets('the sections clear chart selections on a filter change', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    await emit(tester, _data());
+    Object? resetKey() => tester
+        .widget<ChartSelectionReset>(find.byType(ChartSelectionReset))
+        .resetKey;
+    expect(resetKey(), viewModel.filter);
+
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'VW Golf'));
+    await tester.tap(find.widgetWithText(FilterChip, 'VW Golf'));
+    await tester.pumpAndSettle();
+    expect(resetKey(), viewModel.filter);
+    expect(viewModel.filter.vehicleId, 'B');
+  });
+
   testWidgets('period without data: Spesa at €0, one notice, Manutenzione', (
     tester,
   ) async {
@@ -309,6 +327,20 @@ void main() {
     expect(spend.left, 16);
     expect(spend.width, 400 - 32);
     expect(trend.left, spend.left);
+    expect(trend.top, greaterThan(spend.bottom));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('medium: one column, at most 640 wide, centred', (tester) async {
+    await pumpScreen(tester, size: const Size(700, 4000));
+    await emit(tester, _data());
+
+    final spend = tester.getRect(find.byType(SpendSection));
+    final trend = tester.getRect(find.byType(SpendTrendSection));
+    expect(spend.width, 640);
+    expect(spend.left, (700 - 640) / 2);
+    expect(trend.left, spend.left);
+    expect(trend.width, spend.width);
     expect(trend.top, greaterThan(spend.bottom));
     expect(tester.takeException(), isNull);
   });

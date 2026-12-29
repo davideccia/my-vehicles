@@ -21,8 +21,9 @@ import '../widgets/report_section_card.dart';
 ///
 /// For one vehicle a line says which readings the distance spans; with
 /// [allVehicles] a meter row per vehicle on a shared scale follows, and a
-/// vehicle whose km are undefined shows its reason instead of the bar. An
-/// undefined total shows "–" and the reason.
+/// vehicle whose km are undefined shows its reason instead of the bar; the
+/// total shows "–" when no vehicle has defined km. An undefined single
+/// vehicle shows "–" and the reason.
 class KmSection extends StatelessWidget {
   /// Creates the section for [section].
   const KmSection({
@@ -63,11 +64,12 @@ class KmSection extends StatelessWidget {
   }
 }
 
-/// The key figure with the km per month beside it, baseline-aligned.
+/// The key figure with the km per month beside it, baseline-aligned; a
+/// null [km] shows "–".
 class _KmFigure extends StatelessWidget {
   const _KmFigure({required this.km, required this.kmPerMonth});
 
-  final int km;
+  final int? km;
   final double? kmPerMonth;
 
   @override
@@ -80,7 +82,10 @@ class _KmFigure extends StatelessWidget {
       spacing: AppSpacing.md,
       crossAxisAlignment: WrapCrossAlignment.end,
       children: [
-        KeyFigure(formatters.km(km)),
+        switch (km) {
+          final km? => KeyFigure(formatters.km(km)),
+          null => const InsufficientFigure(),
+        },
         if (kmPerMonth case final perMonth?)
           Padding(
             padding: const EdgeInsets.only(bottom: 3),

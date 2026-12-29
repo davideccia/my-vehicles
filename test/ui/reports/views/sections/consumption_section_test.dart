@@ -185,7 +185,7 @@ void main() {
     expect(find.byType(TrendLineChart), findsNothing);
     expect(find.byTooltip('Mostra tabella'), findsNothing);
     expect(find.text('15,38 km/L'), findsNWidgets(2));
-    expect(find.text('· 17 tratti'), findsOneWidget);
+    expect(find.text('6,5 L/100 km · 17 tratti'), findsOneWidget);
     expect(find.byType(EstimatedChip), findsOneWidget);
     expect(
       find.text('Servono due rifornimenti con chilometraggio'),

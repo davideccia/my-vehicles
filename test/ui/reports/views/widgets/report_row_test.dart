@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/ui/core/themes/typography.dart';
+import 'package:my_vehicles/ui/reports/views/widgets/meter_bars.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/report_row.dart';
 import 'package:my_vehicles/ui/reports/views/widgets/series_keys.dart';
 
@@ -62,5 +63,19 @@ void main() {
     final context = tester.element(find.text('Nessun promemoria'));
     expect(text.style!.color, Theme.of(context).colorScheme.onSurfaceVariant);
     expect(text.style!.fontSize, 14);
+  });
+
+  testWidgets('a "–" value is read as Non disponibile', (tester) async {
+    await pumpInApp(
+      tester,
+      const Column(
+        children: [
+          ReportRow(title: 'Fiat Panda', value: '–'),
+          MeterRow(label: 'VW Golf', value: '–', segments: [], scaleMax: 0),
+        ],
+      ),
+    );
+    expect(find.text('–'), findsNWidgets(2));
+    expect(find.bySemanticsLabel('Non disponibile'), findsNWidgets(2));
   });
 }

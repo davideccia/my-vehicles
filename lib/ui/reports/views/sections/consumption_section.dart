@@ -126,7 +126,10 @@ class _ConsumptionSectionState extends State<ConsumptionSection> {
           items: [
             ChartLegendItem(
               marker: SeriesLineKey(colors.series1),
-              label: 'km/$unit ${plan.granularity.caption(l10n).toLowerCase()}',
+              label: l10n.reportsConsumptionTrendLegend(
+                f.kmPerUnitLabel(unit),
+                plan.granularity.name,
+              ),
             ),
             ChartLegendItem(
               marker: SeriesLineKey(colors.reference, dashed: true),
@@ -158,7 +161,7 @@ class _ConsumptionSectionState extends State<ConsumptionSection> {
     final buckets = ChartBucket.listFor(plan.buckets, plan.granularity, f);
     return ChartTable(
       bucketHeader: plan.granularity.tableHeader(l10n),
-      columns: ['km/$unit', '$unit/100 km'],
+      columns: [f.kmPerUnitLabel(unit), f.unitsPer100KmLabel(unit)],
       rows: [
         for (final (i, b) in buckets.indexed)
           [
@@ -275,22 +278,31 @@ class _FleetRows extends StatelessWidget {
                   SectionReady(:final data) => Wrap(
                     spacing: AppSpacing.sm,
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        f.unitsPer100Km(data.lPer100km, row.unit.physicalUnit),
-                      ),
-                      ...switch (data.method) {
-                        ConsumptionMethod.fullToFull => [
-                          Text('· ${l10n.reportsStretches(data.sampleCount)}'),
-                        ],
-                        ConsumptionMethod.naive => [
-                          EstimatedChip(
-                            onPressed: () => showConsumptionHelpDialog(context),
+                    children: switch (data.method) {
+                      ConsumptionMethod.fullToFull => [
+                        Text(
+                          l10n.reportsDotSeparated(
+                            f.unitsPer100Km(
+                              data.lPer100km,
+                              row.unit.physicalUnit,
+                            ),
+                            l10n.reportsStretches(data.sampleCount),
                           ),
-                          Text(l10n.reportsEstimatedPairs(data.sampleCount)),
-                        ],
-                      },
-                    ],
+                        ),
+                      ],
+                      ConsumptionMethod.naive => [
+                        Text(
+                          f.unitsPer100Km(
+                            data.lPer100km,
+                            row.unit.physicalUnit,
+                          ),
+                        ),
+                        EstimatedChip(
+                          onPressed: () => showConsumptionHelpDialog(context),
+                        ),
+                        Text(l10n.reportsEstimatedPairs(data.sampleCount)),
+                      ],
+                    },
                   ),
                   SectionInsufficient(:final reason) => Text(
                     reason.label(l10n),

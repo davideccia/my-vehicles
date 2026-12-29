@@ -20,9 +20,9 @@ Map<String, ReportSection<KmDriven>> kmByVehicle(ReportScope scope) => {
 
 /// Km driven (§4.3), from [kms] as [kmByVehicle] returns them.
 ///
-/// A single vehicle with undefined km, or all vehicles when none has
-/// defined km, is Insufficient with the (most common) reason; no vehicle in
-/// scope is Empty.
+/// A single vehicle with undefined km is Insufficient with its reason;
+/// All vehicles always keep their rows, each undefined km with its reason,
+/// and a null fleet km when none is defined. No vehicle in scope is Empty.
 ReportSection<KmReport> kmSection(
   ReportScope scope,
   Map<String, ReportSection<KmDriven>> kms,
@@ -35,8 +35,10 @@ ReportSection<KmReport> kmSection(
     for (final r in rows)
       if (r.km case SectionReady(:final data)) data,
   ];
-  if (defined.isEmpty) {
-    return SectionInsufficient(_dominantReason(rows.map((r) => r.km)));
+  if (!scope.allVehicles) {
+    if (rows.single.km case SectionInsufficient(:final reason)) {
+      return SectionInsufficient(reason);
+    }
   }
   rows.sort(
     (a, b) => _byValueDesc(
@@ -53,7 +55,9 @@ ReportSection<KmReport> kmSection(
   return SectionReady(
     KmReport(
       rows: rows,
-      fleetKm: defined.fold(0, (sum, km) => sum + km.km),
+      fleetKm: defined.isEmpty
+          ? null
+          : defined.fold<int>(0, (sum, km) => sum + km.km),
       fleetKmPerMonth: perMonth.isEmpty
           ? null
           : perMonth.fold<double>(0, (sum, v) => sum + v),
@@ -63,9 +67,10 @@ ReportSection<KmReport> kmSection(
 
 /// Cost per km (§4.4), from [kms] as [kmByVehicle] returns them.
 ///
-/// The fleet value adds up only vehicles with km > 0. A single vehicle
-/// without usable km, or all vehicles when none has, is Insufficient; no
-/// vehicle in scope is Empty.
+/// The fleet value adds up only vehicles with km > 0 (null when none
+/// has). A single vehicle without usable km is Insufficient with its
+/// reason; All vehicles always keep their rows. No vehicle in scope is
+/// Empty.
 ReportSection<CostPerKmReport> costPerKmSection(
   ReportScope scope,
   Map<String, ReportSection<KmDriven>> kms,
@@ -106,8 +111,10 @@ ReportSection<CostPerKmReport> costPerKmSection(
     }
     rows.add(VehicleCostPerKmRow(vehicle: v, value: value));
   }
-  if (fleetKm == 0) {
-    return SectionInsufficient(_dominantReason(rows.map((r) => r.value)));
+  if (!scope.allVehicles) {
+    if (rows.single.value case SectionInsufficient(:final reason)) {
+      return SectionInsufficient(reason);
+    }
   }
   rows.sort(
     (a, b) => _byValueDesc(
@@ -119,7 +126,9 @@ ReportSection<CostPerKmReport> costPerKmSection(
   );
   return SectionReady(
     CostPerKmReport(
-      fleet: CostPerKm(km: fleetKm, fuel: fleetFuel, services: fleetServices),
+      fleet: fleetKm == 0
+          ? null
+          : CostPerKm(km: fleetKm, fuel: fleetFuel, services: fleetServices),
       rows: rows,
       excludedVehicleCount: excluded,
     ),
@@ -137,26 +146,4 @@ int _byValueDesc(Vehicle a, num? aValue, Vehicle b, num? bValue) {
     return 1;
   }
   return compareVehicleNames(a, b);
-}
-
-/// The most frequent Insufficient reason among [values] (ties: the first
-/// in [InsufficientReason] order), [InsufficientReason.noReadingInPeriod]
-/// when there is none.
-InsufficientReason _dominantReason(Iterable<ReportSection<Object?>> values) {
-  final counts = <InsufficientReason, int>{};
-  for (final v in values) {
-    if (v case SectionInsufficient(:final reason)) {
-      counts[reason] = (counts[reason] ?? 0) + 1;
-    }
-  }
-  var best = InsufficientReason.noReadingInPeriod;
-  var bestCount = 0;
-  for (final reason in InsufficientReason.values) {
-    final count = counts[reason] ?? 0;
-    if (count > bestCount) {
-      best = reason;
-      bestCount = count;
-    }
-  }
-  return best;
 }
