@@ -50,6 +50,7 @@ PlannedReminderNotification pandaOil({
   int? overdueByKm,
   DateTime? dueDate,
   required int firstDay,
+  bool repeatsDaily = true,
 }) => PlannedReminderNotification(
   notificationId: notificationIdFor('r1'),
   reminderId: 'r1',
@@ -61,6 +62,7 @@ PlannedReminderNotification pandaOil({
   overdueByKm: overdueByKm,
   dueDate: dueDate,
   firstDay: firstDay,
+  repeatsDaily: repeatsDaily,
 );
 
 VehicleServiceReminder reminder({
@@ -80,8 +82,12 @@ VehicleServiceReminder reminder({
 
 /// Plans [reminders] on [today] with panda at [odometer] km, golf at 0 km,
 /// and the last oil change of panda at 10,000 km on 1 March 2025.
+///
+/// The next 10:00 slot is on [nextSlotDay], [today] (before 10:00) when
+/// omitted.
 List<PlannedReminderNotification> plan(
   List<VehicleServiceReminder> reminders, {
+  int? nextSlotDay,
   int odometer = 15000,
   List<Vehicle>? vehicles,
   List<VehicleServiceType> serviceTypes = const [oil, tyres],
@@ -105,6 +111,7 @@ List<PlannedReminderNotification> plan(
   reminders: reminders,
   vehicles: vehicles ?? [panda, golf],
   serviceTypes: serviceTypes,
+  nextSlotDay: nextSlotDay ?? today,
 );
 
 void main() {
@@ -134,6 +141,54 @@ void main() {
     });
   });
 
+  group('nextSlotDayAfter', () {
+    test('is today before 10:00 local', () {
+      expect(
+        nextSlotDayAfter(DateTime(2026, 3, 15, 9, 59, 59)),
+        toEpochDay(DateTime.utc(2026, 3, 15)),
+      );
+    });
+
+    test('is tomorrow from 10:00 sharp', () {
+      expect(nextSlotDayAfter(DateTime(2026, 3, 15, 10)), today + 1);
+      expect(nextSlotDayAfter(DateTime(2026, 3, 15, 23, 59)), today + 1);
+    });
+
+    test('moves across the year end', () {
+      expect(
+        nextSlotDayAfter(DateTime(2026, 12, 31, 12)),
+        toEpochDay(DateTime.utc(2027)),
+      );
+    });
+  });
+
+  group('PlannedReminderNotification.slots', () {
+    test('a daily one is one slot with the reminder id', () {
+      expect(pandaOil(overdueByKm: 0, firstDay: today).slots, [
+        (notificationId: notificationIdFor('r1'), day: today),
+      ]);
+    });
+
+    test('one-shots are the first day and the 6 following, each with its '
+        'own id', () {
+      final first = toEpochDay(futureDue);
+      expect(
+        pandaOil(
+          dueDate: futureDue,
+          firstDay: first,
+          repeatsDaily: false,
+        ).slots,
+        [
+          for (var offset = 0; offset < 7; offset++)
+            (
+              notificationId: notificationIdFor('r1#$offset'),
+              day: first + offset,
+            ),
+        ],
+      );
+    });
+  });
+
   group('planReminderNotifications', () {
     test('plans a km-overdue reminder from today with the km over', () {
       expect(plan([reminder(every: 4000)]), [
@@ -147,6 +202,7 @@ void main() {
           serviceTypeName: 'Tagliando',
           overdueByKm: 1000,
           firstDay: today,
+          repeatsDaily: true,
         ),
       ]);
     });
@@ -175,10 +231,57 @@ void main() {
       ]);
     });
 
-    test('plans a future time threshold from its due day', () {
+    test('plans a future time threshold as one-shots from its due day', () {
       expect(plan([reminder(interval: everyTwoYears)]), [
-        pandaOil(dueDate: futureDue, firstDay: toEpochDay(futureDue)),
+        pandaOil(
+          dueDate: futureDue,
+          firstDay: toEpochDay(futureDue),
+          repeatsDaily: false,
+        ),
       ]);
+    });
+
+    test('after 10:00 an overdue reminder repeats from tomorrow', () {
+      expect(plan([reminder(every: 4000)], nextSlotDay: today + 1), [
+        pandaOil(overdueByKm: 1000, firstDay: today + 1),
+      ]);
+    });
+
+    test('with km overdue and time due on the next slot day, says both', () {
+      // Due 16 March 2026, the day after today: overdue at tomorrow's slot.
+      final days = today + 1 - toEpochDay(DateTime.utc(2025, 3));
+      final interval = ReminderInterval(value: days, unit: IntervalUnit.days);
+
+      expect(
+        plan([
+          reminder(every: 4000, interval: interval),
+        ], nextSlotDay: today + 1),
+        [
+          pandaOil(
+            overdueByKm: 1000,
+            dueDate: fromEpochDay(today + 1),
+            firstDay: today + 1,
+          ),
+        ],
+      );
+    });
+
+    test('a time threshold due tomorrow repeats daily only from a slot '
+        'that is the next one', () {
+      final days = today + 1 - toEpochDay(DateTime.utc(2025, 3));
+      final interval = ReminderInterval(value: days, unit: IntervalUnit.days);
+      final dueTomorrow = fromEpochDay(today + 1);
+
+      expect(plan([reminder(interval: interval)]), [
+        pandaOil(
+          dueDate: dueTomorrow,
+          firstDay: today + 1,
+          repeatsDaily: false,
+        ),
+      ], reason: 'before 10:00 the next slot is today, so one-shots');
+      expect(plan([reminder(interval: interval)], nextSlotDay: today + 1), [
+        pandaOil(dueDate: dueTomorrow, firstDay: today + 1),
+      ], reason: 'after 10:00 the next slot is tomorrow, the due day');
     });
 
     test('with both thresholds overdue, says both', () {
@@ -195,7 +298,11 @@ void main() {
 
     test('with km not overdue and time ahead, starts on the due day', () {
       expect(plan([reminder(every: 6000, interval: everyTwoYears)]), [
-        pandaOil(dueDate: futureDue, firstDay: toEpochDay(futureDue)),
+        pandaOil(
+          dueDate: futureDue,
+          firstDay: toEpochDay(futureDue),
+          repeatsDaily: false,
+        ),
       ]);
     });
 

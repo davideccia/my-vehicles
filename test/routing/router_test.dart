@@ -233,6 +233,28 @@ void main() {
       expect(_selectedChips(tester), ['Fiat Panda']);
     });
 
+    testWidgets('a tap on the vehicle already shown resets a changed '
+        'filter', (tester) async {
+      final notifications = FakeNotificationService();
+      late String panda;
+      await _pumpApp(
+        tester,
+        notifications: notifications,
+        seed: (vehicles) async => (_, panda) = await _twoVehicles(vehicles),
+      );
+      notifications.tap(Routes.serviceRemindersFor(panda));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Fiat 500'));
+      await tester.pumpAndSettle();
+      expect(_selectedChips(tester), isNot(['Fiat Panda']));
+
+      notifications.tap(Routes.serviceRemindersFor(panda));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersScreen), findsOneWidget);
+      expect(_selectedChips(tester), ['Fiat Panda']);
+    });
+
     testWidgets('a tap that is not a reminders location is ignored', (
       tester,
     ) async {

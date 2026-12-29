@@ -16,6 +16,7 @@ PlannedReminderNotification _planned({
   int? overdueByKm = 1200,
   DateTime? dueDate,
   int? firstDay,
+  bool repeatsDaily = true,
 }) => PlannedReminderNotification(
   notificationId: notificationId,
   reminderId: 'r$notificationId',
@@ -27,23 +28,19 @@ PlannedReminderNotification _planned({
   overdueByKm: overdueByKm,
   dueDate: dueDate,
   firstDay: firstDay ?? _today,
+  repeatsDaily: repeatsDaily,
 );
 
 void main() {
   late FakeNotificationService service;
-  late DateTime now;
 
   ReminderNotificationRepositoryLocal repository() =>
       ReminderNotificationRepositoryLocal(
         service: service,
         payloadFor: Routes.serviceRemindersFor,
-        clock: () => now,
       );
 
-  setUp(() {
-    service = FakeNotificationService();
-    now = DateTime(2026, 12, 29, 9);
-  });
+  setUp(() => service = FakeNotificationService());
 
   test('isSupported follows the service', () {
     expect(repository().isSupported, isTrue);
@@ -128,43 +125,112 @@ void main() {
     });
   });
 
-  group('first slot at 10:00 local', () {
-    Future<DateTime> slot(int firstDay) async {
+  group('slots at 10:00 local', () {
+    test('a daily one repeats from 10:00 of its first day', () async {
+      okValue(await repository().apply([_planned()], locale: 'it'));
+
+      expect(service.pending.keys, [7]);
+      expect(service.pending[7]!.daily, isTrue);
+      expect(service.pending[7]!.slotLocal, DateTime(2026, 12, 29, 10));
+    });
+
+    test('a future due day gets 7 one-shots from its own 10:00 and no '
+        'daily repeat', () async {
+      final dueDay = toEpochDay(DateTime.utc(2027, 1, 30));
       okValue(
-        await repository().apply([_planned(firstDay: firstDay)], locale: 'it'),
+        await repository().apply([
+          _planned(
+            overdueByKm: null,
+            dueDate: DateTime.utc(2027, 1, 30),
+            firstDay: dueDay,
+            repeatsDaily: false,
+          ),
+        ], locale: 'it'),
       );
-      return service.pending[7]!.firstSlotLocal;
-    }
 
-    test('today when 10:00 is still ahead', () async {
-      now = DateTime(2026, 12, 29, 9, 59);
-      expect(await slot(_today), DateTime(2026, 12, 29, 10));
-    });
-
-    test('tomorrow at 10:00 sharp or later', () async {
-      now = DateTime(2026, 12, 29, 10);
-      expect(await slot(_today), DateTime(2026, 12, 30, 10));
-      now = DateTime(2026, 12, 29, 18);
-      expect(await slot(_today), DateTime(2026, 12, 30, 10));
-    });
-
-    test('moves across the month and year end', () async {
-      now = DateTime(2026, 12, 31, 12);
+      expect(service.pending.containsKey(7), isFalse);
+      expect(service.pending.values.where((n) => n.daily), isEmpty);
       expect(
-        await slot(toEpochDay(DateTime.utc(2026, 12, 31))),
-        DateTime(2027, 1, 1, 10),
+        [for (final n in service.pending.values) (id: n.id, slot: n.slotLocal)],
+        unorderedEquals([
+          (id: notificationIdFor('r7#0'), slot: DateTime(2027, 1, 30, 10)),
+          (id: notificationIdFor('r7#1'), slot: DateTime(2027, 1, 31, 10)),
+          (id: notificationIdFor('r7#2'), slot: DateTime(2027, 2, 1, 10)),
+          (id: notificationIdFor('r7#3'), slot: DateTime(2027, 2, 2, 10)),
+          (id: notificationIdFor('r7#4'), slot: DateTime(2027, 2, 3, 10)),
+          (id: notificationIdFor('r7#5'), slot: DateTime(2027, 2, 4, 10)),
+          (id: notificationIdFor('r7#6'), slot: DateTime(2027, 2, 5, 10)),
+        ]),
       );
+      expect(service.pending.values.map((n) => n.body).toSet(), {
+        'Fiat Panda AB123CD: scaduto il 30/01/2027',
+      });
     });
 
-    test('a past day moves to the next slot from now', () async {
-      now = DateTime(2026, 12, 29, 11);
-      expect(await slot(_today - 3), DateTime(2026, 12, 30, 10));
+    test('once the due day is reached, the one-shots give way to the daily '
+        'repeat', () async {
+      final repo = repository();
+      final dueDay = toEpochDay(DateTime.utc(2027, 1, 30));
+      final due = DateTime.utc(2027, 1, 30);
+      okValue(
+        await repo.apply([
+          _planned(
+            overdueByKm: null,
+            dueDate: due,
+            firstDay: dueDay,
+            repeatsDaily: false,
+          ),
+        ], locale: 'it'),
+      );
+
+      okValue(
+        await repo.apply([
+          _planned(overdueByKm: null, dueDate: due, firstDay: dueDay + 1),
+        ], locale: 'it'),
+      );
+
+      expect(service.pending.keys, [7]);
+      expect(service.pending[7]!.daily, isTrue);
+      expect(service.cancelled, hasLength(7));
     });
 
-    test('a future due day keeps its own 10:00', () async {
+    test('keeps at most maxPending, daily ones first, then one-shots by '
+        'date', () async {
+      service = FakeNotificationService(maxPending: 11);
+      final soon = _today + 3;
+      okValue(
+        await repository().apply([
+          _planned(notificationId: 1),
+          _planned(notificationId: 2),
+          _planned(
+            notificationId: 3,
+            overdueByKm: null,
+            dueDate: fromEpochDay(soon + 1),
+            firstDay: soon + 1,
+            repeatsDaily: false,
+          ),
+          _planned(
+            notificationId: 4,
+            overdueByKm: null,
+            dueDate: fromEpochDay(soon),
+            firstDay: soon,
+            repeatsDaily: false,
+          ),
+        ], locale: 'it'),
+      );
+
       expect(
-        await slot(toEpochDay(DateTime.utc(2027, 1, 15))),
-        DateTime(2027, 1, 15, 10),
+        service.pending.keys,
+        unorderedEquals([
+          1,
+          2,
+          // r4 from soon, r3 from soon + 1: the 9 earliest one-shots, up
+          // to soon + 4.
+          for (var offset = 0; offset < 5; offset++)
+            notificationIdFor('r4#$offset'),
+          for (var offset = 0; offset < 4; offset++)
+            notificationIdFor('r3#$offset'),
+        ]),
       );
     });
   });

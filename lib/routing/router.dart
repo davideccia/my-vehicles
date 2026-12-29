@@ -128,9 +128,11 @@ GoRouter buildRouter() {
                       final vehicleId =
                           state.uri.queryParameters[Routes.vehicleParameter];
                       return _withViewModel(
-                        // A new vehicle in the location (another
-                        // notification's tap) starts a new list.
-                        key: ValueKey(vehicleId),
+                        // A new vehicle in the location, or a notification
+                        // tap (a new tap number in `extra`, even on the
+                        // location already shown), starts a new list with
+                        // the vehicle's filter.
+                        key: ValueKey((vehicleId, state.extra)),
                         create: (context) => _remindersViewModel(
                           context,
                           initialVehicleFilter: vehicleId,
@@ -191,6 +193,10 @@ Future<String?> _launchLocation(
 
 /// Goes to the reminders location of each notification tapped while the
 /// app runs; other payloads are ignored.
+///
+/// Each tap passes a new tap number as `extra`, so the reminders screen
+/// starts over on the tapped vehicle even when it already shows that
+/// location with another filter chosen.
 class _NotificationTaps extends StatefulWidget {
   const _NotificationTaps({required this.child});
 
@@ -202,6 +208,7 @@ class _NotificationTaps extends StatefulWidget {
 
 class _NotificationTapsState extends State<_NotificationTaps> {
   late final StreamSubscription<String> _subscription;
+  var _tapCount = 0;
 
   @override
   void initState() {
@@ -210,7 +217,9 @@ class _NotificationTapsState extends State<_NotificationTaps> {
       payload,
     ) {
       final location = Routes.parseServiceReminders(payload);
-      if (location != null && mounted) GoRouter.of(context).go(location);
+      if (location != null && mounted) {
+        GoRouter.of(context).go(location, extra: ++_tapCount);
+      }
     });
   }
 

@@ -29,7 +29,7 @@ class AppViewModel extends ChangeNotifier {
       _lifecycle = AppLifecycleListener(
         // Permission first, so a revoked one is not rescheduled.
         onResume: () => unawaited(
-          notificationScheduler.checkPermissionOnResume().then(
+          notificationScheduler.checkPermission().then(
             (_) => notificationScheduler.refresh(),
           ),
         ),
