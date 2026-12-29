@@ -133,9 +133,9 @@ Input: the Kotlin metric inventory in `02` §5 and the reports inventory in `04`
 | 5.5–5.6 | Version + Makefile + `make release`. **Done** (`Makefile`, GNU Make 3.81; version stays `1.0.0+1`; release flow verified on a repo copy with `flutter` stubbed). | `dart-run-static-analysis` |
 | 5.7–5.8 | ~~In-place upgrade test + legacy DB guard~~ dropped by **D1**(b); the move is covered by the backup/restore end-to-end test (Step 3.17). | — |
 | 5.9 | Release smoke test. | `run` |
-| 5.10 | iOS. | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
-| 5.11 | Desktop: macOS, Windows, Linux. | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
-| 5.12 | Web (drift wasm, CORS). | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
+| 5.10 | iOS. Setup done, build/device verification pending (needs Xcode / Windows / Linux): bundle id, display name, ATS + local-network text, icons (`05` Step 5.10). | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
+| 5.11 | Desktop: macOS, Windows, Linux. Setup done, build/device verification pending (needs Xcode / Windows / Linux): ids, names, macOS network entitlement, 1280x800 windows, icons; DB location on Windows/Linux (`Documents`) still to decide (`05` Step 5.11). | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
+| 5.12 | Web (drift wasm, CORS). Setup done, browser verification pending: `sqlite3.wasm` (sqlite3 3.9.4) + `drift_worker.js` (drift 2.36.0) in `web/`, brand manifest/icons, CORS and HTTPS caveats documented; `flutter build web` and `--wasm` succeed; persistence across reloads and backup from a browser still to check. | `run`, `flutter-build-responsive-layout`, `ui-ux-pro-max` |
 
 At the end of each phase: `code-review` of the phase's commits on `main`; for cleanup passes: `simplify`.
 

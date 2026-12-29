@@ -44,8 +44,8 @@ class AppDatabase extends _$AppDatabase {
 
   static QueryExecutor _openDefault() => driftDatabase(
     name: 'myvehicles',
-    // TODO(web): ship sqlite3.wasm and drift_worker.js in web/
-    // (docs/05-platform-build.md); these are read only on the web.
+    // Web only: both files sit in web/ and must match the locked sqlite3 and
+    // drift versions (docs/05-platform-build.md, Step 5.12).
     web: DriftWebOptions(
       sqlite3Wasm: Uri.parse('sqlite3.wasm'),
       driftWorker: Uri.parse('drift_worker.js'),

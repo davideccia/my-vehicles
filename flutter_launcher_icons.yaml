@@ -1,0 +1,26 @@
+# App icons for iOS, macOS and Windows (docs/05-platform-build.md Steps 5.10-5.11).
+# Android keeps the hand-copied brand kit resources (Step 5.4); web is handled in Step 5.12.
+#
+# flutter_launcher_icons can't be a dev_dependency (its cli_util pin conflicts
+# with flutter_svg), so run it as a global tool from the repo root:
+#   dart pub global activate flutter_launcher_icons
+#   dart pub global run flutter_launcher_icons -f flutter_launcher_icons.yaml
+flutter_launcher_icons:
+  image_path: "brand/kit/web/my-vehicles-app-icon-1024.png"
+  android: false
+  ios: true
+  # iOS applies its own mask and the App Store rejects alpha: use the full-bleed
+  # square art (brand/kit/icon/app-icon-square.svg rendered at 1024 px with
+  # `qlmanage -t -s 1024`, after setting the SVG's width/height to 1024) and
+  # flatten it onto Ink.
+  image_path_ios: "brand/kit/icon/app-icon-square-1024.png"
+  remove_alpha_ios: true
+  background_color_ios: "#1E2A30"
+  web:
+    generate: false
+  windows:
+    generate: true
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "brand/kit/web/my-vehicles-app-icon-1024.png"
