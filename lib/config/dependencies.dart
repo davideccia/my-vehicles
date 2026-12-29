@@ -9,6 +9,8 @@ import '../data/repositories/backup_repository.dart';
 import '../data/repositories/backup_repository_remote.dart';
 import '../data/repositories/demo_data_repository.dart';
 import '../data/repositories/demo_data_repository_local.dart';
+import '../data/repositories/reminder_notification_repository.dart';
+import '../data/repositories/reminder_notification_repository_local.dart';
 import '../data/repositories/reports_repository.dart';
 import '../data/repositories/reports_repository_local.dart';
 import '../data/repositories/settings_repository.dart';
@@ -27,9 +29,13 @@ import '../data/services/app_info/app_info_service.dart';
 import '../data/services/backup/backup_api.dart';
 import '../data/services/database/app_database.dart';
 import '../data/services/database/backup_store.dart';
+import '../data/services/notifications/notification_service.dart';
+import '../data/services/notifications/notification_service_factory.dart';
 import '../data/services/settings/settings_service.dart';
 import '../domain/use_cases/add_refuel_use_case.dart';
 import '../domain/use_cases/add_service_use_case.dart';
+import '../domain/use_cases/reminder_notification_scheduler.dart';
+import '../routing/routes.dart';
 
 /// The app's services, repositories and use cases, to put above
 /// `MaterialApp.router` in a `MultiProvider`.
@@ -42,10 +48,17 @@ import '../domain/use_cases/add_service_use_case.dart';
 /// pass one backed by `InMemorySharedPreferencesAsync`. [httpClient]
 /// defaults to the platform `http.Client` used by the backup agent API;
 /// tests pass a `MockClient`. It is closed when the providers are disposed.
+/// [notificationService] defaults to the platform's
+/// (`createNotificationService`); tests pass a fake or a
+/// [NoopNotificationService], as the plugin is missing in tests.
+///
+/// The [ReminderNotificationScheduler] is created and started with the
+/// providers, not on first read, and stopped when they are disposed.
 List<SingleChildWidget> providersLocal({
   AppDatabase? database,
   SharedPreferencesAsync? preferences,
   http.Client? httpClient,
+  NotificationService? notificationService,
 }) => [
   Provider<AppDatabase>(
     create: (_) => database ?? AppDatabase(),
@@ -128,5 +141,27 @@ List<SingleChildWidget> providersLocal({
       refuelRepository: context.read(),
       serviceRepository: context.read(),
     ),
+  ),
+  Provider<NotificationService>(
+    create: (_) => notificationService ?? createNotificationService(),
+  ),
+  Provider<ReminderNotificationRepository>(
+    create: (context) => ReminderNotificationRepositoryLocal(
+      service: context.read<NotificationService>(),
+      remindersPath: Routes.serviceReminders,
+    ),
+  ),
+  Provider<ReminderNotificationScheduler>(
+    lazy: false,
+    create: (context) => ReminderNotificationScheduler(
+      vehicleRepository: context.read(),
+      refuelRepository: context.read(),
+      serviceRepository: context.read(),
+      serviceTypeRepository: context.read(),
+      reminderRepository: context.read(),
+      settingsRepository: context.read(),
+      notificationRepository: context.read(),
+    )..start(),
+    dispose: (_, scheduler) => scheduler.dispose(),
   ),
 ];

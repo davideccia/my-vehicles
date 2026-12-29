@@ -11,6 +11,7 @@ import 'package:my_vehicles/data/repositories/backup_repository_remote.dart';
 import 'package:my_vehicles/data/services/backup/backup_api.dart';
 import 'package:my_vehicles/data/services/database/app_database.dart';
 import 'package:my_vehicles/data/services/database/backup_store.dart';
+import 'package:my_vehicles/data/services/notifications/notification_service.dart';
 import 'package:my_vehicles/domain/models/backup_endpoint.dart';
 import 'package:my_vehicles/domain/models/backup_error.dart';
 import 'package:my_vehicles/domain/models/dashboard_stats.dart';
@@ -361,12 +362,14 @@ void main() {
             ...providersLocal(
               database: database,
               preferences: SharedPreferencesAsync(),
+              notificationService: const NoopNotificationService(),
               httpClient: realHttpClient(),
             ),
             ChangeNotifierProvider<AppViewModel>(
               create: (context) => AppViewModel(
                 settingsRepository: context.read(),
                 systemLanguageCode: 'it',
+                notificationScheduler: context.read(),
               ),
             ),
           ],

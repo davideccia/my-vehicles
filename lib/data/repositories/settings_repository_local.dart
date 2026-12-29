@@ -54,6 +54,8 @@ class SettingsRepositoryLocal implements SettingsRepository {
       ),
       backupAgentUrl: stored[SettingsService.backupAgentUrlKey] ?? '',
       backupApiKey: stored[SettingsService.backupApiKeyKey] ?? '',
+      notificationsEnabled:
+          stored[SettingsService.notificationsEnabledKey] == 'true',
     );
   });
 
@@ -90,6 +92,13 @@ class SettingsRepositoryLocal implements SettingsRepository {
     SettingsService.backupApiKeyKey,
     apiKey,
     (s) => s.copyWith(backupApiKey: apiKey),
+  );
+
+  @override
+  Future<Result<void>> setNotificationsEnabled(bool enabled) => _write(
+    SettingsService.notificationsEnabledKey,
+    '$enabled',
+    (s) => s.copyWith(notificationsEnabled: enabled),
   );
 
   /// Closes the [watch] streams.

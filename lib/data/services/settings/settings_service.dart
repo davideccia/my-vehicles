@@ -25,12 +25,17 @@ class SettingsService {
   /// The key of the backup agent API key.
   static const backupApiKeyKey = 'backup_api_key_key';
 
+  /// The key of the overdue reminder notifications switch, `true` or
+  /// `false`.
+  static const notificationsEnabledKey = 'notifications_enabled_key';
+
   /// Every settings key.
   static const keys = {
     localeKey,
     themeModeKey,
     backupAgentUrlKey,
     backupApiKeyKey,
+    notificationsEnabledKey,
   };
 
   /// The stored settings values by key; a key that was never written, or

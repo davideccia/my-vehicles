@@ -1284,4 +1284,36 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get notificationChannelName => 'Promemoria scaduti';
+
+  @override
+  String get notificationChannelDescription =>
+      'Un avviso al giorno per ogni promemoria di manutenzione scaduto';
+
+  @override
+  String notificationOverdueTitle(String serviceType) {
+    return '$serviceType scaduto';
+  }
+
+  @override
+  String notificationOverdueBody(String vehicle, String details) {
+    return '$vehicle: $details';
+  }
+
+  @override
+  String notificationOverdueKm(String km) {
+    return 'superato di $km km';
+  }
+
+  @override
+  String notificationOverdueDate(String date) {
+    return 'scaduto il $date';
+  }
+
+  @override
+  String notificationOverdueBoth(String km, String date) {
+    return '$km e $date';
+  }
 }

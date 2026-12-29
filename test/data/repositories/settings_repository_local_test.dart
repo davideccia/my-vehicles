@@ -85,6 +85,24 @@ void main() {
       expect(repo.current.backupApiKey, 'secret');
       expect((await reloaded()).backupApiKey, 'secret');
     });
+
+    test('notifications enabled, stored as true/false', () async {
+      okValue(await repo.setNotificationsEnabled(true));
+      expect(repo.current.notificationsEnabled, isTrue);
+      expect((await reloaded()).notificationsEnabled, isTrue);
+      expect(await preferences.getString('notifications_enabled_key'), 'true');
+
+      okValue(await repo.setNotificationsEnabled(false));
+      expect((await reloaded()).notificationsEnabled, isFalse);
+      expect(await preferences.getString('notifications_enabled_key'), 'false');
+    });
+  });
+
+  test('notifications are off by default and for an unknown value', () async {
+    expect(const AppSettings().notificationsEnabled, isFalse);
+    await preferences.setString('notifications_enabled_key', 'yes');
+
+    expect(okValue(await repo.load()).notificationsEnabled, isFalse);
   });
 
   test(

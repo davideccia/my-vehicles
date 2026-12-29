@@ -937,5 +937,71 @@
         "type": "int"
       }
     }
+  },
+  "notificationChannelName": "Promemoria scaduti",
+  "@notificationChannelName": {
+    "description": "Name of the Android notification channel of overdue reminders, shown in the system settings."
+  },
+  "notificationChannelDescription": "Un avviso al giorno per ogni promemoria di manutenzione scaduto",
+  "@notificationChannelDescription": {
+    "description": "Description of the Android notification channel of overdue reminders, shown in the system settings."
+  },
+  "notificationOverdueTitle": "{serviceType} scaduto",
+  "@notificationOverdueTitle": {
+    "description": "Title of the daily notification of an overdue service reminder.",
+    "placeholders": {
+      "serviceType": {
+        "type": "String",
+        "example": "Tagliando"
+      }
+    }
+  },
+  "notificationOverdueBody": "{vehicle}: {details}",
+  "@notificationOverdueBody": {
+    "description": "Body of the daily notification of an overdue service reminder: the vehicle, then which thresholds are overdue.",
+    "placeholders": {
+      "vehicle": {
+        "type": "String",
+        "example": "Fiat Panda AB123CD"
+      },
+      "details": {
+        "type": "String",
+        "example": "superato di 1.200 km"
+      }
+    }
+  },
+  "notificationOverdueKm": "superato di {km} km",
+  "@notificationOverdueKm": {
+    "description": "Overdue km part of a reminder notification body; km is already formatted.",
+    "placeholders": {
+      "km": {
+        "type": "String",
+        "example": "1.200"
+      }
+    }
+  },
+  "notificationOverdueDate": "scaduto il {date}",
+  "@notificationOverdueDate": {
+    "description": "Overdue date part of a reminder notification body; date is dd/MM/yyyy.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12/12/2026"
+      }
+    }
+  },
+  "notificationOverdueBoth": "{km} e {date}",
+  "@notificationOverdueBoth": {
+    "description": "Joins the km part and the date part of a reminder notification body when both thresholds are overdue.",
+    "placeholders": {
+      "km": {
+        "type": "String",
+        "example": "superato di 1.200 km"
+      },
+      "date": {
+        "type": "String",
+        "example": "scaduto il 12/12/2026"
+      }
+    }
   }
 }

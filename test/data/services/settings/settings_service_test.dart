@@ -21,6 +21,7 @@ void main() {
       'theme_mode_key',
       'backup_agent_url_key',
       'backup_api_key_key',
+      'notifications_enabled_key',
     });
   });
 
