@@ -4,8 +4,8 @@ import '../../utils/result.dart';
 /// The daily notifications of overdue service reminders on this device.
 ///
 /// Turns a plan of [PlannedReminderNotification]s into scheduled local
-/// notifications (text in the app language, first slot at 10:00 local
-/// time) and reports the taps on them.
+/// notifications (text in the app language, at 10:00 local time) and
+/// reports the taps on them.
 abstract interface class ReminderNotificationRepository {
   /// Whether this platform can schedule daily notifications; when `false`
   /// every other member does nothing.
@@ -27,10 +27,11 @@ abstract interface class ReminderNotificationRepository {
   /// Makes the scheduled notifications match [plan], with texts in
   /// [locale] (`it` or `en`; anything else reads as `it`).
   ///
-  /// Every planned notification is (re)scheduled daily at 10:00 local
-  /// time, from the first slot on its `firstDay` that is still ahead; the
-  /// pending ones no longer planned are cancelled. Notifications still
-  /// planned stay in the tray.
+  /// Every slot of the plan is (re)scheduled at 10:00 local time of its
+  /// day, daily or once as planned, up to the platform's limit of pending
+  /// notifications (daily ones first, then one-shots by day); the pending
+  /// ones no longer planned are cancelled. Notifications still planned
+  /// stay in the tray.
   Future<Result<void>> apply(
     List<PlannedReminderNotification> plan, {
     required String locale,

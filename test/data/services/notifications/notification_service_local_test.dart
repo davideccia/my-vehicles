@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/services/notifications/notification_service_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -35,6 +36,22 @@ void main() {
       expect(after.hour, 10);
       expect(before.toUtc().hour, 15);
       expect(after.toUtc().hour, 14);
+    });
+  });
+
+  group('maxPending', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('is 64 on iOS and macOS, 400 on Android', () {
+      final service = NotificationServiceLocal();
+      for (final (platform, max) in [
+        (TargetPlatform.iOS, 64),
+        (TargetPlatform.macOS, 64),
+        (TargetPlatform.android, 400),
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
+        expect(service.maxPending, max, reason: '$platform');
+      }
     });
   });
 }

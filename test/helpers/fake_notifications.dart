@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:my_vehicles/data/services/notifications/notification_service.dart';
 
-/// One call to [FakeNotificationService.scheduleDaily].
+/// One call to [FakeNotificationService.scheduleDaily] (`daily` `true`)
+/// or [FakeNotificationService.scheduleOnce] (`daily` `false`).
 typedef ScheduledNotification = ({
   int id,
   String title,
   String body,
   String payload,
-  DateTime firstSlotLocal,
+  DateTime slotLocal,
+  bool daily,
 });
 
 /// In-memory [NotificationService] that records what is scheduled.
@@ -16,10 +18,13 @@ typedef ScheduledNotification = ({
 /// Supported by default; [pending] holds the scheduled ids as the platform
 /// would (scheduling an id again replaces it).
 class FakeNotificationService implements NotificationService {
-  FakeNotificationService({this.isSupported = true});
+  FakeNotificationService({this.isSupported = true, this.maxPending = 400});
 
   @override
   final bool isSupported;
+
+  @override
+  final int maxPending;
 
   /// Whether the OS permission is granted ([hasPermission]).
   bool permissionGranted = false;
@@ -82,7 +87,24 @@ class FakeNotificationService implements NotificationService {
     title: title,
     body: body,
     payload: payload,
-    firstSlotLocal: firstSlotLocal,
+    slotLocal: firstSlotLocal,
+    daily: true,
+  );
+
+  @override
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    required DateTime slotLocal,
+  }) async => pending[id] = (
+    id: id,
+    title: title,
+    body: body,
+    payload: payload,
+    slotLocal: slotLocal,
+    daily: false,
   );
 
   @override

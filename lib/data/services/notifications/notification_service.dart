@@ -10,6 +10,11 @@ abstract interface class NotificationService {
   /// permission is granted and no tap is ever reported.
   bool get isSupported;
 
+  /// The most notifications the platform keeps scheduled at once: 64 on
+  /// iOS and macOS, a margin under Android's alarm limit there, 0 when
+  /// unsupported.
+  int get maxPending;
+
   /// Prepares the service; call it before any other member except
   /// [isSupported].
   ///
@@ -33,8 +38,11 @@ abstract interface class NotificationService {
   Future<Set<int>> pendingIds();
 
   /// Schedules notification [id] daily at the wall-clock time of
-  /// [firstSlotLocal], first on that day, in the device's time zone.
+  /// [firstSlotLocal], in the device's time zone.
   ///
+  /// The platforms keep only the time of day of [firstSlotLocal]: the
+  /// first fire is the next such time from now, whatever its date, so
+  /// pass the next slot (use [scheduleOnce] for a later day).
   /// [firstSlotLocal] is read as local wall-clock fields (its time zone
   /// flag is ignored). Scheduling an [id] again replaces it. A tap reports
   /// [payload] on [taps], or through [launchPayload] when it launches the
@@ -45,6 +53,19 @@ abstract interface class NotificationService {
     required String body,
     required String payload,
     required DateTime firstSlotLocal,
+  });
+
+  /// Schedules notification [id] once, at the wall-clock date and time of
+  /// [slotLocal] in the device's time zone.
+  ///
+  /// [slotLocal] is read as local wall-clock fields, like
+  /// [scheduleDaily]'s; replacing, taps and payload work the same way.
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    required DateTime slotLocal,
   });
 
   /// Cancels notification [id], scheduled or shown.
@@ -68,6 +89,9 @@ class const NoopNotificationService() implements NotificationService {
   bool get isSupported => false;
 
   @override
+  int get maxPending => 0;
+
+  @override
   Future<void> initialize({
     required String channelName,
     required String channelDescription,
@@ -89,6 +113,15 @@ class const NoopNotificationService() implements NotificationService {
     required String body,
     required String payload,
     required DateTime firstSlotLocal,
+  }) async {}
+
+  @override
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    required DateTime slotLocal,
   }) async {}
 
   @override

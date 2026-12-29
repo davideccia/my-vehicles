@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -57,6 +59,14 @@ class NotificationServiceLocal implements NotificationService {
   @override
   bool get isSupported => true;
 
+  /// 64 on iOS and macOS (the system keeps only the 64 soonest), 400 on
+  /// Android (under its limit of 500 alarms per app).
+  @override
+  int get maxPending => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS || TargetPlatform.macOS => 64,
+    _ => 400,
+  };
+
   @override
   Future<void> initialize({
     required String channelName,
@@ -103,7 +113,11 @@ class NotificationServiceLocal implements NotificationService {
       final zone = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(zone.identifier));
     } on tz.LocationNotFoundException catch (error) {
-      debugPrint('Unknown device time zone, keeping ${tz.local.name}: $error');
+      developer.log(
+        'Unknown device time zone, keeping ${tz.local.name}',
+        name: 'NotificationServiceLocal',
+        error: error,
+      );
     }
   }
 
@@ -173,13 +187,46 @@ class NotificationServiceLocal implements NotificationService {
     required String body,
     required String payload,
     required DateTime firstSlotLocal,
+  }) => _schedule(
+    id: id,
+    title: title,
+    body: body,
+    payload: payload,
+    slotLocal: firstSlotLocal,
+    // Android moves the date to the next matching time from now; iOS and
+    // macOS keep only the time of day.
+    matchDateTimeComponents: DateTimeComponents.time,
+  );
+
+  @override
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    required DateTime slotLocal,
+  }) => _schedule(
+    id: id,
+    title: title,
+    body: body,
+    payload: payload,
+    slotLocal: slotLocal,
+  );
+
+  Future<void> _schedule({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    required DateTime slotLocal,
+    DateTimeComponents? matchDateTimeComponents,
   }) => _plugin.zonedSchedule(
     id: id,
     title: title,
     body: body,
     payload: payload,
-    scheduledDate: zonedWallClock(firstSlotLocal, tz.local),
-    matchDateTimeComponents: DateTimeComponents.time,
+    scheduledDate: zonedWallClock(slotLocal, tz.local),
+    matchDateTimeComponents: matchDateTimeComponents,
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(

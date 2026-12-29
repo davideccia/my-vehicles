@@ -55,6 +55,14 @@ void main() {
         payload: 'p',
         firstSlotLocal: DateTime(2026, 12, 29, 10),
       );
+      await service.scheduleOnce(
+        id: 2,
+        title: 't',
+        body: 'b',
+        payload: 'p',
+        slotLocal: DateTime(2027, 1, 5, 10),
+      );
+      expect(service.maxPending, 0);
       expect(await service.requestPermission(), isFalse);
       expect(await service.hasPermission(), isFalse);
       expect(await service.pendingIds(), isEmpty);

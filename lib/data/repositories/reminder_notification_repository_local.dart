@@ -18,19 +18,14 @@ class ReminderNotificationRepositoryLocal
   ///
   /// `payloadFor` builds a notification's payload, the route location of
   /// the reminders screen filtered on the reminder's vehicle, from the
-  /// vehicle id. [clock] reads the local time, `DateTime.now` when omitted.
+  /// vehicle id.
   ReminderNotificationRepositoryLocal({
     required this._service,
     required this._payloadFor,
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
-
-  /// The local hour of every notification slot.
-  static const slotHour = 10;
+  });
 
   final NotificationService _service;
   final String Function(String vehicleId) _payloadFor;
-  final DateTime Function() _clock;
 
   @override
   bool get isSupported => _service.isSupported;
@@ -59,18 +54,31 @@ class ReminderNotificationRepositoryLocal
     final language = _language(locale);
     final l10n = lookupAppLocalizations(Locale(language));
     final formatters = Formatters(language);
-    final now = _clock();
     final pending = await _service.pendingIds();
     final planned = <int>{};
-    for (final notification in plan) {
-      planned.add(notification.notificationId);
-      await _service.scheduleDaily(
-        id: notification.notificationId,
-        title: l10n.notificationOverdueTitle(notification.serviceTypeName),
-        body: _body(notification, l10n, formatters),
-        payload: _payloadFor(notification.vehicleId),
-        firstSlotLocal: _firstSlot(notification.firstDay, now),
-      );
+    for (final (:notification, :slot) in _capped(plan, _service.maxPending)) {
+      planned.add(slot.notificationId);
+      final title = l10n.notificationOverdueTitle(notification.serviceTypeName);
+      final body = _body(notification, l10n, formatters);
+      final payload = _payloadFor(notification.vehicleId);
+      final slotLocal = _slotLocal(slot.day);
+      if (notification.repeatsDaily) {
+        await _service.scheduleDaily(
+          id: slot.notificationId,
+          title: title,
+          body: body,
+          payload: payload,
+          firstSlotLocal: slotLocal,
+        );
+      } else {
+        await _service.scheduleOnce(
+          id: slot.notificationId,
+          title: title,
+          body: body,
+          payload: payload,
+          slotLocal: slotLocal,
+        );
+      }
     }
     for (final id in pending.difference(planned)) {
       await _service.cancel(id);
@@ -127,14 +135,44 @@ class ReminderNotificationRepositoryLocal
     return l10n.notificationOverdueBody(vehicle, details);
   }
 
-  /// The first [slotHour] local slot on epoch day [firstDay] or later that
-  /// is strictly after [now].
-  static DateTime _firstSlot(int firstDay, DateTime now) {
-    final day = fromEpochDay(firstDay);
-    var slot = DateTime(day.year, day.month, day.day, slotHour);
-    while (!slot.isAfter(now)) {
-      slot = DateTime(slot.year, slot.month, slot.day + 1, slotHour);
-    }
-    return slot;
+  /// The slots of [plan] to schedule, at most [max]: the daily repeats
+  /// first, then the one-shots by day (plan order within a day).
+  static List<
+    ({
+      PlannedReminderNotification notification,
+      ({int notificationId, int day}) slot,
+    })
+  >
+  _capped(List<PlannedReminderNotification> plan, int max) {
+    final daily = [
+      for (final notification in plan)
+        if (notification.repeatsDaily)
+          for (final slot in notification.slots)
+            (notification: notification, slot: slot),
+    ];
+    // List.sort is not stable: index each one-shot to keep plan order.
+    final oneShots =
+        [
+          for (final (index, notification) in plan.indexed)
+            if (!notification.repeatsDaily)
+              for (final slot in notification.slots)
+                (index: index, notification: notification, slot: slot),
+        ]..sort(
+          (a, b) => switch (a.slot.day.compareTo(b.slot.day)) {
+            0 => a.index.compareTo(b.index),
+            final byDay => byDay,
+          },
+        );
+    return [
+      ...daily,
+      for (final (:notification, :slot, index: _) in oneShots)
+        (notification: notification, slot: slot),
+    ].take(max).toList();
+  }
+
+  /// The [notificationSlotHour] local slot of epoch day [day].
+  static DateTime _slotLocal(int day) {
+    final date = fromEpochDay(day);
+    return DateTime(date.year, date.month, date.day, notificationSlotHour);
   }
 }

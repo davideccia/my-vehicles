@@ -1,10 +1,10 @@
-/// Which overdue service reminders get a daily local notification, and
-/// from which day.
+/// Which overdue service reminders get a local notification at 10:00, and
+/// on which days.
 ///
 /// [planReminderNotifications] turns the reminders into a list of
 /// [PlannedReminderNotification]s; the data layer formats and schedules
-/// them. Each one is identified on the device by [notificationIdFor] of
-/// its reminder.
+/// their [PlannedReminderNotification.slots], each identified on the
+/// device by a [notificationIdFor] id.
 library;
 
 import 'dart:convert';
@@ -39,14 +39,34 @@ int notificationIdFor(String reminderId) {
   return hash & _mask31;
 }
 
-/// The daily notification of one overdue reminder: what it says and the
-/// day it first fires.
+/// The local hour of every notification slot, 10:00.
+const int notificationSlotHour = 10;
+
+/// How many one-shot notifications a time threshold due on a later day
+/// gets: its due day and the 6 following days.
+const int oneShotDays = 7;
+
+/// The epoch day of the first [notificationSlotHour] slot strictly after
+/// [now], read as local wall-clock time: today before 10:00, else
+/// tomorrow.
+int nextSlotDayAfter(DateTime now) =>
+    toEpochDay(now) + (now.hour < notificationSlotHour ? 0 : 1);
+
+/// The notification of one overdue reminder: what it says and the days it
+/// fires on.
 ///
-/// The text is fixed for as long as the notification repeats, so it holds
-/// no day counters: [overdueByKm] and [dueDate] say which thresholds are
-/// overdue (at least one is set).
+/// A daily repeat can only start on the next 10:00 slot (the platforms
+/// keep the time of day and drop the date), so a reminder overdue at the
+/// next slot repeats daily from it ([repeatsDaily]), while a time threshold
+/// due on a later day gets [oneShotDays] one-shot notifications from its
+/// due day. The next plan after the due day turns those into a daily one.
+///
+/// The text is the same on every slot, so it holds no day counters:
+/// [overdueByKm] and [dueDate] say which thresholds are overdue (at least
+/// one is set).
 class const PlannedReminderNotification({
-  /// The id on the device, [notificationIdFor] of [reminderId].
+  /// The id on the device of the daily notification, [notificationIdFor]
+  /// of [reminderId].
   required final int notificationId,
 
   /// The id of the reminder.
@@ -75,13 +95,29 @@ class const PlannedReminderNotification({
   /// set when that threshold is overdue on [firstDay].
   final DateTime? dueDate,
 
-  /// The epoch day of the first daily slot: the day of the plan when the
-  /// reminder is already overdue, else the time threshold's due day.
-  ///
-  /// The scheduler moves it to the next day when that day's slot has
-  /// already passed.
+  /// The epoch day of the first slot: the next slot's day when the
+  /// reminder is overdue then, else the time threshold's due day.
   required final int firstDay,
+
+  /// Whether the notification repeats daily from [firstDay], the next
+  /// slot's day; when `false` it fires once on each of the [oneShotDays]
+  /// days from [firstDay].
+  required final bool repeatsDaily,
 }) {
+  /// The notifications to schedule, in day order: one daily repeat with
+  /// [notificationId], or the one-shots on [firstDay] and the following
+  /// days, the one `offset` days after [firstDay] with id
+  /// [notificationIdFor] of `'$reminderId#$offset'`.
+  List<({int notificationId, int day})> get slots => repeatsDaily
+      ? [(notificationId: notificationId, day: firstDay)]
+      : [
+          for (var offset = 0; offset < oneShotDays; offset++)
+            (
+              notificationId: notificationIdFor('$reminderId#$offset'),
+              day: firstDay + offset,
+            ),
+        ];
+
   @override
   bool operator ==(Object other) =>
       other is PlannedReminderNotification &&
@@ -94,7 +130,8 @@ class const PlannedReminderNotification({
       other.serviceTypeName == serviceTypeName &&
       other.overdueByKm == overdueByKm &&
       other.dueDate == dueDate &&
-      other.firstDay == firstDay;
+      other.firstDay == firstDay &&
+      other.repeatsDaily == repeatsDaily;
 
   @override
   int get hashCode => Object.hash(
@@ -108,6 +145,7 @@ class const PlannedReminderNotification({
     overdueByKm,
     dueDate,
     firstDay,
+    repeatsDaily,
   );
 
   @override
@@ -116,16 +154,21 @@ class const PlannedReminderNotification({
       'reminderId: $reminderId, vehicleId: $vehicleId, '
       'vehicleBrand: $vehicleBrand, vehicleModel: $vehicleModel, '
       'vehiclePlate: $vehiclePlate, serviceTypeName: $serviceTypeName, '
-      'overdueByKm: $overdueByKm, dueDate: $dueDate, firstDay: $firstDay)';
+      'overdueByKm: $overdueByKm, dueDate: $dueDate, firstDay: $firstDay, '
+      'repeatsDaily: $repeatsDaily)';
 }
 
-/// Plans the notifications of [reminders] on the day of [tracker].
+/// Plans the notifications of [reminders] on the day of [tracker], whose
+/// next 10:00 slot is on [nextSlotDay] (see [nextSlotDayAfter]: the
+/// tracker's day or the day after).
 ///
-/// A reminder gets one entry when it is overdue now (from today) or when
-/// its time threshold falls due later (from its due day); a km-only
-/// reminder not yet overdue gets none, as km only change through the app
-/// and the plan is recomputed then. Reminders whose vehicle is not in
-/// [vehicles] or whose service type is not in [serviceTypes] are skipped.
+/// A reminder gets one entry when it is overdue now or when its time
+/// threshold falls due later. It repeats daily from [nextSlotDay] when it
+/// is overdue at that slot (km overdue now, or time due by that day), else
+/// it gets one-shots from its due day; a km-only reminder not yet overdue
+/// gets none, as km only change through the app and the plan is
+/// recomputed then. Reminders whose vehicle is not in [vehicles] or whose
+/// service type is not in [serviceTypes] are skipped.
 ///
 /// The entries are sorted by [PlannedReminderNotification.firstDay], then
 /// plate, then service type name.
@@ -134,6 +177,7 @@ List<PlannedReminderNotification> planReminderNotifications({
   required Iterable<VehicleServiceReminder> reminders,
   required Iterable<Vehicle> vehicles,
   required Iterable<VehicleServiceType> serviceTypes,
+  required int nextSlotDay,
 }) {
   final vehiclesById = {for (final v in vehicles) v.id: v};
   final typesById = {for (final t in serviceTypes) t.id: t};
@@ -145,9 +189,12 @@ List<PlannedReminderNotification> planReminderNotifications({
 
     final ReminderProgress(:km, :time) = tracker.progressFor(reminder);
     final dueDay = time == null ? null : toEpochDay(time.dueDate);
-    final firstDay = (km?.isOverdue ?? false) || (time?.isOverdue ?? false)
-        ? tracker.today
-        : dueDay;
+    final firstDay = switch (dueDay) {
+      _ when km?.isOverdue ?? false => nextSlotDay,
+      final dueDay? when dueDay <= nextSlotDay => nextSlotDay,
+      final dueDay? => dueDay,
+      null => null,
+    };
     if (firstDay == null) continue;
 
     planned.add(
@@ -162,6 +209,7 @@ List<PlannedReminderNotification> planReminderNotifications({
         overdueByKm: km != null && km.isOverdue ? km.overdueByKm : null,
         dueDate: dueDay != null && dueDay <= firstDay ? time!.dueDate : null,
         firstDay: firstDay,
+        repeatsDaily: firstDay == nextSlotDay,
       ),
     );
   }

@@ -16,9 +16,15 @@ Branch: `feat/reminder-notifications`. Read `AGENTS.md` first; every rule there 
   DateTimeComponents.time`) until the reminder is no longer overdue (the app reschedules
   and cancels it when a service is recorded, the reminder is edited or deleted).
 - **First fire = the next 10:00 slot, never immediately**: for a reminder already overdue
-  (km or time) the first slot is today 10:00 if it is still ahead, else tomorrow 10:00.
-  For a time threshold not yet reached, the first slot is 10:00 of its due day.
-  A reminder with both thresholds fires from whichever comes first.
+  (km or time) at the next slot (today 10:00 if still ahead, else tomorrow 10:00) the daily
+  repeat starts there. A daily repeat cannot start on a later date (Android moves it to the
+  next matching time, iOS/macOS keep only the time), so a time threshold due on a later day
+  gets **7 one-shot notifications** at 10:00 of its due day and the 6 following days (ids
+  `notificationIdFor('<reminderId>#<offset>')`); the next re-plan after the due day replaces
+  them with the daily one. A reminder with both thresholds fires from whichever comes first.
+  iOS/macOS keep at most 64 pending requests (Android capped at 400): daily ones first, then
+  one-shots by date. The permission is also checked once at start (Android restarts the app
+  when it is revoked).
 - **Text has no day counters** (a repeating notification's text is fixed):
   - title: `‹service type name› scaduto` / `‹service type name› overdue`
   - body: `‹Brand Model› ‹PLATE›: ` + `superato di 1.200 km` and/or `scaduto il 12/12/2026`

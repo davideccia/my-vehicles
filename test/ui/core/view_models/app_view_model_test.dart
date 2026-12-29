@@ -14,7 +14,7 @@ class _FakeScheduler implements ReminderNotificationScheduler {
   void refresh() => refreshes++;
 
   @override
-  Future<void> checkPermissionOnResume() async => permissionChecks++;
+  Future<void> checkPermission() async => permissionChecks++;
 
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

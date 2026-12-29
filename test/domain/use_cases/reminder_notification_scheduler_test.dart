@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/repositories/reminder_notification_repository_local.dart';
 import 'package:my_vehicles/data/repositories/vehicle_service_reminder_repository_local.dart';
 import 'package:my_vehicles/data/repositories/vehicle_service_type_repository_local.dart';
-import 'package:my_vehicles/domain/epoch_day.dart';
 import 'package:my_vehicles/domain/models/app_settings.dart';
 import 'package:my_vehicles/domain/models/vehicle_service_reminder.dart';
 import 'package:my_vehicles/domain/models/vehicle_service_type.dart';
@@ -24,8 +23,8 @@ void main() {
   late FakeSettingsRepository settings;
   late String vehicleId;
   late String oilId;
-  // 29 December 2026, 09:00 local.
-  late int today;
+  // 29 December 2026, 09:00 local, unless a test moves it.
+  late DateTime now;
 
   ReminderNotificationScheduler build() {
     final scheduler = ReminderNotificationScheduler(
@@ -38,9 +37,8 @@ void main() {
       notificationRepository: ReminderNotificationRepositoryLocal(
         service: service,
         payloadFor: Routes.serviceRemindersFor,
-        clock: () => DateTime(2026, 12, 29, 9),
       ),
-      today: () => today,
+      clock: () => now,
       debounce: Duration.zero,
     );
     addTearDown(scheduler.dispose);
@@ -75,7 +73,7 @@ void main() {
     settings = FakeSettingsRepository(
       const AppSettings(locale: 'it', notificationsEnabled: true),
     );
-    today = toEpochDay(DateTime.utc(2026, 12, 29));
+    now = DateTime(2026, 12, 29, 9);
     vehicleId = okValue(await fixture.vehicles.add(testVehicle())).id;
     oilId = okValue(
       await types.add(
@@ -100,7 +98,37 @@ void main() {
     final notification = service.pending[notificationIdFor(reminderId)]!;
     expect(notification.title, 'Olio scaduto');
     expect(notification.body, 'Fiat 500 AA000AA: superato di 2.000 km');
-    expect(notification.firstSlotLocal, DateTime(2026, 12, 29, 10));
+    expect(notification.slotLocal, DateTime(2026, 12, 29, 10));
+    expect(notification.daily, isTrue);
+  });
+
+  test('after 10:00, a km-overdue reminder whose time threshold falls due '
+      'tomorrow says both from tomorrow', () async {
+    // Every 10,000 km or monthly, created 30 November 2026: due 30 December.
+    final reminderId = okValue(
+      await reminders.add(
+        VehicleServiceReminder(
+          id: '',
+          vehicleId: vehicleId,
+          vehicleServiceTypeId: oilId,
+          every: 10000,
+          interval: const ReminderInterval(value: 1, unit: IntervalUnit.months),
+          createdAt: DateTime.utc(2026, 11, 30),
+        ),
+      ),
+    ).id;
+    await drive();
+    now = DateTime(2026, 12, 29, 10, 30);
+    build().start();
+    await pumpEventQueue();
+
+    final notification = service.pending[notificationIdFor(reminderId)]!;
+    expect(
+      notification.body,
+      'Fiat 500 AA000AA: superato di 2.000 km e scaduto il 30/12/2026',
+    );
+    expect(notification.slotLocal, DateTime(2026, 12, 30, 10));
+    expect(notification.daily, isTrue);
   });
 
   test('follows the data: a new service cancels the notification', () async {
@@ -212,7 +240,21 @@ void main() {
     });
   });
 
-  group('checkPermissionOnResume', () {
+  test('a permission revoked while the app was not running turns '
+      'notifications off at start, before scheduling', () async {
+    await addKmReminder();
+    await drive();
+    service.permissionGranted = false;
+
+    build().start();
+    await pumpEventQueue();
+
+    expect(settings.current.notificationsEnabled, isFalse);
+    expect(service.pending, isEmpty);
+    expect(service.initializations, isEmpty, reason: 'nothing scheduled');
+  });
+
+  group('checkPermission', () {
     test('a revoked permission turns notifications off', () async {
       await addKmReminder();
       await drive();
@@ -221,7 +263,7 @@ void main() {
       expect(service.pending, isNotEmpty);
 
       service.permissionGranted = false;
-      await scheduler.checkPermissionOnResume();
+      await scheduler.checkPermission();
       await pumpEventQueue();
 
       expect(settings.current.notificationsEnabled, isFalse);
@@ -232,7 +274,7 @@ void main() {
       final scheduler = build()..start();
       await pumpEventQueue();
 
-      await scheduler.checkPermissionOnResume();
+      await scheduler.checkPermission();
 
       expect(settings.writes, isEmpty);
       expect(settings.current.notificationsEnabled, isTrue);
@@ -254,26 +296,30 @@ void main() {
     ).id;
     final scheduler = build()..start();
     await pumpEventQueue();
-    expect(
-      service.pending[notificationIdFor(reminderId)]!.body,
-      'Fiat 500 AA000AA: scaduto il 01/01/2027',
-    );
     expect(service.initializations, hasLength(1));
     expect(
-      service.pending[notificationIdFor(reminderId)]!.firstSlotLocal,
-      DateTime(2027, 1, 1, 10),
+      service.pending.values.where((n) => n.daily),
+      isEmpty,
+      reason: 'a daily repeat cannot start on a later day',
     );
+    expect([for (final n in service.pending.values) n.slotLocal]..sort(), [
+      for (var day = 1; day <= 7; day++) DateTime(2027, 1, day, 10),
+    ], reason: 'one-shots from the due day');
+    expect(service.pending.values.map((n) => n.body).toSet(), {
+      'Fiat 500 AA000AA: scaduto il 01/01/2027',
+    });
 
-    today = toEpochDay(DateTime.utc(2027, 1, 2));
+    now = DateTime(2027, 1, 2, 9);
     scheduler.refresh();
     await pumpEventQueue();
 
     expect(service.initializations, hasLength(2));
-    expect(
-      service.pending[notificationIdFor(reminderId)]!.firstSlotLocal,
-      DateTime(2027, 1, 2, 10),
-      reason: 'overdue on the new day, so from its next slot',
-    );
+    expect(service.pending.keys, [
+      notificationIdFor(reminderId),
+    ], reason: 'overdue on the new day: the one-shots give way');
+    final daily = service.pending[notificationIdFor(reminderId)]!;
+    expect(daily.daily, isTrue);
+    expect(daily.slotLocal, DateTime(2027, 1, 2, 10));
   });
 
   test('an unsupported platform does nothing', () async {
@@ -286,7 +332,7 @@ void main() {
     expect(scheduler.isSupported, isFalse);
     expect(okValue(await scheduler.setEnabled(true)), isFalse);
     scheduler.refresh();
-    await scheduler.checkPermissionOnResume();
+    await scheduler.checkPermission();
     await pumpEventQueue();
 
     expect(service.pending, isEmpty);

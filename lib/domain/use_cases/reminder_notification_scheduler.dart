@@ -42,10 +42,12 @@ abstract interface class ReminderNotificationToggle {
 /// service odometers, last services, reminders, service types, settings)
 /// and, once each has delivered its first value, re-plans a short
 /// `debounce` after every change: with notifications on it applies
-/// [planReminderNotifications] for the current day; with them off it cancels every
-/// notification. There is no background work: the app calls [refresh] when
-/// it comes back to the foreground, which covers a new day and a new time
-/// zone.
+/// [planReminderNotifications] for the current time; with them off it
+/// cancels every notification. Before the first plan it runs
+/// [checkPermission] once, as Android restarts the app when the permission
+/// is revoked, so no resume reports it. There is no background work: the
+/// app calls [checkPermission] and [refresh] when it comes back to the
+/// foreground, which covers a new day and a new time zone.
 ///
 /// On a platform without scheduled notifications ([isSupported] `false`)
 /// every member does nothing. Failures of the notification repository are
@@ -53,8 +55,7 @@ abstract interface class ReminderNotificationToggle {
 class ReminderNotificationScheduler implements ReminderNotificationToggle {
   /// Creates the scheduler; nothing happens until [start].
   ///
-  /// [today] reads the device's local date as an epoch day,
-  /// `toEpochDay(DateTime.now())` when omitted.
+  /// [clock] reads the device's local time, `DateTime.now` when omitted.
   ReminderNotificationScheduler({
     required this._vehicleRepository,
     required this._refuelRepository,
@@ -63,11 +64,9 @@ class ReminderNotificationScheduler implements ReminderNotificationToggle {
     required this._reminderRepository,
     required this._settingsRepository,
     required this._notificationRepository,
-    int Function()? today,
+    DateTime Function()? clock,
     this._debounce = const Duration(milliseconds: 300),
-  }) : _today = today ?? _localToday;
-
-  static int _localToday() => toEpochDay(DateTime.now());
+  }) : _clock = clock ?? DateTime.now;
 
   final VehicleRepository _vehicleRepository;
   final VehicleRefuelRepository _refuelRepository;
@@ -76,12 +75,15 @@ class ReminderNotificationScheduler implements ReminderNotificationToggle {
   final VehicleServiceReminderRepository _reminderRepository;
   final SettingsRepository _settingsRepository;
   final ReminderNotificationRepository _notificationRepository;
-  final int Function() _today;
+  final DateTime Function() _clock;
   final Duration _debounce;
 
   final _subscriptions = <StreamSubscription<Object?>>[];
   Timer? _timer;
   Future<void>? _running;
+
+  /// The [checkPermission] run by [start], awaited before every apply.
+  Future<void>? _startCheck;
   bool _runAgain = false;
   bool _disposed = false;
 
@@ -99,14 +101,20 @@ class ReminderNotificationScheduler implements ReminderNotificationToggle {
 
   /// Whether every notification was cancelled since notifications were
   /// last turned off, so a change while off does not cancel again.
+  ///
+  /// `false` at first, so a start with notifications off cancels once:
+  /// that also clears any left from before (e.g. a restored backup that
+  /// turned them off).
   bool _clearedWhileOff = false;
 
   @override
   bool get isSupported => _notificationRepository.isSupported;
 
-  /// Starts following the plan's inputs; call it once.
+  /// Checks the permission and starts following the plan's inputs; call
+  /// it once.
   void start() {
     if (!isSupported || _disposed || _subscriptions.isNotEmpty) return;
+    _startCheck = checkPermission();
     _listen(_vehicleRepository.watchAll(), (v) => _vehicles = v);
     _listen(
       _refuelRepository.watchMaxOdometerByVehicle(),
@@ -167,8 +175,8 @@ class ReminderNotificationScheduler implements ReminderNotificationToggle {
 
   /// Turns the notifications off, cancelling every one, when they are on
   /// but the OS permission was revoked meanwhile (e.g. from the system
-  /// settings while the app was in the background).
-  Future<void> checkPermissionOnResume() async {
+  /// settings while the app was in the background or not running).
+  Future<void> checkPermission() async {
     if (!isSupported || !_settingsRepository.current.notificationsEnabled) {
       return;
     }
@@ -226,6 +234,7 @@ class ReminderNotificationScheduler implements ReminderNotificationToggle {
   }
 
   Future<void> _apply() async {
+    await _startCheck;
     final (
       vehicles,
       maxRefuel,
@@ -254,7 +263,10 @@ class ReminderNotificationScheduler implements ReminderNotificationToggle {
       return;
     }
 
-    if (!settings.notificationsEnabled) {
+    // The settings stream may not have delivered yet what checkPermission
+    // just stored.
+    if (!settings.notificationsEnabled ||
+        !_settingsRepository.current.notificationsEnabled) {
       if (_clearedWhileOff) return;
       if (await _notificationRepository.cancelAll() case Error(:final error)) {
         _log('Could not cancel the notifications', error);
@@ -269,17 +281,19 @@ class ReminderNotificationScheduler implements ReminderNotificationToggle {
         !await _initialize(settings.locale)) {
       return;
     }
+    final now = _clock();
     final plan = planReminderNotifications(
       tracker: ReminderTracker(
         maxRefuelOdometers: maxRefuel,
         maxServiceOdometers: maxService,
         lastServices: lastServices,
         vehicles: vehicles,
-        today: _today(),
+        today: toEpochDay(now),
       ),
       reminders: reminders,
       vehicles: vehicles,
       serviceTypes: types,
+      nextSlotDay: nextSlotDayAfter(now),
     );
     final applied = await _notificationRepository.apply(
       plan,
