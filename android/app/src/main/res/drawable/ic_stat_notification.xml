@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification small icon: the brand symbol of ic_launcher_monochrome.xml,
+     white on transparent. The symbol spans 180x172 units centred at (128,128)
+     of its 256 grid; scaled to 20dp wide and centred in the 24dp icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.11111" android:scaleY="0.11111"
+        android:translateX="-2.2222" android:translateY="-2.2222">
+        <path android:fillColor="#FFFFFF" android:pathData="M78,194 L78,62 A20,20 0 0 0 38,62 L38,194 A20,20 0 0 0 78,194 Z M42.49,74.63 L112.49,160.63 A20,20 0 0 0 143.51,135.37 L73.51,49.37 A20,20 0 0 0 42.49,74.63 Z M143.51,160.63 L213.51,74.63 A20,20 0 0 0 182.49,49.37 L112.49,135.37 A20,20 0 0 0 143.51,160.63 Z M178,62 L178,194 A20,20 0 0 0 218,194 L218,62 A20,20 0 0 0 178,62 Z"/>
+    </group>
+</vector>

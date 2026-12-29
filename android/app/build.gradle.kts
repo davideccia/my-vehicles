@@ -21,10 +21,13 @@ val allowDebugSigning = project.hasProperty("allowDebugSigning")
 
 android {
     namespace = "com.davideccia.myvehicles"
-    compileSdk = maxOf(flutter.compileSdkVersion, 36)
+    // flutter_local_notifications needs compileSdk 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Required by flutter_local_notifications (scheduled notifications).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -95,4 +98,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
