@@ -40,8 +40,11 @@
 - **Self-hosted backup & restore** — sync to your own backup agent on the LAN:
   connection test with schema-version check, remote dashboard stats, full backup
   and confirmed restore with step progress.
+- **Notifications** — opt-in local notifications for overdue reminders, every day
+  at 10:00 until the service is recorded; tapping one opens that vehicle's
+  reminders (Android, iOS, macOS).
 - **Settings** — Italian (default) and English switched at runtime, system/light/
-  dark theme, demo data seeder, app version.
+  dark theme, notifications, demo data seeder, app version.
 
 ## Data compatibility
 
@@ -61,6 +64,7 @@ rows with schema version `"7"`, so it needs the backup agent ≥ 0.3.0.
 | Localization | `flutter_localizations` + `intl`, ARB files (Italian template, English) |
 | Backup | `http` against the self-hosted agent |
 | Settings | `shared_preferences` |
+| Notifications | `flutter_local_notifications` + `timezone` / `flutter_timezone` |
 | Theming | Brand palette (no dynamic colour) + stored theme mode |
 | Tests | `flutter_test` + `mocktail`, plus an architecture guard test |
 
