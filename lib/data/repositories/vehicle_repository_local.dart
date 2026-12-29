@@ -1,12 +1,12 @@
 import 'package:uuid/uuid.dart';
 
-import '../../domain/epoch_day.dart';
 import '../../domain/models/delete_vehicle_error.dart';
 import '../../domain/models/save_vehicle_error.dart';
 import '../../domain/models/vehicle.dart';
 import '../../utils/result.dart';
 import '../services/database/app_database.dart';
 import 'guarded.dart';
+import 'row_mappers.dart';
 import 'vehicle_repository.dart';
 
 /// [VehicleRepository] on the local drift database.
@@ -32,21 +32,21 @@ class VehicleRepositoryLocal implements VehicleRepository {
   @override
   Future<Result<Vehicle?>> getById(String id) => guarded(() async {
     final row = await _db.vehicleDao.getById(id);
-    return row == null ? null : _toModel(row);
+    return row == null ? null : vehicleFromRow(row);
   });
 
   @override
   Future<Result<Vehicle>> add(Vehicle vehicle) {
     final stored = vehicle.copyWith(id: _newId());
     return _save(() async {
-      await _db.vehicleDao.insert(_toRow(stored));
+      await _db.vehicleDao.insert(vehicleToRow(stored));
       return stored;
     });
   }
 
   @override
   Future<Result<void>> update(Vehicle vehicle) =>
-      _save(() => _db.vehicleDao.replace(_toRow(vehicle)));
+      _save(() => _db.vehicleDao.replace(vehicleToRow(vehicle)));
 
   @override
   Future<Result<void>> delete(String id) async {
@@ -106,35 +106,5 @@ bool _isDuplicatePlate(Object error) => error.toString().contains(
 );
 
 List<Vehicle> _toModels(List<VehicleRow> rows) => [
-  for (final row in rows) _toModel(row),
+  for (final row in rows) vehicleFromRow(row),
 ];
-
-Vehicle _toModel(VehicleRow row) => Vehicle(
-  id: row.id,
-  plateNumber: row.plateNumber,
-  brand: row.brand,
-  model: row.model,
-  year: row.year,
-  fuelType: row.fuelType,
-  fuelUnit: row.fuelUnit,
-  purchaseDate: row.purchaseDate == null
-      ? null
-      : fromEpochDay(row.purchaseDate!),
-  purchaseOdometer: row.purchaseOdometer,
-  color: row.color,
-);
-
-VehicleRow _toRow(Vehicle vehicle) => VehicleRow(
-  id: vehicle.id,
-  plateNumber: vehicle.plateNumber,
-  brand: vehicle.brand,
-  model: vehicle.model,
-  year: vehicle.year,
-  fuelType: vehicle.fuelType,
-  fuelUnit: vehicle.fuelUnit,
-  purchaseDate: vehicle.purchaseDate == null
-      ? null
-      : toEpochDay(vehicle.purchaseDate!),
-  purchaseOdometer: vehicle.purchaseOdometer,
-  color: vehicle.color,
-);

@@ -5,6 +5,7 @@ import '../../domain/models/vehicle_service_type.dart';
 import '../../utils/result.dart';
 import '../services/database/app_database.dart';
 import 'guarded.dart';
+import 'row_mappers.dart';
 import 'vehicle_service_type_repository.dart';
 
 /// [VehicleServiceTypeRepository] on the local drift database.
@@ -24,20 +25,20 @@ class VehicleServiceTypeRepositoryLocal
   @override
   Stream<List<VehicleServiceType>> watchAll() => _db.vehicleServiceTypeDao
       .watchAll()
-      .map((rows) => [for (final row in rows) _toModel(row)]);
+      .map((rows) => [for (final row in rows) serviceTypeFromRow(row)]);
 
   @override
   Future<Result<VehicleServiceType>> add(VehicleServiceType type) {
     final stored = type.copyWith(id: _newId());
     return guarded(() async {
-      await _db.vehicleServiceTypeDao.insert(_toRow(stored));
+      await _db.vehicleServiceTypeDao.insert(serviceTypeToRow(stored));
       return stored;
     });
   }
 
   @override
   Future<Result<void>> update(VehicleServiceType type) =>
-      guarded(() => _db.vehicleServiceTypeDao.replace(_toRow(type)));
+      guarded(() => _db.vehicleServiceTypeDao.replace(serviceTypeToRow(type)));
 
   @override
   Future<Result<void>> delete(String id) async {
@@ -68,9 +69,3 @@ class VehicleServiceTypeRepositoryLocal
     return null;
   }
 }
-
-VehicleServiceType _toModel(VehicleServiceTypeRow row) =>
-    VehicleServiceType(id: row.id, icon: row.icon, label: row.label);
-
-VehicleServiceTypeRow _toRow(VehicleServiceType type) =>
-    VehicleServiceTypeRow(id: type.id, icon: type.icon, label: type.label);

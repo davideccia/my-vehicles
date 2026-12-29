@@ -47,6 +47,20 @@ class VehicleRefuelDao extends DatabaseAccessor<AppDatabase>
     return query.watch();
   }
 
+  /// Every refuel, unpaged, ordered `vehicle_id, date, odometer, id`
+  /// (a null odometer first); re-emits on every change to the table.
+  ///
+  /// The reports read these rows and aggregate them in Dart
+  /// (`docs/06-reports.md` §3.1).
+  Stream<List<VehicleRefuelRow>> watchAllChronological() =>
+      (select(vehicleRefuels)..orderBy([
+            (r) => OrderingTerm.asc(r.vehicleId),
+            (r) => OrderingTerm.asc(r.date),
+            (r) => OrderingTerm.asc(r.odometer),
+            (r) => OrderingTerm.asc(r.id),
+          ]))
+          .watch();
+
   /// The number of refuels of [vehicleId].
   Future<int> countByVehicleId(String vehicleId) => customSelect(
     'SELECT COUNT(*) AS count FROM vehicle_refuels WHERE vehicle_id = ?1',

@@ -69,6 +69,20 @@ class VehicleServiceDao extends DatabaseAccessor<AppDatabase>
     return query.watch();
   }
 
+  /// Every service, unpaged, ordered `vehicle_id, date, odometer, id`
+  /// (a null odometer first); re-emits on every change to the table.
+  ///
+  /// The reports read these rows and aggregate them in Dart
+  /// (`docs/06-reports.md` §3.1).
+  Stream<List<VehicleServiceRow>> watchAllChronological() =>
+      (select(vehicleServices)..orderBy([
+            (s) => OrderingTerm.asc(s.vehicleId),
+            (s) => OrderingTerm.asc(s.date),
+            (s) => OrderingTerm.asc(s.odometer),
+            (s) => OrderingTerm.asc(s.id),
+          ]))
+          .watch();
+
   /// The number of services of [vehicleId].
   Future<int> countByVehicleId(String vehicleId) => customSelect(
     'SELECT COUNT(*) AS count FROM vehicle_services WHERE vehicle_id = ?1',

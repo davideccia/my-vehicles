@@ -6,6 +6,30 @@ import 'models/service_type_last_service.dart';
 import 'models/vehicle_max_odometer.dart';
 import 'models/vehicle_service_reminder.dart';
 
+/// How close a reminder is to its next service; the Reminders screen and
+/// the reports reminders summary share it (`docs/06-reports.md` §4.11).
+enum ReminderStatus {
+  /// Less than [dueSoonThreshold] of the interval driven.
+  ok,
+
+  /// At least [dueSoonThreshold] of the interval driven, not yet overdue
+  /// ("In scadenza").
+  dueSoon,
+
+  /// The recommended odometer has been reached.
+  overdue;
+
+  /// The share of the interval from which a reminder is due soon.
+  static const double dueSoonThreshold = 0.9;
+
+  /// The status of a reminder at [progress].
+  static ReminderStatus of(ReminderProgress progress) {
+    if (progress.isOverdue) return overdue;
+    if (progress.progress >= dueSoonThreshold) return dueSoon;
+    return ok;
+  }
+}
+
 /// The progress of one reminder: from the last service of its kind towards
 /// the recommended odometer of the next one.
 class const ReminderProgress({
@@ -48,6 +72,9 @@ class const ReminderProgress({
           : 1.0,
     );
   }
+
+  /// This reminder's status; see [ReminderStatus.of].
+  ReminderStatus get status => ReminderStatus.of(this);
 
   /// The km left before the service is due, 0 once overdue.
   int get remainingKm => isOverdue ? 0 : recommendedOdometer - currentOdometer;

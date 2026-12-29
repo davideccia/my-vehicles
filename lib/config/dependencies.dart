@@ -9,6 +9,8 @@ import '../data/repositories/backup_repository.dart';
 import '../data/repositories/backup_repository_remote.dart';
 import '../data/repositories/demo_data_repository.dart';
 import '../data/repositories/demo_data_repository_local.dart';
+import '../data/repositories/reports_repository.dart';
+import '../data/repositories/reports_repository_local.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/settings_repository_local.dart';
 import '../data/repositories/vehicle_refuel_repository.dart';
@@ -80,6 +82,10 @@ List<SingleChildWidget> providersLocal({
     create: (context) => VehicleServiceReminderRepositoryLocal(
       database: context.read<AppDatabase>(),
     ),
+  ),
+  Provider<ReportsRepository>(
+    create: (context) =>
+        ReportsRepositoryLocal(database: context.read<AppDatabase>()),
   ),
   Provider<AppInfoService>(create: (_) => const AppInfoService()),
   Provider<AppInfoRepository>(

@@ -301,4 +301,34 @@ void main() {
       await expectation;
     });
   });
+
+  group('watchAllChronological (reports)', () {
+    test('orders by vehicle, date, odometer (null first), then id', () async {
+      await insertPrerequisites();
+      await insertVehicle('v2', 'BB111BB');
+      for (final row in [
+        service(id: 'b', vehicleId: 'v2', date: 100),
+        service(id: 'z', date: 200, odometer: const Value(500)),
+        service(id: 'y', date: 200, odometer: const Value(400)),
+        service(id: 'x', date: 200, odometer: const Value(null)),
+        service(id: 'w', date: 200, odometer: const Value(400)),
+        service(id: 'a', date: 300),
+        service(id: 'c', date: 100),
+      ]) {
+        await dao.insert(row);
+      }
+      final rows = await dao.watchAllChronological().first;
+      expect(rows.map((r) => r.id), ['c', 'x', 'w', 'y', 'z', 'a', 'b']);
+    });
+
+    test('re-emits after an insert', () async {
+      await insertPrerequisites();
+      await insertVehicle('v2', 'BB111BB');
+      final emissions = dao.watchAllChronological().map((rows) => rows.length);
+      final expectation = expectLater(emissions, emitsInOrder([0, 1]));
+      await pumpEventQueue();
+      await dao.insert(service());
+      await expectation;
+    });
+  });
 }

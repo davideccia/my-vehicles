@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/config/dependencies.dart';
+import 'package:my_vehicles/data/repositories/reports_repository.dart';
 import 'package:my_vehicles/data/repositories/settings_repository.dart';
 import 'package:my_vehicles/data/repositories/vehicle_refuel_repository.dart';
 import 'package:my_vehicles/data/repositories/vehicle_repository.dart';
@@ -57,6 +58,7 @@ void main() {
       captured.read<VehicleServiceReminderRepository>(),
       isA<VehicleServiceReminderRepository>(),
     );
+    expect(captured.read<ReportsRepository>(), isA<ReportsRepository>());
     expect(captured.read<AddRefuelUseCase>(), isA<AddRefuelUseCase>());
     expect(captured.read<AddServiceUseCase>(), isA<AddServiceUseCase>());
 

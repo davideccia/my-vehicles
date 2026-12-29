@@ -23,6 +23,7 @@ Where two docs describe the same work, the step below names the one that owns it
 | D5 | Platform scope | — | **Decided:** all platforms, mobile first; Android ships first, then iOS, desktop, web (`05` §1.7). |
 | D6 | Architecture, state management, DI, routing | Step 0.1 | **Decided:** official Flutter architecture guide: MVVM with `ChangeNotifier` ViewModels + `Command`/`Result`, DI with `provider`, `go_router` ^18 (first `material_ui` release) with `StatefulShellRoute`. Details and folder layout: `AGENTS.md` § Architecture. |
 | D7 | Dynamic colour (Android 12+ wallpaper) | Step 4.3 | **Decided: brand palette always** (no dynamic colour, `dynamic_color` dropped). Other Step 4.0 choices: `07-design-system.md` §10. |
+| D8 | Chart package | Step R.2 | **Decided: `fl_chart` ^1.3.2** behind two app widgets in `lib/ui/reports/views/charts/`; its one internal `flutter/material.dart` import (`show Theme`, candlestick chart only) exposes no Material types: same harmless case as `nested`. Fallback: `CustomPainter` (`07` §11.9). |
 
 ## Phase 0 — Foundations
 
@@ -116,8 +117,8 @@ Input: the Kotlin metric inventory in `02` §5 and the reports inventory in `04`
 | Step | What | Skills |
 |---|---|---|
 | R.1 | Decide what the reports answer (questions, metrics, filters, periods) with the user; write `docs/06-reports.md` with exact formulas and edge cases. Done when the user approves the doc. **Done** (approved 2026-12-28; Reports' vehicle filter is independent from Reminders). | `grilling`, `domain-modeling` |
-| R.2 | Visual design: layout, chart types, empty/loading states; pick a chart package if needed. Prototype before building. | `ui-ux-pro-max`, `dataviz`, `prototype` |
-| R.3 | Report queries (drift) + pure domain calculations, test-first with numeric fixtures. | `tdd`, `dart-add-unit-test` |
+| R.2 | Visual design: layout, chart types, empty/loading states; pick a chart package if needed. Prototype before building. **Done** (approved 2026-12-29; `07` §11, prototype `docs/design/prototype/reports.html`, chart package per **D8**). | `ui-ux-pro-max`, `dataviz`, `prototype` |
+| R.3 | Report queries (drift) + pure domain calculations, test-first with numeric fixtures. **Done** (`lib/domain/reports/` + `buildReport`, `ReportsRepository.watchReportData()`; F1–F4 are tests). | `tdd`, `dart-add-unit-test` |
 | R.4 | `ReportsViewModel` (filters, per-section loading/empty/error). | `flutter-apply-architecture-best-practices`, `dart-use-pattern-matching`, `tdd` |
 | R.5 | Reports screen + widgets, responsive. | `ui-ux-pro-max`, `dataviz`, `flutter-build-responsive-layout`, `flutter-add-widget-test` |
 

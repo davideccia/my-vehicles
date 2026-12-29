@@ -6,30 +6,6 @@ import '../l10n/l10n.dart';
 import '../themes/dimens.dart';
 import '../themes/status_colors.dart';
 
-/// How a reminder is shown (`docs/07-design-system.md` §6.4).
-enum ReminderStatus {
-  /// Less than [dueSoonThreshold] of the interval driven.
-  ok,
-
-  /// At least [dueSoonThreshold] of the interval driven, not yet overdue
-  /// ("In scadenza", decision 5).
-  dueSoon,
-
-  /// The recommended odometer has been reached.
-  overdue;
-
-  /// The share of the interval from which a reminder is due soon. A
-  /// presentation rule only: the domain knows just "overdue".
-  static const double dueSoonThreshold = 0.9;
-
-  /// The status of a reminder at [progress].
-  static ReminderStatus of(ReminderProgress progress) {
-    if (progress.isOverdue) return overdue;
-    if (progress.progress >= dueSoonThreshold) return dueSoon;
-    return ok;
-  }
-}
-
 /// The colours of a [ReminderStatus] in the current theme: `accent` for the
 /// progress fill and the distance text, `container`/`onContainer` for the
 /// chip.

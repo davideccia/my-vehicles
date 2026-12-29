@@ -220,4 +220,34 @@ void main() {
       expect(await dao.getMaxOdometerForVehicle('v1'), 7000);
     });
   });
+
+  group('watchAllChronological (reports)', () {
+    test('orders by vehicle, date, odometer (null first), then id', () async {
+      await insertV1();
+      await insertV2();
+      for (final row in [
+        refuel(id: 'b', vehicleId: 'v2', date: 100),
+        refuel(id: 'z', date: 200, odometer: const Value(500)),
+        refuel(id: 'y', date: 200, odometer: const Value(400)),
+        refuel(id: 'x', date: 200, odometer: const Value(null)),
+        refuel(id: 'w', date: 200, odometer: const Value(400)),
+        refuel(id: 'a', date: 300),
+        refuel(id: 'c', date: 100),
+      ]) {
+        await dao.insert(row);
+      }
+      final rows = await dao.watchAllChronological().first;
+      expect(rows.map((r) => r.id), ['c', 'x', 'w', 'y', 'z', 'a', 'b']);
+    });
+
+    test('re-emits after an insert', () async {
+      await insertV1();
+      await insertV2();
+      final emissions = dao.watchAllChronological().map((rows) => rows.length);
+      final expectation = expectLater(emissions, emitsInOrder([0, 1]));
+      await pumpEventQueue();
+      await dao.insert(refuel());
+      await expectation;
+    });
+  });
 }

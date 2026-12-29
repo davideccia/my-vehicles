@@ -1,6 +1,5 @@
 import 'package:uuid/uuid.dart';
 
-import '../../domain/epoch_day.dart';
 import '../../domain/models/service_type_last_service.dart';
 import '../../domain/models/vehicle_count.dart';
 import '../../domain/models/vehicle_max_odometer.dart';
@@ -8,6 +7,7 @@ import '../../domain/models/vehicle_service.dart';
 import '../../utils/result.dart';
 import '../services/database/app_database.dart';
 import 'guarded.dart';
+import 'row_mappers.dart';
 import 'vehicle_service_repository.dart';
 
 /// [VehicleServiceRepository] on the local drift database.
@@ -29,7 +29,7 @@ class VehicleServiceRepositoryLocal implements VehicleServiceRepository {
     required int limit,
   }) => _db.vehicleServiceDao
       .watchPage(vehicleId: vehicleId, limit: limit)
-      .map((rows) => [for (final row in rows) _toModel(row)]);
+      .map((rows) => [for (final row in rows) serviceFromRow(row)]);
 
   @override
   Stream<List<VehicleCount>> watchCountByVehicle() =>
@@ -51,38 +51,16 @@ class VehicleServiceRepositoryLocal implements VehicleServiceRepository {
   Future<Result<VehicleService>> add(VehicleService service) {
     final stored = service.copyWith(id: _newId());
     return guarded(() async {
-      await _db.vehicleServiceDao.insert(_toRow(stored));
+      await _db.vehicleServiceDao.insert(serviceToRow(stored));
       return stored;
     });
   }
 
   @override
   Future<Result<void>> update(VehicleService service) =>
-      guarded(() => _db.vehicleServiceDao.replace(_toRow(service)));
+      guarded(() => _db.vehicleServiceDao.replace(serviceToRow(service)));
 
   @override
   Future<Result<void>> delete(String id) =>
       guarded(() => _db.vehicleServiceDao.deleteById(id));
 }
-
-VehicleService _toModel(VehicleServiceRow row) => VehicleService(
-  id: row.id,
-  vehicleId: row.vehicleId,
-  vehicleServiceTypeId: row.vehicleServiceTypeId,
-  date: fromEpochDay(row.date),
-  amount: row.amount,
-  place: row.place,
-  notes: row.notes,
-  odometer: row.odometer,
-);
-
-VehicleServiceRow _toRow(VehicleService service) => VehicleServiceRow(
-  id: service.id,
-  vehicleId: service.vehicleId,
-  vehicleServiceTypeId: service.vehicleServiceTypeId,
-  date: toEpochDay(service.date),
-  amount: service.amount,
-  place: service.place,
-  notes: service.notes,
-  odometer: service.odometer,
-);

@@ -177,4 +177,24 @@ void main() {
       expect(odometers.anyOverdue(const []), isFalse);
     });
   });
+
+  group('ReminderStatus', () {
+    ReminderProgress at(int current) => ReminderProgress.compute(
+      currentOdometer: current,
+      lastServiceOdometer: 0,
+      every: 10000,
+    );
+
+    test('due soon from 90% of the interval', () {
+      expect(ReminderStatus.dueSoonThreshold, 0.9);
+      expect(at(8999).status, ReminderStatus.ok);
+      expect(at(9000).status, ReminderStatus.dueSoon);
+      expect(at(9999).status, ReminderStatus.dueSoon);
+    });
+
+    test('overdue wins over due soon', () {
+      expect(at(10000).status, ReminderStatus.overdue);
+      expect(ReminderStatus.of(at(12000)), ReminderStatus.overdue);
+    });
+  });
 }
