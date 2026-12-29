@@ -48,8 +48,10 @@ void main() {
     VehicleServiceReminderRepository? reminderRepository,
     int pageSize = 20,
     bool loadAllPages = false,
+    String? initialVehicleFilter,
   }) {
     final viewModel = RemindersViewModel(
+      initialVehicleFilter: initialVehicleFilter,
       today: () => today,
       reminderRepository: reminderRepository ?? reminders,
       vehicleRepository: vehicles,
@@ -182,6 +184,30 @@ void main() {
       await pumpEventQueue();
       expect(viewModel.reminders, hasLength(2));
     });
+
+    test('starts filtered on initialVehicleFilter', () async {
+      await reminders.add(reminder(fiat));
+      await reminders.add(reminder(panda));
+      final viewModel = build(initialVehicleFilter: panda);
+      expect(viewModel.vehicleFilter, panda);
+
+      await pumpEventQueue();
+      expect(viewModel.vehicleFilter, panda);
+      expect(viewModel.reminders.map((r) => r.vehicleId), [panda]);
+    });
+
+    test(
+      'an initialVehicleFilter no vehicle has lists every vehicle',
+      () async {
+        await reminders.add(reminder(fiat));
+        await reminders.add(reminder(panda));
+        final viewModel = build(initialVehicleFilter: 'gone');
+
+        await pumpEventQueue();
+        expect(viewModel.vehicleFilter, isNull);
+        expect(viewModel.reminders, hasLength(2));
+      },
+    );
 
     test('deleting the filtered vehicle resets the filter', () async {
       await reminders.add(reminder(fiat));

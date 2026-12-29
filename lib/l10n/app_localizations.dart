@@ -615,6 +615,30 @@ abstract class AppLocalizations {
   /// **'Scuro'**
   String get themeModeDark;
 
+  /// Settings: title of the notifications section, after Tema.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche'**
+  String get settingsNotificationsSection;
+
+  /// Settings: label of the switch that turns the overdue reminder notifications on or off.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria scaduti'**
+  String get settingsNotificationsOverdue;
+
+  /// Settings: one-line explanation under the overdue reminders switch (one daily notification at 10:00 local time per overdue reminder).
+  ///
+  /// In it, this message translates to:
+  /// **'Una notifica alle 10:00 per ogni promemoria scaduto'**
+  String get settingsNotificationsOverdueHint;
+
+  /// Settings: snackbar shown when the user turns the notifications on but denies the system permission; the switch stays off.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche non consentite: attivale nelle impostazioni di sistema'**
+  String get settingsNotificationsDenied;
+
   /// No description provided for @fuelUnitLiters.
   ///
   /// In it, this message translates to:

@@ -283,6 +283,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get themeModeDark => 'Scuro';
 
   @override
+  String get settingsNotificationsSection => 'Notifiche';
+
+  @override
+  String get settingsNotificationsOverdue => 'Promemoria scaduti';
+
+  @override
+  String get settingsNotificationsOverdueHint =>
+      'Una notifica alle 10:00 per ogni promemoria scaduto';
+
+  @override
+  String get settingsNotificationsDenied =>
+      'Notifiche non consentite: attivale nelle impostazioni di sistema';
+
+  @override
   String get fuelUnitLiters => 'Litri (L)';
 
   @override

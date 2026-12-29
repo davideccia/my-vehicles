@@ -37,7 +37,7 @@ void main() {
       settingsRepository: settings,
       notificationRepository: ReminderNotificationRepositoryLocal(
         service: service,
-        remindersPath: Routes.serviceReminders,
+        payloadFor: Routes.serviceRemindersFor,
         clock: () => DateTime(2026, 12, 29, 9),
       ),
       today: () => today,

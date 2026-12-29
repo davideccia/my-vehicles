@@ -26,12 +26,17 @@ void main() {
     AppSettings settings = const AppSettings(),
     Size size = const Size(400, 1600),
     Result<AppInfo> appInfo = const Result.ok(FakeAppInfoRepository.appInfo),
+    bool notificationsSupported = true,
   }) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = size;
     addTearDown(tester.view.reset);
-    fixture = SettingsFixture(settings: settings, appInfoResult: appInfo);
+    fixture = SettingsFixture(
+      settings: settings,
+      appInfoResult: appInfo,
+      notificationsSupported: notificationsSupported,
+    );
     final viewModel = fixture.viewModel();
     addTearDown(viewModel.dispose);
     await tester.pumpWidget(
@@ -112,6 +117,136 @@ void main() {
     expect(find.text('Versione 1.0.0 (schema 6)'), findsOneWidget);
     expect(find.text('Ping non ancora eseguito'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
+  });
+
+  group('Notifiche', () {
+    const switchLabel = 'Promemoria scaduti';
+    final toggle = find.widgetWithText(SwitchListTile, switchLabel);
+    bool isOn(WidgetTester tester) =>
+        tester.widget<SwitchListTile>(toggle).value;
+
+    testWidgets('sits after Tema with the switch and its explanation', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+
+      expect(find.text('Notifiche'), findsOneWidget);
+      expect(toggle, findsOneWidget);
+      expect(
+        find.text('Una notifica alle 10:00 per ogni promemoria scaduto'),
+        findsOneWidget,
+      );
+      expect(isOn(tester), isFalse, reason: 'off by default');
+      final theme = tester.getTopLeft(find.text('Tema')).dy;
+      final notifications = tester.getTopLeft(find.text('Notifiche')).dy;
+      final backup = tester.getTopLeft(find.text('Backup')).dy;
+      expect(notifications, greaterThan(theme));
+      expect(notifications, lessThan(backup));
+    });
+
+    testWidgets('is hidden where notifications are not supported', (
+      tester,
+    ) async {
+      await pumpScreen(tester, notificationsSupported: false);
+
+      expect(find.text('Notifiche'), findsNothing);
+      expect(toggle, findsNothing);
+      expect(find.text('Tema'), findsOneWidget);
+    });
+
+    testWidgets('expanded: in the first column, after Tema', (tester) async {
+      await pumpScreen(tester, size: const Size(1000, 900));
+
+      final theme = tester.getTopLeft(find.text('Tema'));
+      final notifications = tester.getTopLeft(find.text('Notifiche'));
+      expect(notifications.dx, theme.dx);
+      expect(notifications.dy, greaterThan(theme.dy));
+      expect(toggle, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('expanded: hidden where not supported', (tester) async {
+      await pumpScreen(
+        tester,
+        size: const Size(1000, 900),
+        notificationsSupported: false,
+      );
+      expect(find.text('Notifiche'), findsNothing);
+    });
+
+    testWidgets('turning on with the permission granted turns it on', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(fixture.notifications.calls, [true]);
+      expect(isOn(tester), isTrue);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a denied permission keeps it off and points to the system '
+        'settings', (tester) async {
+      await pumpScreen(tester);
+      fixture.notifications.grantOnRequest = false;
+
+      await tester.tap(toggle);
+      await tester.pump();
+      await tester.pump();
+
+      expect(isOn(tester), isFalse);
+      expect(
+        find.text(
+          'Notifiche non consentite: attivale nelle impostazioni di sistema',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the switch is disabled while the permission is asked', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      final gate = fixture.notifications.gate = Completer<void>();
+
+      await tester.tap(toggle);
+      await tester.pump();
+      expect(tester.widget<SwitchListTile>(toggle).onChanged, isNull);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).onChanged, isNotNull);
+      expect(isOn(tester), isTrue);
+    });
+
+    testWidgets('turning off turns it off', (tester) async {
+      await pumpScreen(
+        tester,
+        settings: const AppSettings(notificationsEnabled: true),
+      );
+      expect(isOn(tester), isTrue);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(fixture.notifications.calls, [false]);
+      expect(isOn(tester), isFalse);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a failure shows the save error', (tester) async {
+      await pumpScreen(tester);
+      fixture.notifications.error = Exception('no channel');
+
+      await tester.tap(toggle);
+      await tester.pump();
+      await tester.pump();
+
+      expect(isOn(tester), isFalse);
+      expect(find.text("Impossibile salvare l'impostazione"), findsOneWidget);
+    });
   });
 
   group('URL field', () {

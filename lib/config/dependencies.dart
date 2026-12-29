@@ -148,7 +148,7 @@ List<SingleChildWidget> providersLocal({
   Provider<ReminderNotificationRepository>(
     create: (context) => ReminderNotificationRepositoryLocal(
       service: context.read<NotificationService>(),
-      remindersPath: Routes.serviceReminders,
+      payloadFor: Routes.serviceRemindersFor,
     ),
   ),
   Provider<ReminderNotificationScheduler>(

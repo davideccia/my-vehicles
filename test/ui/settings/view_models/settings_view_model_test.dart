@@ -182,6 +182,77 @@ void main() {
     });
   });
 
+  group('notifications', () {
+    test('follow the stored switch and the platform support', () async {
+      await create(settings: const AppSettings(notificationsEnabled: true));
+      expect(viewModel.notificationsSupported, isTrue);
+      expect(viewModel.notificationsEnabled, isTrue);
+
+      fixture = SettingsFixture(notificationsSupported: false);
+      final unsupported = fixture.viewModel();
+      addTearDown(unsupported.dispose);
+      expect(unsupported.notificationsSupported, isFalse);
+    });
+
+    test('turning on with the permission granted stores true', () async {
+      await create();
+
+      final result = await viewModel.setNotificationsEnabled.run(true);
+      await pumpEventQueue();
+
+      expect(result, isA<Ok<bool>>().having((r) => r.value, 'value', true));
+      expect(fixture.notifications.calls, [true]);
+      expect(viewModel.notificationsEnabled, isTrue);
+      expect(viewModel.saveFailed, isFalse);
+    });
+
+    test('turning on with the permission denied stays off', () async {
+      await create();
+      fixture.notifications.grantOnRequest = false;
+
+      final result = await viewModel.setNotificationsEnabled.run(true);
+      await pumpEventQueue();
+
+      expect(result, isA<Ok<bool>>().having((r) => r.value, 'value', false));
+      expect(fixture.settings.writes, isEmpty);
+      expect(viewModel.notificationsEnabled, isFalse);
+      expect(viewModel.saveFailed, isFalse);
+    });
+
+    test('turning off stores false', () async {
+      await create(settings: const AppSettings(notificationsEnabled: true));
+
+      await viewModel.setNotificationsEnabled.execute(false);
+      await pumpEventQueue();
+
+      expect(fixture.settings.writes, ['notifications=false']);
+      expect(viewModel.notificationsEnabled, isFalse);
+    });
+
+    test('a failure raises saveFailed and changes nothing', () async {
+      await create();
+      fixture.notifications.error = Exception('no channel');
+
+      await viewModel.setNotificationsEnabled.execute(true);
+      await pumpEventQueue();
+
+      expect(viewModel.setNotificationsEnabled.error, isTrue);
+      expect(viewModel.saveFailed, isTrue);
+      expect(viewModel.notificationsEnabled, isFalse);
+    });
+
+    test('is running while the permission is asked', () async {
+      await create();
+      final gate = fixture.notifications.gate = Completer<void>();
+
+      final run = viewModel.setNotificationsEnabled.execute(true);
+      expect(viewModel.setNotificationsEnabled.running, isTrue);
+      gate.complete();
+      await run;
+      expect(viewModel.setNotificationsEnabled.running, isFalse);
+    });
+  });
+
   group('ping', () {
     test('success shows the timestamp, then loads the stats', () async {
       await create();

@@ -33,6 +33,12 @@ mixin VehicleFilter on ChangeNotifier {
     onVehicleFilterChanged(vehicleId);
   }
 
+  /// Starts with [vehicleId] selected, without [onVehicleFilterChanged]:
+  /// for a constructor, before the list subscribes. An id no vehicle has
+  /// is dropped by the first [updateVehicles].
+  @protected
+  void initVehicleFilter(String? vehicleId) => _vehicleFilter = vehicleId;
+
   /// Reloads the list for [vehicleId] (all when `null`).
   @protected
   void onVehicleFilterChanged(String? vehicleId);

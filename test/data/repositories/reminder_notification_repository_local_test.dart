@@ -36,7 +36,7 @@ void main() {
   ReminderNotificationRepositoryLocal repository() =>
       ReminderNotificationRepositoryLocal(
         service: service,
-        remindersPath: Routes.serviceReminders,
+        payloadFor: Routes.serviceRemindersFor,
         clock: () => now,
       );
 

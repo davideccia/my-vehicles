@@ -282,6 +282,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeModeDark => 'Dark';
 
   @override
+  String get settingsNotificationsSection => 'Notifications';
+
+  @override
+  String get settingsNotificationsOverdue => 'Overdue reminders';
+
+  @override
+  String get settingsNotificationsOverdueHint =>
+      'A notification at 10:00 for each overdue reminder';
+
+  @override
+  String get settingsNotificationsDenied =>
+      'Notifications not allowed: turn them on in the system settings';
+
+  @override
   String get fuelUnitLiters => 'Liters (L)';
 
   @override
