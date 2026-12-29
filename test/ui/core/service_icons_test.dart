@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_vehicles/ui/core/service_icons.dart';
 
-/// The keys of the Kotlin app's `IconRegistry.kt`, in its order.
-const _kotlinKeys = [
+/// The stored icon keys, in picker order: stored data depends on them.
+const _storedKeys = [
   'build', 'handyman', 'engineering', 'tire_repair', 'local_car_wash', //
   'local_gas_station', 'battery_full', 'electric_bolt', 'ac_unit',
   'directions_car', 'schedule', 'settings', 'check_circle', 'warning',
@@ -28,8 +28,8 @@ void main() {
       expect(serviceIconKeys.toSet(), hasLength(62));
     });
 
-    test('keeps the Kotlin key order', () {
-      expect(serviceIconKeys, _kotlinKeys);
+    test('keeps the stored key order', () {
+      expect(serviceIconKeys, _storedKeys);
     });
 
     test('starts with the default key build', () {

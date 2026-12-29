@@ -1,4 +1,4 @@
-// Port of the Kotlin VehicleServiceReminderDaoTest plus new checks.
+// Guards VehicleServiceReminderDao: CRUD, cadences and paging.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/services/database/app_database.dart';
@@ -26,7 +26,8 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     dao = db.vehicleServiceReminderDao;
-    // Prerequisites of the Kotlin test (no foreign keys enforce them).
+    // A vehicle and a service type to reference (no foreign keys enforce
+    // them).
     await db.vehicleDao.insert(
       const VehicleRow(
         id: 'v1',
@@ -50,11 +51,11 @@ void main() {
 
   tearDown(() => db.close());
 
-  // Kotlin loads one refresh page of size 10 with no vehicle filter.
+  // One page of size 10 with no vehicle filter.
   Future<List<VehicleServiceReminderRow>> loadPage() =>
       dao.watchPage(limit: 10).first;
 
-  group('VehicleServiceReminderDao (Kotlin port)', () {
+  group('VehicleServiceReminderDao CRUD', () {
     test('create inserts a reminder', () async {
       await dao.insert(_reminder());
 

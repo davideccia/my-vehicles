@@ -105,7 +105,7 @@ class const ServiceFormErrors({
 /// Validates the service form.
 ///
 /// Vehicle, service type, amount and odometer are required; the amount
-/// must be greater than zero (a D4 deviation). Place and notes are saved
+/// must be greater than zero. Place and notes are saved
 /// trimmed, blank as null. The odometer-too-low rule needs the database
 /// and is checked on save, not here.
 final class ServiceFormValidator

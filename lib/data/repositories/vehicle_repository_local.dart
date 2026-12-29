@@ -65,8 +65,8 @@ class VehicleRepositoryLocal implements VehicleRepository {
     };
   }
 
-  /// The first record kind still referencing vehicle [id], in the Kotlin
-  /// check order, or `null` when it can be deleted.
+  /// The first record kind still referencing vehicle [id] (refuels, then
+  /// services, then reminders), or `null` when it can be deleted.
   Future<DeleteVehicleError?> _deleteBlocker(String id) async {
     if (await _db.vehicleRefuelDao.countByVehicleId(id) > 0) {
       return const VehicleHasRefuelsError();

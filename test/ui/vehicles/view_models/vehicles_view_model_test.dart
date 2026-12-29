@@ -161,17 +161,14 @@ void main() {
       },
     );
 
-    test(
-      'current odometer ignores the purchase odometer, as in Kotlin',
-      () async {
-        final id = await addVehicle();
-        final viewModel = newViewModel();
-        await pumpEventQueue();
+    test('current odometer ignores the purchase odometer', () async {
+      final id = await addVehicle();
+      final viewModel = newViewModel();
+      await pumpEventQueue();
 
-        expect(viewModel.currentOdometerOf(id), isNull);
-        expect(viewModel.refuelCountOf(id), 0);
-      },
-    );
+      expect(viewModel.currentOdometerOf(id), isNull);
+      expect(viewModel.refuelCountOf(id), 0);
+    });
 
     test('stats follow new records live and notify', () async {
       final id = await addVehicle();

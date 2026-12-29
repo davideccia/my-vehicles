@@ -26,7 +26,7 @@
 /// ## Saving and save errors
 ///
 /// Without `onSubmit` a valid submit closes the form with the built entity
-/// and the caller saves it (the Kotlin flow). With `onSubmit` the form stays
+/// and the caller saves it. With `onSubmit` the form stays
 /// open while the caller saves; on `Ok` it closes with the entity, on
 /// `Error` it stays open and exposes the exception as
 /// [AdaptiveFormStateMixin.submitError] until the next edit. The form maps

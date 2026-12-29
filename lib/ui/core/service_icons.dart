@@ -15,9 +15,8 @@ const String defaultServiceIconKey = 'build';
 /// Every icon a service type can have, keyed by the snake_case name stored
 /// in `vehicle_service_types.icon` (and in backups), in picker order.
 ///
-/// Same keys and order as the Kotlin app's `IconRegistry.kt`: the first
-/// entry is the default, and the order is the icon picker's grid order.
-/// Never rename or remove a key: stored data refers to it.
+/// The first entry is the default, and the order is the icon picker's grid
+/// order. Never rename, remove or reorder a key: stored data refers to it.
 const Map<String, IconData> serviceIcons = {
   // Original 14 icons, kept first for backward compatibility.
   'build': Symbols.build_rounded,

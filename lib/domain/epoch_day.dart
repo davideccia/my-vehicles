@@ -2,7 +2,7 @@
 ///
 /// This is how the database and the backup JSON store every date
 /// (`vehicles.purchase_date`, `vehicle_refuels.date`,
-/// `vehicle_services.date`), as Kotlin's `LocalDate.toEpochDay()` does.
+/// `vehicle_services.date`): days since 1970-01-01.
 /// Only the calendar date counts: no time of day, no timezone.
 library;
 

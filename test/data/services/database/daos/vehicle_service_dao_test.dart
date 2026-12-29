@@ -1,4 +1,5 @@
-// Port of the Kotlin VehicleServiceDaoTest plus new checks.
+// Guards VehicleServiceDao: CRUD, paging, counts, max odometer, the last service
+// per vehicle and type, and the reports query.
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,7 +72,7 @@ void main() {
   Future<List<VehicleServiceRow>> loadPage({String? vehicleId}) =>
       dao.watchPage(vehicleId: vehicleId, limit: 10).first;
 
-  group('ported from VehicleServiceDaoTest', () {
+  group('CRUD', () {
     test('insert adds a service', () async {
       await insertPrerequisites();
       await dao.insert(service());

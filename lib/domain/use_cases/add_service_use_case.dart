@@ -10,8 +10,7 @@ import 'max_odometer.dart';
 /// Adds a service unless its odometer is below the vehicle's highest known
 /// reading (purchase, refuels and services together).
 ///
-/// Only adding is guarded: edits and deletes go straight to the repository,
-/// as in the Kotlin app.
+/// Only adding is guarded: edits and deletes go straight to the repository.
 class AddServiceUseCase {
   /// Creates the use case over the three repositories the guard reads.
   AddServiceUseCase({

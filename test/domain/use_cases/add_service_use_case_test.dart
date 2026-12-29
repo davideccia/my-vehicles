@@ -1,4 +1,4 @@
-// Port of the Kotlin VehicleServiceViewModelOdometerTest.
+// Guards the odometer check applied when a service is added.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:my_vehicles/data/repositories/vehicle_service_repository.dart';

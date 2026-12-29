@@ -1,4 +1,4 @@
-// Port of the Kotlin VehicleServiceTypeDaoTest plus new checks.
+// Guards VehicleServiceTypeDao: CRUD and ordering.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/services/database/app_database.dart';
@@ -21,7 +21,7 @@ void main() {
 
   tearDown(() => db.close());
 
-  group('VehicleServiceTypeDao (Kotlin port)', () {
+  group('VehicleServiceTypeDao CRUD', () {
     test('create inserts a service type', () async {
       await dao.insert(_serviceType());
 

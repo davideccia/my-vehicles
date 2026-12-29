@@ -71,7 +71,7 @@ Future<void> _tapSubmit(WidgetTester tester, String label) async {
 }
 
 void main() {
-  group('port of Kotlin VehicleFormDialogTest', () {
+  group('vehicle form', () {
     testWidgets('add mode shows the add title', (tester) async {
       await _open(tester);
       expect(find.text('Add vehicle'), findsOneWidget);

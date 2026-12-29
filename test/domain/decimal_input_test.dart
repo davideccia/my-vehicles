@@ -4,8 +4,8 @@ import 'package:my_vehicles/domain/decimal_input.dart';
 
 void main() {
   group('formatDecimal', () {
-    // Regression from the Kotlin app: with an it-IT default locale,
-    // "%.2f" emitted "12,34", which the parser then rejected.
+    // Regression guard: with an it-IT default locale, a locale-aware
+    // format would emit "12,34", which the parser then rejects.
     test('round-trips under a comma-decimal locale', () {
       final previous = Intl.defaultLocale;
       Intl.defaultLocale = 'it';
@@ -44,12 +44,12 @@ void main() {
       expect(parseDecimal('abc'), isNull);
     });
 
-    // Kotlin quirk kept: the comma becomes a second dot.
+    // The comma becomes a second dot, so grouped input is invalid.
     test('rejects grouped input', () {
       expect(parseDecimal('1,234.5'), isNull);
     });
 
-    // Kotlin quirk kept: no sign validation at this level.
+    // No sign validation at this level: the form validators reject negatives.
     test('accepts negatives', () {
       expect(parseDecimal('-5'), -5);
     });
@@ -58,7 +58,6 @@ void main() {
       expect(parseDecimal('1e3'), 1000);
     });
 
-    // Deliberate deviation from Kotlin's toDoubleOrNull.
     test('rejects non-finite values', () {
       expect(parseDecimal('NaN'), isNull);
       expect(parseDecimal('Infinity'), isNull);

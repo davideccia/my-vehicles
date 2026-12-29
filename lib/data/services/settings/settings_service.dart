@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Stateless wrapper over [SharedPreferencesAsync]; the
 /// `SettingsRepository` maps the values to `AppSettings`. Every value is a
-/// String, under the key names of the Kotlin app's DataStore.
+/// String. The key names are part of the stored data and must not change.
 class SettingsService {
   /// Creates the service on [preferences], a default
   /// [SharedPreferencesAsync] when omitted.

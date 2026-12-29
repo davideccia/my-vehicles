@@ -1,4 +1,4 @@
-// Guards the v7 layout: the v6 layout of the Kotlin app plus the time-based
+// Guards the v7 layout: the original v6 layout plus the time-based
 // columns of `vehicle_service_reminders`. Table and column names are the keys
 // of the backup JSON, so any drift change that renames, retypes or drops one
 // must fail here.

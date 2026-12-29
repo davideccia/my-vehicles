@@ -60,7 +60,7 @@ Future<void> seedDatabase(AppDatabase db, {DateTime? now, Random? random}) {
   final today = now ?? DateTime.now();
   final rng = random ?? Random();
   const uuid = Uuid();
-  // Like Kotlin's minusMonths(n).withDayOfMonth(day); day <= 12 never
+  // The given day of the month [months] months back; day <= 12 never
   // overflows, and DateTime.utc normalises month 0 or -1 to the year before.
   int monthsAgo(int months, int day) =>
       toEpochDay(DateTime.utc(today.year, today.month - months, day));

@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// It is a hidden gesture, not a control: it adds no semantics, so screen
 /// readers do not announce [child] as an unnamed button. The count lives as
-/// long as this widget's state (no timeout between taps, as in the Kotlin
-/// app).
+/// long as this widget's state (no timeout between taps).
 class SecretTapDetector extends StatefulWidget {
   const SecretTapDetector({
     super.key,

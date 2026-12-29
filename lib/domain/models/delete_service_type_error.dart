@@ -1,10 +1,8 @@
 /// Why a service type cannot be deleted.
 ///
-/// A deliberate deviation from the Kotlin app, which deletes service types
-/// unconditionally and leaves orphaned records. The database
-/// has no foreign keys, so these guards are the only thing keeping services
-/// and reminders from pointing at a missing type. They are checked in
-/// declaration order and the first that applies is reported:
+/// The database has no foreign keys, so these guards are the only thing
+/// keeping services and reminders from pointing at a missing type. They are
+/// checked in declaration order and the first that applies is reported:
 ///
 /// ```dart
 /// final message = switch (error) {

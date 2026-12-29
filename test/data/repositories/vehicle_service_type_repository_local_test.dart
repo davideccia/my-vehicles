@@ -1,5 +1,5 @@
-// Port of the Kotlin VehicleServiceTypeRepositoryTest, plus the delete guard
-// that deliberately deviates from the Kotlin app.
+// Guards VehicleServiceTypeRepositoryLocal: CRUD and the delete guard that
+// keeps service types in use from being deleted.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_vehicles/data/repositories/vehicle_service_type_repository_local.dart';
@@ -23,7 +23,7 @@ void main() {
 
   tearDown(() => db.close());
 
-  group('VehicleServiceTypeRepository (Kotlin port)', () {
+  group('VehicleServiceTypeRepository CRUD', () {
     test('create inserts a service type', () async {
       okValue(await repo.add(_type));
 
@@ -71,7 +71,7 @@ void main() {
     );
   });
 
-  group('Deviation: delete is guarded (Kotlin deletes unconditionally)', () {
+  group('delete is guarded while the type is in use', () {
     late VehicleServiceType type;
 
     Future<void> addService() => db.vehicleServiceDao.insert(
@@ -102,28 +102,28 @@ void main() {
 
     setUp(() async => type = okValue(await repo.add(_type)));
 
-    test('Deviation: a type used by a service is not deleted', () async {
+    test('a type used by a service is not deleted', () async {
       await addService();
 
       expect(await deleteError(), isA<ServiceTypeHasServicesError>());
       expect(await repo.watchAll().first, [type]);
     });
 
-    test('Deviation: a type used by a reminder is not deleted', () async {
+    test('a type used by a reminder is not deleted', () async {
       await addReminder();
 
       expect(await deleteError(), isA<ServiceTypeHasServiceRemindersError>());
       expect(await repo.watchAll().first, [type]);
     });
 
-    test('Deviation: services are reported before reminders', () async {
+    test('services are reported before reminders', () async {
       await addService();
       await addReminder();
 
       expect(await deleteError(), isA<ServiceTypeHasServicesError>());
     });
 
-    test('Deviation: records of other types do not block', () async {
+    test('records of other types do not block', () async {
       final other = okValue(await repo.add(_type.copyWith(label: 'Gomme')));
       await addService();
       await addReminder();

@@ -1,5 +1,5 @@
-// Port of the Kotlin VehicleRepositoryTest, plus the delete guard and
-// duplicate-plate mapping and the row <-> model mapping.
+// Guards VehicleRepositoryLocal: CRUD, the delete guard, the duplicate-plate
+// mapping and the row <-> model mapping.
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/isolate.dart';
 import 'package:drift/native.dart';
@@ -39,7 +39,7 @@ void main() {
 
   tearDown(() => db.close());
 
-  group('VehicleRepository (Kotlin port)', () {
+  group('VehicleRepository CRUD', () {
     test('create inserts a vehicle', () async {
       okValue(await repo.add(_vehicle()));
 

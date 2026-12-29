@@ -100,7 +100,7 @@ class TableDownload {
   const TableDownload(this.rows);
 
   /// Reads the rows under `data`; a missing or null `data` is an empty
-  /// table (as the Kotlin app reads it).
+  /// table.
   factory TableDownload.fromJson(Map<String, Object?> json) =>
       switch (json['data']) {
         null => const TableDownload([]),

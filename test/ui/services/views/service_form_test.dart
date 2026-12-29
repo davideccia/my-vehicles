@@ -114,7 +114,7 @@ Future<void> _choose(WidgetTester tester, String current, String next) async {
 }
 
 void main() {
-  group('port of Kotlin VehicleServiceFormDialogTest', () {
+  group('service form', () {
     testWidgets('add mode shows the add title', (tester) async {
       await _open(tester);
       expect(find.text('Add service'), findsOneWidget);
