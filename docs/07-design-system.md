@@ -6,7 +6,7 @@ Inputs: the approved brand kit in `brand/` (direction B "M-tornante", `brand/pal
 
 Prototype: [`docs/design/prototype/index.html`](design/prototype/index.html) (open it in a browser; offline, uses the tokens below as CSS custom properties; screenshots of every frame in light and dark in `docs/design/prototype/screens/`). If a browser blocks the local fonts on `file://`, serve the folder: `python3 -m http.server -d docs/design/prototype` and open `http://localhost:8000`; `?theme=dark` starts in dark.
 
-Contents: 1 Principles · 2 Colour · 3 Typography · 4 Spacing, shape, elevation, motion · 5 Icons · 6 Components · 7 Navigation and adaptive layout · 8 Brand in the app · 9 Flutter implementation notes · 10 Open questions
+Contents: 1 Principles · 2 Colour · 3 Typography · 4 Spacing, shape, elevation, motion · 5 Icons · 6 Components · 7 Navigation and adaptive layout · 8 Brand in the app · 9 Flutter implementation notes · 10 Decisions · 11 Reports (Step R.2, approved 2026-12-29)
 
 ---
 
@@ -452,3 +452,248 @@ In-app SVGs need `flutter_svg` (portable, check it is `material_ui`-safe when ad
 12. **Tank slider**: 5% steps; stored values stay integers 0–100.
 13. **Purchase date**: `dd/MM/yyyy` like every other date.
 14. **Navigation labels**: short nav-only ARB strings for the bar (e.g. "Interventi", "Opzioni"); screen titles keep the long strings.
+
+---
+
+## 11. Reports (roadmap Step R.2) — approved 2026-12-29
+
+Status: **approved by the user (2026-12-29)** with the prototype `docs/design/prototype/reports.html`; the choices in §11.10 were all decided as recommended. Behaviour, formulas and states come from [`docs/06-reports.md`](06-reports.md) (approved); this section only decides how they look. Everything in §1–§10 applies; the additions are listed here.
+
+Prototype: [`docs/design/prototype/reports.html`](design/prototype/reports.html) (linked from `index.html`; same tokens and base CSS; serve the folder as in the header of this doc if the fonts don't load on `file://`). It holds 12 compact frames (360dp) and 2 expanded frames (1180dp) in light and dark: default fleet view, single vehicle, tooltip, "Stimato", "–" + reason, period without data, period sheet, custom range picker, all-time yearly bars, loading, error, no vehicles. Its demo data is generated in the page from refuel/service records with the §3–§4 rules of `06`, so totals, rows and charts agree for every filter combination.
+
+### 11.1 Screen structure
+
+- **App bar**: `SliverAppBar.medium` "Report" (§6.1), no actions.
+- **Filter block** (scrolls with the content, not pinned):
+  1. **Period selector** first (the filter readers reach for first): a full-width outlined button 56dp high, radius 12 (looks like the dropdown fields of §6.6), leading `date_range`, two lines: preset name (`bodyLarge`) and the resolved range `01/01/2026 – 28/12/2026` (`bodySmall onSurfaceVariant`, `tnum`), trailing `expand_more`. For All time the second line is the effective range (first record → today), "Nessun dato" when there is none.
+  2. **Vehicle chips** (§6.8): "Tutti i veicoli" + one chip per vehicle, single selection; the selected chip is scrolled into view.
+- **Period picker**: compact → modal bottom sheet (radius 28 top, drag handle, title "Periodo"); medium+ → `MenuAnchor` under the button. Rows (56dp): check slot · preset name + its resolved range (All time: "Dal primo record a oggi"); order: Questo mese, Ultimi 12 mesi, Da inizio anno, Anno scorso, Tutto il periodo; a divider; "Intervallo personalizzato…" (`calendar_month`) → `showDateRangePicker` (`firstDate` = earliest record or 2000, `lastDate` = today + 1 year, `helpText` "Seleziona intervallo"). The picker's own header uses the framework's localized date format; the period button and every report figure use `dd/MM/yyyy`.
+- **Sections** are outlined static cards (§6.2 card look without ripple), each with a header row: 20dp icon `onSurfaceVariant` + title `titleMedium` (heading semantics) + optional trailing 40dp icon buttons (table toggle, help). Sections are grouped under `titleSmall` group headings in `primary` (like the Settings section titles, §6.11).
+
+### 11.2 Section order and grouping
+
+| Group | Section (`06` §) | Icon | Content |
+|---|---|---|---|
+| **Spese** | Spesa (4.1) | `payments` | Hero total (the one `displaySmall` figure of the screen), thin segmented bar fuel/services, two legend rows (swatch · name · count · amount · share). Fleet: "Per veicolo" rows, each a stacked horizontal bar on a shared scale + "Carburante € · Manutenzioni €" |
+| | Andamento della spesa (4.2) | `bar_chart` | Stacked column chart fuel + services per bucket; legend above; table toggle |
+| | Costo per km (4.4) | `euro` | Two stat tiles: "Solo carburante" / "Carburante + manutenzioni" (`€0,112/km`). Single: "Su 11.237 km percorsi nel periodo". Fleet: excluded-vehicles footnote + rows sorted by running €/km |
+| | Spese più alte (4.10) | `receipt_long` | Three rows (label · value · date · vehicle · place / type); a missing record shows "–" + "Nessun record nel periodo" |
+| **Carburante e km** | Km percorsi (4.3) | `route` | Key figure km + `km/mese`; single: "Da 74.909 km (17/12/2025) a 86.146 km (23/12/2026)"; fleet: meter-list rows (one bar per vehicle, shared scale) |
+| | Rifornimenti (4.7) | `repeat` | Single: 2×2 tiles (Rifornimenti, Intervallo medio, Litri totali, Per rifornimento L + €). Fleet: tiles count + spesa media, Σ litres, rows per vehicle |
+| | Consumo (4.5) | `local_gas_station` | Key figure **km/L**, then L/100 km smaller and muted; method line "Da pieno a pieno · 17 tratti" or the **Stimato** chip + "15 coppie di rifornimenti"; single vehicle: line chart km/L per bucket + dashed period-average line; fleet: rows only + "Seleziona un veicolo per vedere l'andamento". Help button (`info`) opens the explanation dialog |
+| | Prezzo del carburante (4.6) | `sell` | One row per fuel group (name · "Da €1,640 a €1,808 · 26 rifornimenti" · average `€1,724/L`); line chart avg €/L per bucket, one line per group |
+| **Manutenzione** | Promemoria (4.11) | `event_repeat` | Status chips (overdue `errorContainer` + `error` icon, due soon `warningContainer` + `schedule`, or ok "Tutti in regola"), "su N"; "Prossimo": type tile · type · vehicle · "Mancano 1.460 km" in the status colour; text button "Vedi promemoria ›" → Reminders route (its filter untouched) |
+| | Spesa per tipo (4.8) | `category` | Ranked meter list: type · share % · amount, bar under it (services colour), largest first |
+| | Ultima manutenzione per tipo (4.9) | `history` | Rows: type icon · type · `date · km` · trailing "41 giorni fa" / "1.082 km fa"; fleet: sub-headed by vehicle (ColorDot + name) |
+
+Why this order: money first (what people open reports for), then driving/fuel, then the current-state maintenance sections that ignore the period (4.9, 4.11), so the period-scoped sections sit together under the filter. The reminders summary is placed in the last group (open choice C3).
+
+### 11.3 Adaptive layout
+
+| Class | Layout |
+|---|---|
+| Compact < 600 | One column, margin 16, card gap 12; filter block as in §11.1 |
+| Medium 600–839 | One column, max 640 centred (as the list screens, §7) |
+| Expanded 840–1199 | Filters in one row (period button min 300dp, then the chips, wrapping); content max 1200, a 2-column grid (gap 16, `align: start`); sections fill it in pairs in the §11.2 order: [Spesa · Andamento] [Costo per km · Spese più alte] [Km · Rifornimenti] [Consumo · Prezzo] [Promemoria — full width] [Spesa per tipo · Ultima manutenzione]. Group headings span both columns. "Spese più alte" shows its three records as tiles in a row when it is full width |
+| Large ≥ 1200 | As expanded, gutters 32 |
+
+Implementation: `LayoutBuilder` on the content width; below 840 a `SliverList`, from 840 a two-column layout built per group (`Row` of two `Expanded` columns, or `SliverGrid` with `mainAxisExtent: null` via a custom two-column `Wrap`), never a fixed-height grid (chart cards and row cards have different heights).
+
+### 11.4 Charts: types, colours, marks
+
+Chart forms (dataviz "job → form"):
+
+| Data | Form | Why |
+|---|---|---|
+| Spend per bucket, fuel vs services (4.2) | **Stacked columns** | part-to-whole changing over time on one axis; empty buckets show nothing (value 0, not a gap) |
+| Fuel vs services of the whole period (4.1) | **Thin segmented bar** (8dp, no text) + legend rows with the figures | one whole split in two, figures beside it (not a pie/donut) |
+| Per-vehicle totals, km per vehicle, spend per type | **Horizontal bars** on a shared scale (meter list) | compare magnitudes across named rows |
+| km/L per bucket (4.5, single vehicle) | **Line** with dots, gaps where a bucket has no sample, dashed reference line = period value | trend; a gap is "no data", never 0 |
+| Avg €/L per bucket per fuel group (4.6) | **Line** per group | trend; ≤ 2 groups today (Benzina, Diesel) |
+
+No dual axes, no pies, no area fills, no 3D, no gradients.
+
+**Series colours — `ChartColors` `ThemeExtension`** (with `lerp`), validated with the dataviz palette validator against the card surface (`surfaceContainerLow`) in both modes: lightness band, chroma floor, CVD ΔE (protan/deutan) 18.8 light / 20.1 dark, normal-vision ΔE 26.0 / 24.8, contrast ≥ 3:1 (light 4.58 / 3.53 on `surface`, dark 6.00 / 5.93):
+
+| Field | Light | Dark | Used for |
+|---|---|---|---|
+| `series1` | `#2F6FA8` | `#5D9BD6` | **Carburante** (spend), any single-series chart or bar about fuel or distance (consumption line, km bars), the first fuel group (Benzina) |
+| `series2` | `#C4622D` | `#E07A45` | **Manutenzioni** (spend, spend-by-type bars), the second fuel group (Diesel) |
+| `grid` | `outlineVariant` | `outlineVariant` | gridlines, 1dp solid |
+| `axis` | `outline` | `outline` | baseline, 1dp |
+| `reference` | `onSurfaceVariant` | `onSurfaceVariant` | period-average line, 1.5dp, dash 6/4 |
+
+- Two hues only, on purpose: no chart has more than two series. Colour follows the entity, never the rank: Benzina is always `series1`, Diesel always `series2` (`FuelType` declaration order), even when only one group is present. A third hue (a future third fuel type) must be validated first (`--pairs all`).
+- **Amber is never a series colour** (§1: amber is "go" only); **status colours** are never series colours (they mean OK/due/overdue); **vehicle colours** (§2.6) are never fills or lines (white/yellow vanish on cream): per-vehicle rows carry the ColorDot only.
+- Text never wears a series colour: labels, ticks, values and legends use `onSurface` / `onSurfaceVariant`; identity comes from a 12dp rounded swatch (bars) or a 16×3 line key (lines) beside the text.
+
+**Marks** (dataviz specs): columns ≤ 24dp wide (62% of the slot), 4dp rounded top on the topmost segment, square at the baseline, **2dp gap** in the card colour between stacked segments; lines 2dp round join/cap; dots radius 4 with a 2dp ring in the card colour (6 when selected); horizontal bars 8dp, square at the start, 4dp round end. Plot height 196dp incl. a 30dp x-axis band (never clipped); y-axis: 3–4 "nice" ticks (`€0 €200 €400 €600`; zero-based for spend, data-fitted for km/L and €/L), labels `labelMedium onSurfaceVariant tnum`, right-aligned in a 52dp gutter. x-axis: `gen feb mar …` (monthly) or `2021 …` (yearly); labels thinned so they are ≥ 30dp apart; when a monthly range crosses years the year is printed under the first bucket and under each January.
+
+**Buckets**: monthly ≤ 24 months else yearly (`06` §2.3). A chart with **fewer than 2 buckets is not drawn** (one bar is not a chart): the card shows the figures and the note "Andamento disponibile con un periodo di almeno 2 mesi" (open choice C2).
+
+### 11.5 Chart interaction
+
+- **Tap (touch) / hover (pointer) / focus (keyboard)** on a bucket selects it: the hit target is the **whole bucket slot** (full plot height plus axis band, never just the painted mark). Columns: a `surfaceContainerHighest` band (radius 4) behind the slot, other columns at 45% opacity. Lines: a 1dp vertical crosshair, the dot grows to radius 6.
+- **Tooltip** (one per chart, for every series at that bucket): `surfaceContainerHigh`, radius 8, elevation 2 (same family as menus), padding 8/12, anchored above the plot and clamped inside the card. Title = full bucket label (`ottobre 2026`, `labelMedium onSurfaceVariant`); rows = key (swatch or line key) · series name (`onSurfaceVariant`) · value (`labelLarge` 600 `tnum`, value leads); stacked columns add a "Totale" row. A gap shows "–".
+- Tap the same bucket again, tap outside, scroll or `Esc` dismisses. Changing a filter clears the selection.
+- **Tooltips never gate**: every value is also in the **table view**. The table toggle (`table_rows` ↔ `bar_chart`, tooltip "Mostra tabella" / "Mostra grafico") swaps the chart for a `Table`: first column bucket (`marzo 2026`), one column per series, right-aligned `tnum`, footer row with the period value (Totale for spend, "Periodo" for consumption). Session-only state, per chart.
+- In fl_chart terms: `BarTouchData`/`LineTouchData` with `handleBuiltInTouches: false`, selection kept in the widget state, the tooltip drawn as our own overlay widget (fl_chart's built-in tooltip box can't follow the card tokens and `Semantics`); keyboard: the chart is wrapped in a `Focus` with ←/→ moving the selection.
+
+### 11.6 Numbers and labels
+
+- Formats exactly as `06` §3.5 through `context.formatters`: `€6.819,92`, `€0,112/km`, `€1,724/L`, `15,38 km/L`, `6,5 L/100 km`, `11.237 km`, `922 km/mese`, `14,2 giorni`, `50%`, dates `dd/MM/yyyy`. Thousands are grouped also with 4 digits (`€1.712,40`, `4.920 km`): the domain formatter must not use ICU's "minimum grouping digits = 2" rule of `it`.
+- Type: hero figure `displaySmall` 36/44 weight 600 with **proportional** figures (dataviz: tabular digits look loose at display size); section key figures 24/32 weight 600; row values `titleMedium`/`titleSmall` 600 `tnum` end-aligned; captions `bodySmall onSurfaceVariant`. Units stay in the same style as the number (`15,38 km/L`).
+- **km/L is always first and bigger; L/100 km follows, smaller and muted** (D-R7).
+- **"–" + reason (Insufficient)**: the key figure becomes an en dash `–` in `onSurfaceVariant` (weight 500, semantics label "Non disponibile"), followed by a reason line: `info` 16dp + `bodySmall onSurfaceVariant`. In fleet rows the reason replaces the row's subtitle and the trailing value is "–".
+- **"Stimato"** (naive consumption): an outlined chip 24dp (radius 8, `outline` border, `info` 16 + "Stimato", `labelMedium onSurfaceVariant`, 48dp touch target) next to the sample count; tapping it opens the same "Come si calcola il consumo" dialog as the header help button (full-to-full vs estimated, and the missing-refuel limit from `06` §4.5). Neutral, not a warning colour: an estimate is not a fault. The chart stays a solid line (dashes mean "reference/projection").
+- Spend with no records shows `€0,00` and "0 rifornimenti" (never Empty, D-R11); shares show "–".
+
+### 11.7 States
+
+| State | Look |
+|---|---|
+| **Loading** (before the first snapshot) | App bar only; nothing for 300ms, then a centred `CircularProgressIndicator` (§6.7). No skeletons. Filter changes recompute synchronously (no loading state) |
+| **Error** (stream error) | App bar; centred `error` 40dp `onSurfaceVariant`, "Impossibile caricare i report" `bodyLarge`, `FilledButton.tonal.icon(refresh)` "Riprova" |
+| **No vehicles** | App bar; empty state (§6.7): 96dp circle with `monitoring`, "Aggiungi un veicolo per vedere i report", `FilledButton.tonal.icon(directions_car)` "Vai ai veicoli" (switches to the Veicoli tab) |
+| **Period without data** (no refuel and no service in scope and period) | Spesa card at €0,00, then **one** notice card (`info`, "Nessun rifornimento o manutenzione nel periodo", range · scope, text button "Mostra tutto il periodo" unless already All time) replacing all period-scoped sections, then the Manutenzione group (period-independent) — instead of ten "Empty" cards (open choice C4) |
+| **Section Empty** (some data, none of this kind) | Header + one `bodyMedium onSurfaceVariant` line: "Nessun rifornimento nel periodo", "Nessuna manutenzione nel periodo", "Nessuna spesa nel periodo", "Nessun promemoria (per questo veicolo)", "Nessuna manutenzione registrata" |
+| **Insufficient** | §11.6 "–" + reason |
+
+### 11.8 Accessibility
+
+- Every chart has a **text equivalent**: the table view (§11.5), plus `Semantics(label: "<series> per mese", …)` on the chart and one focusable `Semantics(button)` per bucket whose label reads all values (`ottobre 2026: Carburante €93,05, Manutenzioni €119,90, totale €212,95`). Segmented and horizontal bars have a `Semantics` label with names, amounts and shares.
+- Identity never by colour alone: legends/keys sit next to names; status chips carry icon + text; the Stimato chip has a text label.
+- Touch targets ≥ 48dp (bucket slots are at least the slot width × full chart height; the "Stimato" chip and header icon buttons are padded to 48dp).
+- Text scale 2.0: rows wrap (no fixed heights), stat tiles wrap their labels, the chart keeps its height and the axis band grows; the period button grows to two/three lines.
+- Reduced motion: no chart animations (fl_chart `duration: Duration.zero` when `MediaQuery.disableAnimationsOf`); otherwise `AppMotion.medium` on data changes.
+- Contrast: series marks ≥ 3:1 on the card in both modes (§11.4); all text uses the §2.4 pairs.
+
+### 11.9 Chart package: **fl_chart** (approved)
+
+Checked against the AGENTS.md rules on the published archives (2026-12-28):
+
+| Package | Version | `flutter/material.dart` | Platforms (pub.dev) | Notes |
+|---|---|---|---|---|
+| **fl_chart** | 1.3.2 | 1 internal import, `show Theme`, only in `candlestick_chart.dart` (a TODO to drop it; 1.3.2's changelog: "Move off the deprecated `material.dart` and `cupertino.dart` imports"). **No Material type in its API**: `Color`, `TextStyle`, `Widget`, `EdgeInsets` from `widgets`/`painting` | android, ios, web (wasm-ready), windows, macos, linux | 7.2k likes, ~2.6M downloads/30 days, 150/150 points; bar (stacked rods), line (null-spot gaps, dashed `HorizontalLine`), custom touch handling. Deps: `equatable`, `vector_math` |
+| graphic | 2.7.0 | none | all six | Grammar-of-graphics API, much smaller community (905 likes), steeper API for 2 chart types |
+| community_charts_flutter | 1.0.4 | imported by 12 of its `lib/src` files (chart state, canvas, container, gesture detector) | all six | Port of the archived `charts_flutter`; Material-coupled; low activity |
+| CustomPainter | – | none | all | Full control, but we would re-implement axes, nice ticks, hit testing and animation for 2 forms |
+
+**Recommendation: `fl_chart: ^1.3.2`.** Its API is Material-free, so it is the same "known harmless case" as `provider`'s `nested` (an internal import, no Material types crossing into our code); the one internal `Theme.of` call is only in `CandlestickChart`, which we don't use, so it never reads the wrong `Theme`. It supports every platform incl. web/wasm, covers both forms we need (stacked `BarChart`, `LineChart` with gaps and a dashed reference line), and lets us turn off its built-in tooltip to draw our own (§11.5). Wrap it in two app widgets in `lib/ui/reports/views/charts/` (`SpendColumnsChart`, `TrendLineChart`) that take plain domain values + `ChartColors`, so the package stays behind one seam and could be swapped for `CustomPainter` later. Add `fl_chart` to the AGENTS.md "known harmless case" note and keep `test/architecture_test.dart` green (it checks our imports, not the package's). If the internal import is not acceptable, the fallback is a `CustomPainter` implementation of the same two widgets (≈ 2 days), not `graphic`.
+
+### 11.10 Choices (decided 2026-12-29: (a) for C1–C5, as recommended)
+
+- **C1 Period selector**: (a) one button + bottom sheet / menu (prototype) · (b) a scrollable row of preset chips + a "Personalizzato" chip. **Recommended (a)**: 6 options plus the resolved dates don't fit a 360dp row, and the dates stay visible on the button.
+- **C2 One-bucket charts (This month, a custom range inside one month)**: (a) hide the chart, show the note "Andamento disponibile con un periodo di almeno 2 mesi" (prototype) · (b) switch to weekly buckets for ranges ≤ 1 month (new rule, changes `06` §2.3) · (c) draw the single column. **Recommended (a)**.
+- **C3 Reminders summary position**: (a) last group with "Ultima manutenzione" (prototype) · (b) first card, above "Spese", only when something is overdue or due soon. **Recommended (a)**: Reminders already has its own screen and the overdue badge on Manutenzioni; reports stay about the period.
+- **C4 Period without data**: (a) €0 Spesa + one notice card + the period-independent sections (prototype) · (b) every section in its own Empty state. **Recommended (a)**.
+- **C5 Hero figure**: (a) the period total spend is the single `displaySmall` hero (prototype) · (b) no hero, all sections equal (24dp key figures). **Recommended (a)**: "how much did I spend" is the first question (Q1).
+
+### 11.11 New l10n strings
+
+Italian is the template (`app_it.arb`), English second. These replace the Kotlin-era `reports*` keys (`reportsFilterAll`, `reportsFilterYear`, `reportsFilterMonth`, `reportsSectionEmpty`, `reportsSectionError`, `reportsRefuels*`, `reportsKmInRange`, `reportsAvgInterval*`, `reportsCluster*`, `reportsServices*`), which R.5 removes. Reused as they are: `navReports`, `reminderFilterAllVehicles` ("Tutti i veicoli"; consider renaming to a shared `filterAllVehicles`), `reminderDueSoon`, the existing "Mancano {km}" reminder string, `fuelTypePetrol`/`fuelTypeDiesel`, the service-type labels. Formatted values (`{amount}`, `{km}`, `{date}`) are passed already formatted by `context.formatters`.
+
+| Key | Italiano | English |
+|---|---|---|
+| reportsPeriod | Periodo | Period |
+| reportsPeriodThisMonth | Questo mese | This month |
+| reportsPeriodLast12Months | Ultimi 12 mesi | Last 12 months |
+| reportsPeriodYearToDate | Da inizio anno | Year to date |
+| reportsPeriodLastYear | Anno scorso | Last year |
+| reportsPeriodAllTime | Tutto il periodo | All time |
+| reportsPeriodAllTimeHint | Dal primo record a oggi | From the first record to today |
+| reportsPeriodCustom | Intervallo personalizzato… | Custom range… |
+| reportsPeriodCustomShort | Personalizzato | Custom |
+| reportsPeriodCustomHint | Scegli data di inizio e fine | Choose start and end date |
+| reportsPeriodRange | {from} – {to} | {from} – {to} |
+| reportsPeriodNoData | Nessun dato | No data |
+| reportsPickerTitle | Seleziona intervallo | Select range |
+| reportsGroupSpending | Spese | Spending |
+| reportsGroupFuelDistance | Carburante e km | Fuel and distance |
+| reportsGroupMaintenance | Manutenzione | Maintenance |
+| reportsSpendTitle | Spesa | Spending |
+| reportsSpendTotal | Totale nel periodo | Total in period |
+| reportsFuel | Carburante | Fuel |
+| reportsServices | Manutenzioni | Services |
+| reportsRefuelCount | {count, plural, =1{1 rifornimento} other{{count} rifornimenti}} | {count, plural, =1{1 refuel} other{{count} refuels}} |
+| reportsServiceCount | {count, plural, =1{1 manutenzione} other{{count} manutenzioni}} | {count, plural, =1{1 service} other{{count} services}} |
+| reportsPerVehicle | Per veicolo | By vehicle |
+| reportsFuelAndServicesAmounts | Carburante {fuel} · Manutenzioni {services} | Fuel {fuel} · Services {services} |
+| reportsTrendTitle | Andamento della spesa | Spending over time |
+| reportsPerMonth | Per mese | By month |
+| reportsPerYear | Per anno | By year |
+| reportsTotal | Totale | Total |
+| reportsTrendTooShort | Andamento disponibile con un periodo di almeno 2 mesi | Trend available for periods of 2 months or more |
+| reportsShowTable | Mostra tabella | Show table |
+| reportsShowChart | Mostra grafico | Show chart |
+| reportsTableMonth | Mese | Month |
+| reportsTableYear | Anno | Year |
+| reportsTablePeriod | Periodo | Period |
+| reportsCostPerKmTitle | Costo per km | Cost per km |
+| reportsFuelOnly | Solo carburante | Fuel only |
+| reportsFuelAndServices | Carburante + manutenzioni | Fuel + services |
+| reportsCostPerKmBasis | Su {km} percorsi nel periodo | Over {km} driven in the period |
+| reportsExcludedVehicles | {count, plural, =1{1 veicolo escluso} other{{count} veicoli esclusi}}: km non disponibili nel periodo | {count, plural, =1{1 vehicle left out} other{{count} vehicles left out}}: no distance available in the period |
+| reportsBiggestTitle | Spese più alte | Biggest expenses |
+| reportsTopRefuel | Rifornimento più caro | Most expensive refuel |
+| reportsTopUnitPrice | Prezzo al litro più alto | Highest price per litre |
+| reportsTopService | Manutenzione più cara | Most expensive service |
+| reportsNoRecordInPeriod | Nessun record nel periodo | No record in the period |
+| reportsNoSpendingInPeriod | Nessuna spesa nel periodo | No spending in the period |
+| reportsKmTitle | Km percorsi | Distance driven |
+| reportsKmPerMonth | {km}/mese | {km}/month |
+| reportsKmRange | Da {startKm} ({startDate}) a {endKm} ({endDate}) | From {startKm} ({startDate}) to {endKm} ({endDate}) |
+| reportsRefuelsTitle | Rifornimenti | Refuels |
+| reportsAvgInterval | Intervallo medio | Average interval |
+| reportsDays | {days} giorni | {days} days |
+| reportsEveryDays | Ogni {days} giorni | Every {days} days |
+| reportsTotalQuantity | Litri totali | Total litres |
+| reportsPerRefuel | Per rifornimento | Per refuel |
+| reportsAvgSpend | Spesa media | Average spend |
+| reportsQuantityInTotal | {quantity} in totale | {quantity} in total |
+| reportsNoRefuelsInPeriod | Nessun rifornimento nel periodo | No refuels in the period |
+| reportsConsumptionTitle | Consumo | Fuel economy |
+| reportsFullToFull | Da pieno a pieno · {count, plural, =1{1 tratto} other{{count} tratti}} | Full to full · {count, plural, =1{1 stretch} other{{count} stretches}} |
+| reportsStretches | {count, plural, =1{1 tratto} other{{count} tratti}} | {count, plural, =1{1 stretch} other{{count} stretches}} |
+| reportsEstimated | Stimato | Estimated |
+| reportsEstimatedPairs | {count, plural, =1{1 coppia di rifornimenti} other{{count} coppie di rifornimenti}} | {count, plural, =1{1 pair of refuels} other{{count} pairs of refuels}} |
+| reportsPeriodAverage | Media del periodo | Period average |
+| reportsSelectVehicleForTrend | Seleziona un veicolo per vedere l'andamento | Select a vehicle to see the trend |
+| reportsConsumptionHelp | Come si calcola il consumo | How fuel economy is calculated |
+| reportsConsumptionHelpFull | Da pieno a pieno. Km fra due rifornimenti col pieno (livello serbatoio 100%), diviso i litri messi da un pieno all'altro. È il valore preciso. | Full to full. Distance between two refuels that filled the tank (tank level 100%), divided by the litres added from one full tank to the next. This is the precise value. |
+| reportsConsumptionHelpEstimated | Stimato. Se nel periodo non c'è un tratto fra due pieni: km fra rifornimenti consecutivi, diviso i litri dell'ultimo. Per un valore preciso segna il pieno quando fai rifornimento. | Estimated. If the period has no stretch between two full tanks: distance between consecutive refuels, divided by the litres of the later one. For a precise value, mark full tanks when you refuel. |
+| reportsConsumptionHelpMissing | Un rifornimento non registrato fa sembrare il consumo migliore del reale. | A refuel missing from the log makes fuel economy look better than it is. |
+| reportsFuelPriceTitle | Prezzo del carburante | Fuel price |
+| reportsPriceRange | Da {min} a {max} | From {min} to {max} |
+| reportsAvgPricePerLitre | Media €/L | Average €/L |
+| reportsRemindersTitle | Promemoria | Reminders |
+| reportsOverdueCount | {count, plural, =1{1 scaduto} other{{count} scaduti}} | {count} overdue |
+| reportsDueSoonCount | {count} in scadenza | {count} due soon |
+| reportsAllUpToDate | Tutti in regola | All up to date |
+| reportsOutOf | su {total} | of {total} |
+| reportsNextReminder | Prossimo | Next |
+| reportsSeeReminders | Vedi promemoria | See reminders |
+| reportsNoReminders | Nessun promemoria | No reminders |
+| reportsNoRemindersVehicle | Nessun promemoria per questo veicolo | No reminders for this vehicle |
+| reportsByTypeTitle | Spesa per tipo | Spending by type |
+| reportsNoServicesInPeriod | Nessuna manutenzione nel periodo | No services in the period |
+| reportsUnknownType | Tipo sconosciuto | Unknown type |
+| reportsLastServiceTitle | Ultima manutenzione per tipo | Last service by type |
+| reportsDaysAgo | {days, plural, =0{oggi} =1{1 giorno fa} other{{days} giorni fa}} | {days, plural, =0{today} =1{1 day ago} other{{days} days ago}} |
+| reportsKmAgo | {km} fa | {km} ago |
+| reportsNoServicesRecorded | Nessuna manutenzione registrata | No services recorded |
+| reportsLoadError | Impossibile caricare i report | Couldn't load reports |
+| reportsRetry | Riprova | Retry |
+| reportsNoVehicles | Aggiungi un veicolo per vedere i report | Add a vehicle to see reports |
+| reportsGoToVehicles | Vai ai veicoli | Go to vehicles |
+| reportsNoDataInPeriod | Nessun rifornimento o manutenzione nel periodo | No refuels or services in the period |
+| reportsShowAllTime | Mostra tutto il periodo | Show all time |
+| reportsNotAvailable | Non disponibile | Not available |
+| reportsReasonNoReadingInPeriod | Nessuna lettura del contachilometri nel periodo | No odometer reading in the period |
+| reportsReasonSingleReading | Una sola lettura del contachilometri: ne servono due | Only one odometer reading: two are needed |
+| reportsReasonInconsistentOdometer | Letture del contachilometri incoerenti | Inconsistent odometer readings |
+| reportsReasonZeroKm | Nessun km percorso nel periodo | No distance driven in the period |
+| reportsReasonNoConsumptionPair | Servono due rifornimenti con chilometraggio | Two refuels with odometer are needed |
+| reportsReasonOneRefuel | Serve più di un rifornimento | More than one refuel is needed |
+| reportsChartBucket | {bucket}: {values} | {bucket}: {values} |
+| reportsChartSemantics | {series} per {unit} | {series} by {unit} |

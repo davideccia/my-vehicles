@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE (throwaway) — roadmap Step R.2, design question "what should the Reports screen look like?".
+  Same tokens and base CSS as index.html (Step 4.0, docs/07-design-system.md), plus the Reports additions of docs/07 §11.
+  Self-contained and offline. Demo data is generated in the page (deterministic), so every filter combination is coherent.
+  Not production code: the Flutter implementation follows docs/07 §11 in Step R.5.
+-->
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Vehicles — prototipo Report (Step R.2)</title>
+<link rel="icon" href="assets/m-tornante-ink.svg">
+<style>
+@font-face { font-family: "Space Grotesk"; src: url("assets/SpaceGrotesk-var.ttf") format("truetype"); font-weight: 300 700; font-display: block; }
+@font-face { font-family: "Material Symbols Rounded"; src: url("assets/MaterialSymbolsRounded-reports.woff") format("woff"); font-weight: 100 700; font-display: block; }
+
+/* ---------- Colour tokens (docs/07 §2.2–2.5) ---------- */
+:root[data-theme="light"] {
+  --md-sys-color-primary:#1E2A30; --md-sys-color-on-primary:#FFFFFF;
+  --md-sys-color-primary-container:#D7E4EC; --md-sys-color-on-primary-container:#111D23;
+  --md-sys-color-secondary:#595F63; --md-sys-color-on-secondary:#FFFFFF;
+  --md-sys-color-secondary-container:#DEE3E7; --md-sys-color-on-secondary-container:#171C20;
+  --md-sys-color-tertiary:#835400; --md-sys-color-on-tertiary:#FFFFFF;
+  --md-sys-color-tertiary-container:#F2A93B; --md-sys-color-on-tertiary-container:#1E2A30;
+  --md-sys-color-error:#AB3A29; --md-sys-color-on-error:#FFFFFF;
+  --md-sys-color-error-container:#FFDAD4; --md-sys-color-on-error-container:#731308;
+  --md-sys-color-surface:#F1EEE8; --md-sys-color-on-surface:#1E2A30; --md-sys-color-on-surface-variant:#4D575C;
+  --md-sys-color-surface-container-lowest:#FFFFFF; --md-sys-color-surface-container-low:#FAF8F4;
+  --md-sys-color-surface-container:#EBE8E1; --md-sys-color-surface-container-high:#E5E2DA;
+  --md-sys-color-surface-container-highest:#DFDCD4;
+  --md-sys-color-outline:#737B80; --md-sys-color-outline-variant:#D6D2C8;
+  --md-sys-color-inverse-surface:#1E2A30; --md-sys-color-inverse-on-surface:#F1EEE8; --md-sys-color-inverse-primary:#F2A93B;
+  --status-ok:#1B6B45; --status-ok-container:#CFEBD8; --status-on-ok-container:#0C3A22;
+  --status-warning:#845400; --status-warning-container:#FFDDB6; --status-on-warning-container:#2A1800;
+  --brand-mark:#1E2A30; --lockup:url("assets/lockup-horizontal-ink.svg");
+  --page-bg:#E4E0D8;
+}
+:root[data-theme="dark"] {
+  --md-sys-color-primary:#BBC8D0; --md-sys-color-on-primary:#263238;
+  --md-sys-color-primary-container:#3C494F; --md-sys-color-on-primary-container:#D7E4EC;
+  --md-sys-color-secondary:#C2C7CB; --md-sys-color-on-secondary:#2B3135;
+  --md-sys-color-secondary-container:#42484B; --md-sys-color-on-secondary-container:#DEE3E7;
+  --md-sys-color-tertiary:#FFB956; --md-sys-color-on-tertiary:#452B00;
+  --md-sys-color-tertiary-container:#F2A93B; --md-sys-color-on-tertiary-container:#1E2A30;
+  --md-sys-color-error:#FFB4A7; --md-sys-color-on-error:#660802;
+  --md-sys-color-error-container:#862114; --md-sys-color-on-error-container:#FFDAD4;
+  --md-sys-color-surface:#0F1A1F; --md-sys-color-on-surface:#F1EEE8; --md-sys-color-on-surface-variant:#C2C7CB;
+  --md-sys-color-surface-container-lowest:#09151B; --md-sys-color-surface-container-low:#172328;
+  --md-sys-color-surface-container:#1E2A30; --md-sys-color-surface-container-high:#263238;
+  --md-sys-color-surface-container-highest:#2F3B41;
+  --md-sys-color-outline:#8C9195; --md-sys-color-outline-variant:#3A464C;
+  --md-sys-color-inverse-surface:#F1EEE8; --md-sys-color-inverse-on-surface:#1E2A30; --md-sys-color-inverse-primary:#835400;
+  --status-ok:#8AD7A8; --status-ok-container:#005231; --status-on-ok-container:#A5F3C2;
+  --status-warning:#FFB959; --status-warning-container:#643F00; --status-on-warning-container:#FFDDB6;
+  --brand-mark:#F1EEE8; --lockup:url("assets/lockup-horizontal-white.svg");
+  --page-bg:#060D10;
+}
+/* ---------- Spacing, shape, motion (docs/07 §4) ---------- */
+:root {
+  --space-xxs:2px; --space-xs:4px; --space-sm:8px; --space-md:12px; --space-lg:16px; --space-xl:24px; --space-xxl:32px;
+  --radius-xs:4px; --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:28px; --radius-full:999px;
+  --motion-short:100ms; --motion-medium:250ms; --ease-standard:cubic-bezier(.2,0,0,1); --ease-decel:cubic-bezier(.05,.7,.1,1);
+  --elev-3:0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
+  --elev-2:0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
+}
+@media (prefers-reduced-motion: reduce) { :root { --motion-short:0ms; --motion-medium:0ms; } }
+
+/* ---------- Type scale (docs/07 §3.2) ---------- */
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Space Grotesk", system-ui, sans-serif; font-weight:500; background:var(--page-bg); color:var(--md-sys-color-on-surface); }
+.t-headline-medium { font-size:28px; line-height:36px; letter-spacing:0; }
+.t-headline-small { font-size:24px; line-height:32px; }
+.t-title-large { font-size:22px; line-height:28px; }
+.t-title-medium { font-size:16px; line-height:24px; letter-spacing:.1px; }
+.t-title-small { font-size:14px; line-height:20px; letter-spacing:.1px; }
+.t-body-large { font-size:16px; line-height:24px; letter-spacing:.1px; }
+.t-body-medium { font-size:14px; line-height:20px; letter-spacing:.15px; }
+.t-body-small { font-size:13px; line-height:18px; letter-spacing:.2px; }
+.t-label-large { font-size:14px; line-height:20px; letter-spacing:.1px; }
+.t-label-medium { font-size:12px; line-height:16px; letter-spacing:.4px; }
+.t-label-small { font-size:11px; line-height:16px; letter-spacing:.5px; }
+.t-nav { font-size:11px; line-height:16px; letter-spacing:0; } /* navigation labels, docs/07 §7 */
+.num { font-variant-numeric: tabular-nums; }
+.fig { font-weight:600; font-variant-numeric: tabular-nums; }
+.muted { color:var(--md-sys-color-on-surface-variant); }
+
+.ic { font-family:"Material Symbols Rounded"; font-weight:400; font-style:normal; font-size:24px; line-height:1; display:inline-block; width:1em; height:1em; overflow:hidden; user-select:none; font-variation-settings:"FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24; flex:none; }
+.ic.f { font-variation-settings:"FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+.ic.s20 { font-size:20px; } .ic.s18 { font-size:18px; } .ic.s16 { font-size:16px; } .ic.s40 { font-size:40px; }
+
+/* ---------- Page chrome (not part of the design) ---------- */
+.page-head { display:flex; gap:16px; align-items:center; flex-wrap:wrap; padding:12px 24px; background:var(--md-sys-color-surface-container); border-bottom:1px solid var(--md-sys-color-outline-variant); }
+.page-head h1 { font-size:18px; margin:0; font-weight:600; }
+.page-head p { margin:0; flex:1 1 300px; }
+.toggle { display:inline-flex; border:1px solid var(--md-sys-color-outline); border-radius:999px; overflow:hidden; }
+.toggle button { font:inherit; font-size:14px; padding:8px 16px; border:0; background:transparent; color:var(--md-sys-color-on-surface); cursor:pointer; min-height:40px; display:flex; gap:6px; align-items:center; }
+.toggle button[aria-pressed="true"] { background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); }
+section.group { padding:24px; }
+section.group > h2 { font-size:16px; font-weight:600; margin:0 0 4px; }
+section.group > p { margin:0 0 16px; max-width:900px; }
+.frames { display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start; }
+figure { margin:0; }
+figcaption { font-size:13px; margin:0 0 8px; color:var(--md-sys-color-on-surface-variant); }
+
+/* ---------- Device frames ---------- */
+.phone { width:390px; height:844px; border-radius:40px; overflow:hidden; position:relative; background:var(--md-sys-color-surface); box-shadow:0 0 0 10px #111, 0 20px 50px rgba(0,0,0,.35); margin:10px; }
+.desk { width:1180px; height:760px; border-radius:14px; overflow:hidden; position:relative; background:var(--md-sys-color-surface); box-shadow:0 0 0 1px var(--md-sys-color-outline-variant), 0 20px 50px rgba(0,0,0,.3); }
+.desk::before { content:""; display:block; height:28px; background:var(--md-sys-color-surface-container-high); }
+.app { position:absolute; inset:0; display:flex; flex-direction:column; color:var(--md-sys-color-on-surface); background:var(--md-sys-color-surface); }
+.desk .app { top:28px; flex-direction:row; }
+.statusbar { height:36px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:6px 28px 0; font-size:14px; }
+.body { flex:1; overflow:auto; position:relative; scrollbar-width:thin; }
+.main { flex:1; display:flex; flex-direction:column; min-width:0; }
+
+/* App bars */
+.appbar { padding:8px 16px 12px; flex:none; }
+.appbar.medium { padding:16px 16px 12px; }
+.appbar.small { display:flex; align-items:center; gap:4px; padding:4px 4px 4px 4px; height:64px; }
+.appbar h1 { margin:0; font-weight:500; }
+.iconbtn { width:48px; height:48px; border-radius:999px; border:0; background:transparent; color:var(--md-sys-color-on-surface-variant); display:grid; place-items:center; cursor:pointer; flex:none; }
+.iconbtn:hover { background:color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+
+/* Navigation bar (compact) */
+.navbar { height:72px; flex:none; display:flex; background:var(--md-sys-color-surface-container); padding-bottom:4px; }
+.navitem { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:0; background:transparent; color:var(--md-sys-color-on-surface-variant); cursor:pointer; font:inherit; padding:0; }
+.navitem .pill { width:56px; height:32px; border-radius:999px; display:grid; place-items:center; transition:background var(--motion-medium) var(--ease-standard); }
+.navitem[aria-current="page"] .pill { background:var(--md-sys-color-tertiary-container); color:var(--md-sys-color-on-tertiary-container); }
+.navitem[aria-current="page"] .lbl { color:var(--md-sys-color-on-surface); }
+.navitem .lbl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.handle { height:20px; flex:none; display:grid; place-items:center; background:var(--md-sys-color-surface-container); }
+.handle::after { content:""; width:120px; height:4px; border-radius:4px; background:var(--md-sys-color-on-surface); opacity:.5; }
+
+/* Navigation rail (medium+) */
+.rail { width:80px; flex:none; display:flex; flex-direction:column; align-items:center; gap:4px; padding:16px 0; background:var(--md-sys-color-surface); border-right:1px solid var(--md-sys-color-outline-variant); }
+.rail .mark { width:32px; height:32px; margin:4px 0 16px; color:var(--brand-mark); }
+.rail .fab { position:static; margin-bottom:24px; }
+.rail .navitem { flex:none; width:80px; height:64px; }
+
+/* FAB */
+.fab { position:absolute; right:16px; bottom:16px; width:56px; height:56px; border-radius:var(--radius-lg); border:0; background:var(--md-sys-color-tertiary-container); color:var(--md-sys-color-on-tertiary-container); box-shadow:var(--elev-3); display:grid; place-items:center; cursor:pointer; z-index:5; }
+
+/* Lists and cards */
+.list { display:flex; flex-direction:column; gap:var(--space-md); padding:4px var(--space-lg) 96px; }
+.card { background:var(--md-sys-color-surface-container-low); border:1px solid var(--md-sys-color-outline-variant); border-radius:var(--radius-lg); padding:var(--space-lg); position:relative; cursor:pointer; transition:background var(--motion-short) var(--ease-standard); }
+.card:hover { background:color-mix(in srgb, var(--md-sys-color-on-surface) 4%, var(--md-sys-color-surface-container-low)); }
+.card.static { cursor:default; } .card.static:hover { background:var(--md-sys-color-surface-container-low); }
+.card.overdue { border-color:var(--md-sys-color-error); }
+.row { display:flex; align-items:center; gap:var(--space-md); }
+.row.top { align-items:flex-start; }
+.grow { flex:1; min-width:0; }
+.ellipsis { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.end { text-align:right; }
+.card .more { margin:-12px -12px -12px 0; }
+.avatar { width:40px; height:40px; border-radius:999px; display:grid; place-items:center; flex:none; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent); }
+.dot { width:12px; height:12px; border-radius:999px; display:inline-block; flex:none; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent); }
+.tile { width:40px; height:40px; border-radius:var(--radius-md); display:grid; place-items:center; flex:none; background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); }
+.plate { display:inline-block; border:1px solid var(--md-sys-color-outline); border-radius:var(--radius-sm); padding:0 6px; letter-spacing:1px; }
+.stats { display:flex; margin-top:var(--space-md); background:var(--md-sys-color-surface-container); border-radius:var(--radius-md); padding:10px 4px; }
+.stat { flex:1; text-align:center; display:flex; flex-direction:column; gap:2px; }
+.stat + .stat { border-left:1px solid var(--md-sys-color-outline-variant); }
+.sub { display:flex; align-items:center; gap:6px; margin-top:6px; }
+
+/* Tank gauge (docs/07 §6.3) */
+.gauge { display:flex; align-items:center; gap:var(--space-sm); margin-top:var(--space-md); }
+.segs { flex:1; display:flex; gap:var(--space-xs); }
+.seg { flex:1; height:8px; border-radius:var(--radius-xs); background:var(--md-sys-color-surface-container-highest); overflow:hidden; }
+.seg > i { display:block; height:100%; background:var(--md-sys-color-primary); transition:width 300ms var(--ease-standard); }
+
+/* Progress (reminders, docs/07 §6.4) */
+.progress { height:6px; border-radius:3px; background:var(--md-sys-color-surface-container-highest); margin:var(--space-md) 0 var(--space-sm); display:flex; gap:4px; }
+.progress > i { display:block; height:100%; border-radius:3px; background:var(--md-sys-color-primary); }
+.progress.warn > i { background:var(--status-warning); }
+.progress.over > i { background:var(--md-sys-color-error); }
+.chip-status { display:inline-flex; align-items:center; gap:4px; height:24px; padding:0 8px 0 6px; border-radius:var(--radius-sm); }
+.chip-status.over { background:var(--md-sys-color-error-container); color:var(--md-sys-color-on-error-container); }
+.chip-status.warn { background:var(--status-warning-container); color:var(--status-on-warning-container); }
+.chip-status.ok { background:var(--status-ok-container); color:var(--status-on-ok-container); }
+.t-over { color:var(--md-sys-color-error); } .t-warn { color:var(--status-warning); } .t-ok { color:var(--status-ok); }
+.banner { display:flex; gap:12px; align-items:center; padding:12px 16px; border-radius:var(--radius-lg); background:var(--md-sys-color-error-container); color:var(--md-sys-color-on-error-container); }
+
+/* Filter chips */
+.chips { display:flex; gap:var(--space-sm); padding:4px var(--space-lg) 12px; overflow-x:auto; scrollbar-width:none; flex:none; }
+.chip { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 12px; border-radius:var(--radius-sm); border:1px solid var(--md-sys-color-outline); background:transparent; color:var(--md-sys-color-on-surface-variant); font:inherit; font-size:14px; letter-spacing:.1px; white-space:nowrap; cursor:pointer; flex:none; }
+.chip[aria-pressed="true"] { background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); border-color:transparent; }
+
+/* Buttons */
+.btn { font:inherit; font-size:14px; letter-spacing:.1px; min-height:48px; padding:0 24px; border-radius:999px; border:0; display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; }
+.btn.filled { background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); }
+.btn.tonal { background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); }
+.btn.outlined { background:transparent; color:var(--md-sys-color-primary); box-shadow:inset 0 0 0 1px var(--md-sys-color-outline); }
+.btn.text { background:transparent; color:var(--md-sys-color-primary); padding:0 12px; min-height:40px; }
+.btn.text.danger { color:var(--md-sys-color-error); }
+.btn.block { width:100%; }
+.btn.icon-l { padding-left:16px; }
+.btn[disabled] { opacity:.38; cursor:default; }
+.btnrow { display:flex; gap:var(--space-sm); padding:0 var(--space-lg) var(--space-md); }
+.btnrow .btn { flex:1; padding:0 12px; }
+.badge { min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:var(--md-sys-color-error); color:var(--md-sys-color-on-error); display:inline-grid; place-items:center; }
+
+/* Form fields */
+.form { display:flex; flex-direction:column; gap:var(--space-lg); padding:8px var(--space-lg) 32px; }
+.field { position:relative; }
+.field .box { display:flex; align-items:center; gap:8px; min-height:56px; padding:0 12px 0 16px; border:1px solid var(--md-sys-color-outline); border-radius:var(--radius-md); background:transparent; }
+.field.focus .box { border:2px solid var(--md-sys-color-primary); padding-left:15px; }
+.field.err .box { border:2px solid var(--md-sys-color-error); padding-left:15px; }
+.field label { position:absolute; left:12px; top:-8px; padding:0 4px; background:var(--field-bg, var(--md-sys-color-surface)); color:var(--md-sys-color-on-surface-variant); }
+.field.focus label { color:var(--md-sys-color-primary); } .field.err label { color:var(--md-sys-color-error); }
+.field .val { flex:1; min-width:0; }
+.field .suffix { color:var(--md-sys-color-on-surface-variant); }
+.field .help { padding:4px 16px 0; }
+.field.err .help { color:var(--md-sys-color-error); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-lg); }
+.switchrow { display:flex; align-items:center; gap:12px; min-height:48px; cursor:pointer; }
+.switch { width:52px; height:32px; border-radius:999px; background:var(--md-sys-color-surface-container-highest); border:2px solid var(--md-sys-color-outline); position:relative; flex:none; }
+.switch::after { content:""; position:absolute; width:16px; height:16px; border-radius:999px; background:var(--md-sys-color-outline); top:6px; left:6px; transition:all var(--motion-short) var(--ease-standard); }
+.switch.on { background:var(--md-sys-color-primary); border-color:var(--md-sys-color-primary); }
+.switch.on::after { width:24px; height:24px; top:2px; left:22px; background:var(--md-sys-color-on-primary); }
+input[type=range] { width:100%; accent-color:var(--md-sys-color-primary); height:32px; margin:0; }
+
+/* Sections (settings) */
+.sect-title { color:var(--md-sys-color-primary); padding:0 8px 8px; margin:0; font-weight:500; }
+.seg-btn { display:flex; border:1px solid var(--md-sys-color-outline); border-radius:999px; overflow:hidden; }
+.seg-btn button { flex:1; font:inherit; font-size:14px; min-height:48px; border:0; background:transparent; color:var(--md-sys-color-on-surface); display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+.seg-btn button + button { border-left:1px solid var(--md-sys-color-outline); }
+.seg-btn button[aria-pressed="true"] { background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); }
+.tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; }
+.stile { border:1px solid var(--md-sys-color-outline-variant); border-radius:var(--radius-md); padding:10px 2px 8px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.divider { height:1px; background:var(--md-sys-color-outline-variant); margin:var(--space-lg) 0; }
+.lockup { height:24px; width:148px; background:var(--lockup) center/contain no-repeat; margin:0 auto 8px; }
+
+/* Empty state */
+.empty { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:16px; padding:32px; height:100%; max-width:360px; margin:0 auto; }
+.empty .circle { width:96px; height:96px; border-radius:999px; background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); display:grid; place-items:center; }
+.empty svg { width:88px; height:88px; color:var(--brand-mark); }
+
+/* Overlays */
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); display:grid; place-items:center; z-index:20; padding:24px; }
+.dialog { background:var(--md-sys-color-surface-container-high); border-radius:var(--radius-xl); padding:24px; width:100%; max-width:312px; box-shadow:var(--elev-3); --field-bg:var(--md-sys-color-surface-container-high); }
+.dialog .dicon { color:var(--md-sys-color-error); text-align:center; margin-bottom:16px; }
+.dialog h2 { margin:0 0 16px; font-weight:500; text-align:center; }
+.dialog .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:24px; }
+.fullscreen { position:absolute; inset:0; background:var(--md-sys-color-surface); z-index:15; display:flex; flex-direction:column; }
+.menu { position:absolute; right:8px; top:44px; background:var(--md-sys-color-surface-container-high); border-radius:var(--radius-md); box-shadow:var(--elev-2); padding:8px 0; z-index:10; min-width:168px; }
+.menu button { display:flex; gap:12px; align-items:center; width:100%; min-height:48px; padding:0 16px; border:0; background:transparent; font:inherit; font-size:14px; color:var(--md-sys-color-on-surface); cursor:pointer; }
+.menu button:hover { background:color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.menu button.danger { color:var(--md-sys-color-error); }
+.snackbar { position:absolute; left:16px; right:16px; bottom:16px; min-height:48px; display:flex; align-items:center; gap:8px; padding:6px 8px 6px 16px; border-radius:var(--radius-md); background:var(--md-sys-color-inverse-surface); color:var(--md-sys-color-inverse-on-surface); box-shadow:var(--elev-3); z-index:25; animation:snack var(--motion-medium) var(--ease-decel); }
+.snackbar .btn.text { color:var(--md-sys-color-inverse-primary); }
+.phone .snackbar { bottom:108px; } .app:has(.snackbar) .fab { bottom:84px; } /* above the navigation bar, docs/07 §6.10 */
+@keyframes snack { from { transform:translateY(12px); opacity:0; } }
+
+/* Wide layouts (docs/07 §7) */
+.desk .appbar.medium { padding:24px 24px 12px; }
+.desk .chips, .desk .btnrow { padding-left:24px; padding-right:24px; }
+.desk .list { padding:4px 24px 32px; max-width:720px; }
+.panes { display:flex; flex:1; min-height:0; }
+.pane-main { flex:1; min-width:0; overflow:auto; display:flex; flex-direction:column; }
+.pane-side { width:360px; flex:none; overflow:auto; border-left:1px solid var(--md-sys-color-outline-variant); padding:24px; display:flex; flex-direction:column; gap:12px; }
+.vgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; padding:4px 24px 32px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:8px 24px 32px; align-items:start; }
+
+/* =====================================================================
+   Reports (roadmap Step R.2) — additions on top of the Step 4.0 tokens.
+   ===================================================================== */
+/* Chart series (docs/07 §11.4): validated with the dataviz validator against the card surface */
+:root[data-theme="light"] { --chart-1:#2F6FA8; --chart-2:#C4622D; }
+:root[data-theme="dark"]  { --chart-1:#5D9BD6; --chart-2:#E07A45; }
+
+.phone.r360 { width:360px; height:780px; }
+.t-display-small { font-size:36px; line-height:44px; letter-spacing:0; }
+.hero { font-size:36px; line-height:44px; font-weight:600; font-variant-numeric:normal; }
+.kfig { font-size:24px; line-height:32px; font-weight:600; }
+.kfig.na, .hero.na { color:var(--md-sys-color-on-surface-variant); font-weight:500; }
+
+/* Filters */
+.rfilters { display:flex; flex-direction:column; gap:4px; flex:none; }
+.period-row { padding:0 var(--space-lg) 8px; }
+.period-btn { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:4px 8px 4px 12px; border:1px solid var(--md-sys-color-outline); border-radius:var(--radius-md); background:transparent; color:var(--md-sys-color-on-surface); font:inherit; text-align:left; cursor:pointer; }
+.period-btn:hover { background:color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.period-btn .pl { display:flex; flex-direction:column; flex:1; min-width:0; }
+.desk .rfilters { flex-direction:row; align-items:center; gap:16px; padding:0 24px 12px; flex-wrap:wrap; }
+.desk .period-row { padding:0; }
+.desk .period-btn { width:auto; min-width:300px; }
+.desk .rfilters .chips { padding:0; flex-wrap:wrap; overflow:visible; }
+
+/* Content */
+.rep { display:flex; flex-direction:column; gap:var(--space-md); padding:4px var(--space-lg) 24px; }
+.grp { margin:12px 0 -4px; padding:0 8px; color:var(--md-sys-color-primary); font-weight:500; }
+.desk .rep { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-lg); padding:4px 24px 32px; max-width:1200px; align-items:start; }
+.desk .rep > .span2, .desk .rep > .grp { grid-column:1 / -1; }
+.sec { display:flex; flex-direction:column; min-width:0; }
+.sec-h { display:flex; align-items:center; gap:8px; min-height:40px; margin:-8px -8px 4px 0; }
+.sec-h h3 { margin:0; flex:1; min-width:0; font-weight:500; }
+.sec-h .ic { color:var(--md-sys-color-on-surface-variant); }
+.sec-h .iconbtn { width:40px; height:40px; }
+.sec-sub { margin:0 0 8px; }
+.sec h4 { margin:16px 0 4px; font-weight:500; }
+
+/* Legend and keys */
+.swatch { width:12px; height:12px; border-radius:3px; flex:none; display:inline-block; }
+.lkey { width:16px; height:3px; border-radius:2px; flex:none; display:inline-block; }
+.lkey.dash { height:2px; background:repeating-linear-gradient(90deg, var(--md-sys-color-on-surface-variant) 0 6px, transparent 6px 9px); }
+.bg1 { background:var(--chart-1); } .bg2 { background:var(--chart-2); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0 0 8px; }
+.legend span.it { display:inline-flex; align-items:center; gap:6px; }
+.lrow { display:flex; align-items:center; gap:10px; min-height:48px; padding:4px 0; }
+.lrow + .lrow { border-top:1px solid var(--md-sys-color-outline-variant); }
+.lrow .end { flex:none; }
+
+/* Thin segmented bar (part-to-whole) and horizontal bars (meter list) */
+.segbar { display:flex; gap:2px; height:8px; margin:12px 0 4px; }
+.segbar i { display:block; height:100%; min-width:2px; }
+.segbar i:first-child { border-radius:4px 0 0 4px; } .segbar i:last-child { border-radius:0 4px 4px 0; } .segbar i:only-child { border-radius:4px; }
+.hbar { display:flex; gap:2px; height:8px; margin-top:6px; }
+.hbar i { display:block; height:100%; }
+.hbar i:last-child { border-radius:0 4px 4px 0; }
+.mrow { padding:8px 0; }
+.mrow + .mrow { border-top:1px solid var(--md-sys-color-outline-variant); }
+
+/* Stat tiles inside a section */
+.stiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.stiles.three { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+.stl { background:var(--md-sys-color-surface-container); border-radius:var(--radius-md); padding:10px 12px; display:flex; flex-direction:column; justify-content:flex-start; gap:2px; min-width:0; }
+
+/* Insufficient and empty inside a section */
+.reason { display:flex; gap:6px; align-items:flex-start; color:var(--md-sys-color-on-surface-variant); }
+.reason .ic { margin-top:1px; }
+.sec-empty { color:var(--md-sys-color-on-surface-variant); padding:8px 0 4px; }
+.notice { display:flex; gap:12px; align-items:flex-start; }
+
+/* "Stimato" chip */
+.chip-est { display:inline-flex; align-items:center; gap:4px; height:24px; padding:0 8px 0 6px; border:1px solid var(--md-sys-color-outline); border-radius:var(--radius-sm); background:transparent; color:var(--md-sys-color-on-surface-variant); font:inherit; font-size:12px; line-height:16px; letter-spacing:.4px; cursor:pointer; position:relative; }
+.chip-est::after { content:""; position:absolute; inset:-12px -4px; } /* 48dp target */
+.chip-st { display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 10px 0 8px; border-radius:var(--radius-sm); }
+.chip-st.over { background:var(--md-sys-color-error-container); color:var(--md-sys-color-on-error-container); }
+.chip-st.warn { background:var(--status-warning-container); color:var(--status-on-warning-container); }
+.chip-st.ok { background:var(--status-ok-container); color:var(--status-on-ok-container); }
+
+/* Charts (SVG) */
+.chart { position:relative; margin-top:4px; }
+.chart svg { display:block; width:100%; height:auto; overflow:visible; font-family:inherit; }
+.chart .grid { stroke:var(--md-sys-color-outline-variant); stroke-width:1; shape-rendering:crispEdges; }
+.chart .axis { stroke:var(--md-sys-color-outline); stroke-width:1; shape-rendering:crispEdges; }
+.chart .tick { fill:var(--md-sys-color-on-surface-variant); font-size:12px; letter-spacing:.4px; font-variant-numeric:tabular-nums; }
+.chart .tick.yr { font-size:11px; }
+.chart .s1 { fill:var(--chart-1); } .chart .s2 { fill:var(--chart-2); }
+.chart .l1 { stroke:var(--chart-1); } .chart .l2 { stroke:var(--chart-2); }
+.chart .line { fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.chart .dot { stroke:var(--md-sys-color-surface-container-low); stroke-width:2; }
+.chart .ref { stroke:var(--md-sys-color-on-surface-variant); stroke-width:1.5; stroke-dasharray:6 4; }
+.chart .band { fill:var(--md-sys-color-surface-container-highest); }
+.chart .cross { stroke:var(--md-sys-color-on-surface-variant); stroke-width:1; }
+.chart .hit { fill:transparent; cursor:pointer; outline:none; }
+.chart .hit:focus-visible { stroke:var(--md-sys-color-primary); stroke-width:2; }
+.chart .dim { opacity:.45; }
+.tip { position:absolute; top:-6px; transform:translateX(-50%); z-index:4; min-width:168px; max-width:240px; padding:8px 12px; border-radius:var(--radius-sm); background:var(--md-sys-color-surface-container-high); color:var(--md-sys-color-on-surface); box-shadow:var(--elev-2); pointer-events:none; }
+.tip .tr { display:flex; align-items:center; gap:8px; margin-top:4px; }
+.tip .tr .fig { margin-left:auto; padding-left:12px; }
+.tip .tt { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--md-sys-color-outline-variant); margin-top:6px; padding-top:6px; }
+.chart-note { display:flex; gap:8px; align-items:center; color:var(--md-sys-color-on-surface-variant); padding:4px 0; }
+
+/* Table view (chart equivalent) */
+.dtable { width:100%; border-collapse:collapse; margin-top:4px; }
+.dtable th { text-align:right; font-weight:500; color:var(--md-sys-color-on-surface-variant); padding:6px 4px; border-bottom:1px solid var(--md-sys-color-outline-variant); }
+.dtable td { text-align:right; padding:6px 4px; font-variant-numeric:tabular-nums; }
+.dtable th:first-child, .dtable td:first-child { text-align:left; }
+.dtable tr + tr td { border-top:1px solid var(--md-sys-color-outline-variant); }
+.dtable tfoot td { font-weight:600; border-top:1px solid var(--md-sys-color-outline); }
+
+/* Bottom sheet (period), menu variant on wide windows */
+.sheet-scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); z-index:20; display:flex; align-items:flex-end; }
+.sheet { width:100%; background:var(--md-sys-color-surface-container-low); border-radius:var(--radius-xl) var(--radius-xl) 0 0; padding:8px 0 16px; box-shadow:var(--elev-3); animation:sheet var(--motion-medium) var(--ease-decel); }
+.sheet .grab { width:32px; height:4px; border-radius:2px; background:var(--md-sys-color-on-surface-variant); opacity:.4; margin:8px auto 12px; }
+.sheet h2 { margin:0 24px 8px; font-weight:500; }
+@keyframes sheet { from { transform:translateY(40px); opacity:.5; } }
+.prow { display:flex; align-items:center; gap:16px; width:100%; min-height:56px; padding:6px 24px; border:0; background:transparent; color:var(--md-sys-color-on-surface); font:inherit; text-align:left; cursor:pointer; }
+.prow:hover { background:color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.prow .pl { flex:1; display:flex; flex-direction:column; }
+.prow .chk { width:24px; color:var(--md-sys-color-on-surface); }
+.pmenu { position:absolute; left:104px; top:150px; width:360px; background:var(--md-sys-color-surface-container-high); border-radius:var(--radius-md); box-shadow:var(--elev-2); padding:8px 0; z-index:20; }
+.pmenu .prow { padding:6px 16px; }
+.pmenu-scrim { position:absolute; inset:0; z-index:19; }
+
+/* Date range picker mock (showDateRangePicker) */
+.picker { position:absolute; inset:0; background:var(--md-sys-color-surface-container-high); z-index:30; display:flex; flex-direction:column; }
+.desk .picker { inset:40px auto 40px 50%; width:420px; transform:translateX(-50%); border-radius:var(--radius-xl); box-shadow:var(--elev-3); overflow:hidden; }
+.picker .ph { padding:0 24px 12px 64px; border-bottom:1px solid var(--md-sys-color-outline-variant); }
+.cal { padding:8px 12px; overflow:auto; }
+.cal h3 { margin:12px 12px 8px; font-weight:500; }
+.cal .wk, .cal .days { display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; }
+.cal .wk span { height:32px; line-height:32px; color:var(--md-sys-color-on-surface-variant); }
+.cal .days span { height:44px; display:grid; place-items:center; position:relative; }
+.cal .days span.in { background:var(--md-sys-color-secondary-container); }
+.cal .days span.edge::before { content:""; position:absolute; width:40px; height:40px; border-radius:999px; background:var(--md-sys-color-primary); }
+.cal .days span.edge b { position:relative; color:var(--md-sys-color-on-primary); font-weight:500; }
+.cal .days span.edge.s { background:linear-gradient(90deg, transparent 50%, var(--md-sys-color-secondary-container) 50%); }
+.cal .days span.edge.e { background:linear-gradient(90deg, var(--md-sys-color-secondary-container) 50%, transparent 50%); }
+.cal .days b { font-weight:500; }
+
+/* Loading spinner */
+.spinner { width:40px; height:40px; border-radius:999px; border:4px solid var(--md-sys-color-surface-container-highest); border-top-color:var(--md-sys-color-primary); animation:spin 1s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration:3s; } }
+.center { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:32px; text-align:center; }
+.page-head a { color:var(--md-sys-color-primary); }
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>My Vehicles · Report (Step R.2)</h1>
+  <p class="t-body-small muted">Proposta da approvare. Specifica: <code>docs/06-reports.md</code>; regole visive: <code>docs/07-design-system.md</code> §11. Dati di esempio generati (oggi = 28/12/2026), coerenti tra filtri. Tutto è cliccabile: chip veicolo, selettore periodo, barre e punti dei grafici (tooltip), <span class="ic s16">&#xf101;</span> tabella, «Stimato», <span class="ic s16">&#xe88e;</span>. <a href="index.html">← Altri schermi</a></p>
+  <div class="toggle" role="group" aria-label="Tema">
+    <button data-theme-set="light" aria-pressed="true"><span class="ic s18">&#xe518;</span>Chiaro</button>
+    <button data-theme-set="dark" aria-pressed="false"><span class="ic s18">&#xe51c;</span>Scuro</button>
+  </div>
+</header>
+
+<section class="group">
+  <h2>Compact · 360 dp (telefono)</h2>
+  <p class="t-body-small muted">Una colonna, sezioni raggruppate (Spese · Carburante e km · Manutenzione). Filtri sotto la barra: periodo (foglio inferiore con preset + intervallo personalizzato), poi chip veicolo. Scorri dentro ogni telefono.</p>
+  <div class="frames" id="phones"></div>
+</section>
+
+<section class="group">
+  <h2>Expanded · 1180 dp (NavigationRail)</h2>
+  <p class="t-body-small muted">≥ 840 dp: filtri su una riga, griglia a due colonne, sezioni affiancate a coppie (stessa altezza). Il periodo si apre come menu.</p>
+  <div class="frames" id="desks"></div>
+</section>
+
+<script>
+/* PROTOTYPE (throwaway) — Step R.2, question "what should the Reports screen look like?". Not production code. */
+/* ---------- Icons (subset font assets/MaterialSymbolsRounded-reports.woff) ---------- */
+const CP = {"directions_car":"eff7","local_gas_station":"e546","car_repair":"ea56","monitoring":"f190","settings":"e8b8","date_range":"e916","expand_more":"e5cf","check":"e668","close":"e5cd","calendar_month":"ebcc","info":"e88e","error":"f8b6","schedule":"efd6","check_circle":"f0be","event_repeat":"eb7b","chevron_right":"e5cc","refresh":"e5d5","route":"eacd","speed":"e9e4","euro":"ea15","payments":"ef63","receipt_long":"ef6e","history":"e8b3","category":"e72c","build":"f8cd","tire_repair":"ebc8","local_car_wash":"e542","battery_full":"e1a5","table_rows":"f101","bar_chart":"e26b","show_chart":"e6e1","sell":"f05b","repeat":"e040","water_drop":"e798","more_vert":"e5d4","arrow_back":"e5c4","add":"e145","shield":"e9e0","description":"e873","warning":"f083","ac_unit":"eb3b","place":"f1db","sticky_note_2":"f1fc"};
+const ic = (n, cls = '') => `<span class="ic ${cls}" aria-hidden="true">&#x${CP[n]};</span>`;
+const MARK = `<svg viewBox="0 0 256 256" aria-label="My Vehicles" role="img"><path fill="currentColor" d="M76,194 L76,62 A18,18 0 0 0 40,62 L40,194 A18,18 0 0 0 76,194 Z M44.04,73.36 L114.04,159.36 A18,18 0 0 0 141.96,136.64 L71.96,50.64 A18,18 0 0 0 44.04,73.36 Z M141.96,159.36 L211.96,73.36 A18,18 0 0 0 184.04,50.64 L114.04,136.64 A18,18 0 0 0 141.96,159.36 Z M180,62 L180,194 A18,18 0 0 0 216,194 L216,62 A18,18 0 0 0 180,62 Z"/></svg>`;
+
+/* ---------- Dates and formats (docs/06 §3.5: € 2 dp, €/km 3 dp, €/L 3 dp, km/L 2 dp, L/100km 1 dp, km 0 dp, days 1 dp, % 0 dp) ---------- */
+const E = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
+const D = e => { const t = new Date(e * 864e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
+const p2 = n => String(n).padStart(2, '0');
+const fd = e => { const { y, m, d } = D(e); return `${p2(d)}/${p2(m)}/${y}`; };
+const TODAY = E(2026, 12, 28);
+const NF = {}; const N = (v, d) => (NF[d] ??= new Intl.NumberFormat('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })).format(v);
+const eur = v => '€' + N(v, 2), eurL = v => '€' + N(v, 3) + '/L', eurKm = v => '€' + N(v, 3) + '/km';
+const kmf = v => N(v, 0) + ' km', kmpl = v => N(v, 2) + ' km/L', l100 = v => N(v, 1) + ' L/100 km', lit = v => N(v, 2) + ' L', pct = v => N(v * 100, 0) + '%';
+const MON = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const MONL = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Demo data (generated, deterministic) ---------- */
+function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
+const VEH = [
+  { id:'panda', name:'Fiat Panda', plate:'FP482KX', fuel:'petrol', color:'#FF0000', purchase:[E(2019,3,15), 12], start:E(2021,1,4), odo:18400, kmDay:31, kmpl:15.4, tank:[22,34], full:true, seed:7 },
+  { id:'golf', name:'Volkswagen Golf', plate:'GK917RT', fuel:'diesel', color:'#0000FF', purchase:[E(2021,2,1), 5], start:E(2021,2,1), odo:5, kmDay:46, kmpl:19.6, tank:[32,46], full:true, seed:11 },
+  { id:'yaris', name:'Toyota Yaris', plate:'GM205LZ', fuel:'petrol', color:'#FFFFFF', purchase:[E(2022,5,10), null], start:E(2022,5,10), odo:20, kmDay:24, kmpl:22.5, tank:[20,32], full:false, seed:23 },
+  { id:'vespa', name:'Vespa Primavera', plate:'X4B7KD', fuel:'petrol', color:'#FFFF00', purchase:[E(2026,12,1), null] },
+];
+const VB = Object.fromEntries(VEH.map(v => [v.id, v]));
+const FUEL = { petrol:'Benzina', diesel:'Diesel' };
+const PLACES = ['Q8 · Via Emilia, Bologna','Eni · A14 Secchia Ovest','IP · Via Saragozza, Bologna','Tamoil · Casalecchio','Esso · Via Stalingrado','Q8 Easy · San Lazzaro'];
+const price = (fuel, e) => { const t = (e - E(2021,1,1)) / 365.25;
+  return (fuel === 'petrol' ? 1.66 : 1.58) + 0.012 * t + 0.06 * Math.sin(2 * Math.PI * (t - 0.35)) + 0.30 * Math.exp(-((t - 1.45) ** 2) / 0.05); };
+const REFUELS = []; let rid = 0;
+for (const v of VEH.filter(v => v.seed)) { const r = rng(v.seed); let e = v.start, odo = v.odo;
+  for (;;) { const liters = r2(v.tank[0] + r() * (v.tank[1] - v.tank[0]));
+    const season = 1 - 0.07 * Math.cos(2 * Math.PI * (D(e).m - 1) / 12);
+    const drive = liters * v.kmpl * season * (0.92 + r() * 0.16);
+    e += Math.max(3, Math.round(drive / v.kmDay * (0.75 + r() * 0.5))); odo += Math.round(drive);
+    if (e > TODAY - 2) break;
+    const unit = r3(price(v.fuel, e) + (r() - 0.5) * 0.06);
+    REFUELS.push({ id:'r' + String(++rid).padStart(4, '0'), v:v.id, date:e, odo, liters, unit, total:r2(liters * unit),
+      tank: v.full ? (r() < 0.85 ? 100 : (r() < 0.5 ? 50 : 75)) : null, place: PLACES[Math.floor(r() * PLACES.length)] });
+  } }
+REFUELS.push({ id:'r9999', v:'vespa', date:E(2026,12,14), odo:120, liters:6.2, unit:1.799, total:11.15, tank:100, place:'IP · Via Saragozza, Bologna' });
+const TYPES = { tagliando:['Tagliando','build'], olio:['Cambio olio','water_drop'], gomme:['Cambio gomme','tire_repair'], lavaggio:['Lavaggio','local_car_wash'],
+  batteria:['Batteria','battery_full'], clima:['Climatizzatore','ac_unit'], bollo:['Bollo','description'], assic:['Assicurazione','shield'] };
+const odoAt = (vid, e) => { let best = null; for (const r of REFUELS) if (r.v === vid && r.date <= e) best = r; return best ? Math.round(best.odo + VB[vid].kmDay * (e - best.date)) : null; };
+const SERVICES = []; { const r = rng(99); let sid = 0;
+  const plan = { panda:[['assic',6,389],['bollo',4,182.4],['tagliando',3,210],['olio',3,78],['gomme',4,64],['gomme',11,64],['lavaggio',8,15]],
+                 golf:[['assic',2,512],['bollo',3,256.5],['tagliando',12,289],['olio',6,95],['gomme',4,70],['gomme',11,70],['lavaggio',5,18],['lavaggio',9,18]],
+                 yaris:[['assic',5,341],['tagliando',5,180],['clima',7,89],['lavaggio',11,15]] };
+  for (const [vid, items] of Object.entries(plan)) for (let y = 2021; y <= 2026; y++) for (const [type, m, base] of items) {
+    const day = 3 + Math.floor(r() * 24), e = E(y, m, day);
+    if (e < VB[vid].start + 20 || e > TODAY) continue;
+    const noOdo = type === 'assic' || type === 'bollo';
+    SERVICES.push({ id:'s' + String(++sid).padStart(4, '0'), v:vid, type, date:e, odo: noOdo ? null : odoAt(vid, e), amount: r2(base * (0.92 + r() * 0.16) * (1 + (y - 2021) * 0.03)), place: r() < 0.5 ? 'Officina Rossi' : null });
+  }
+  SERVICES.push({ id:'s9001', v:'panda', type:'batteria', date:E(2026,10,3), odo:odoAt('panda', E(2026,10,3)), amount:119.9, place:'Autoricambi Emilia' });
+}
+const REMINDERS = [
+  { v:'panda', type:'olio', every:15000, state:'over', remaining:-210 },
+  { v:'golf', type:'gomme', every:20000, state:'warn', remaining:1460 },
+  { v:'yaris', type:'tagliando', every:15000, state:'ok', remaining:11070 },
+];
+
+/* ---------- Calculations (sketch of docs/06 §2–4, enough to keep the demo coherent) ---------- */
+function bounds(p) { const { y, m } = D(TODAY);
+  switch (p) { case 'month': return [E(y, m, 1), TODAY];
+    case '12m': { let mm = m - 11, yy = y; if (mm < 1) { mm += 12; yy--; } return [E(yy, mm, 1), TODAY]; }
+    case 'ytd': return [E(y, 1, 1), TODAY]; case 'last': return [E(y - 1, 1, 1), E(y - 1, 12, 31)];
+    case 'all': return [null, null]; case 'custom': return [E(2026, 3, 1), E(2026, 6, 30)]; } }
+const PRESETS = [['month','Questo mese'],['12m','Ultimi 12 mesi'],['ytd','Da inizio anno'],['last','Anno scorso'],['all','Tutto il periodo']];
+const presetLabel = p => p === 'custom' ? 'Personalizzato' : PRESETS.find(x => x[0] === p)[1];
+const rangeLabel = (P, eff) => { const [f, t] = P[0] == null ? eff : P; return f == null ? 'Nessun dato' : `${fd(f)} – ${fd(t)}`; };
+const inP = (e, [f, t]) => (f == null || e >= f) && (t == null || e <= t);
+const byKey = (a, b) => a.date - b.date || (a.odo ?? -1) - (b.odo ?? -1) || (a.id < b.id ? -1 : 1);
+
+function makeBuckets(P, recs) { let [f, t] = P;
+  if (f == null) { if (!recs.length) return { list: [], eff: [null, null] }; f = Math.min(...recs.map(r => r.date)); t = Math.max(TODAY, ...recs.map(r => r.date)); }
+  const a = D(f), b = D(t), n = (b.y - a.y) * 12 + (b.m - a.m) + 1, list = [];
+  if (n <= 24) for (let k = 0; k < n; k++) { const mm = (a.m - 1 + k) % 12, yy = a.y + Math.floor((a.m - 1 + k) / 12);
+      list.push({ key: yy * 12 + mm, short: MON[mm], long: `${MONL[mm]} ${yy}`, year: yy, jan: mm === 0 }); }
+  else for (let yy = a.y; yy <= b.y; yy++) list.push({ key: yy, short: String(yy), long: String(yy), year: yy });
+  return { list, monthly: n <= 24, eff: [f, t], idx: e => { const { y, m } = D(e); const k = n <= 24 ? y * 12 + m - 1 : y; return list.findIndex(x => x.key === k); } };
+}
+function readings(vid) { const v = VB[vid]; const rs = [...REFUELS, ...SERVICES].filter(r => r.v === vid && r.odo != null).map(r => ({ date: r.date, odo: r.odo, id: r.id }));
+  if (v.purchase[1] != null) rs.push({ date: v.purchase[0], odo: v.purchase[1], id: 'p' }); return rs.sort(byKey); }
+function kmFor(vid, P) { const rs = readings(vid), inside = rs.filter(r => inP(r.date, P));
+  if (!inside.length) return { reason: 'noReadingInPeriod' };
+  const end = inside[inside.length - 1]; const before = P[0] == null ? [] : rs.filter(r => r.date < P[0]);
+  const start = before.length ? before[before.length - 1] : inside[0];
+  if (start === end) return { reason: 'singleReading' };
+  const km = end.odo - start.odo; if (km < 0) return { reason: 'inconsistentOdometer' };
+  return { km, start, end, perMonth: end.date > start.date ? km * 30.4375 / (end.date - start.date) : null };
+}
+function consumption(vid, P, B) { const rs = REFUELS.filter(r => r.v === vid).sort(byKey); const segs = []; let anchor = null, liters = 0;
+  for (const r of rs) { if (anchor) liters += r.liters;
+    if (r.tank === 100 && r.odo != null) { if (anchor) { const k = r.odo - anchor.odo; if (k > 0) segs.push({ end: r, km: k, liters }); } anchor = r; liters = 0; } }
+  let samples = segs.filter(s => inP(s.end.date, P)), method = 'full';
+  if (!samples.length) { method = 'naive'; const wo = rs.filter(r => r.odo != null);
+    samples = []; for (let i = 1; i < wo.length; i++) { const c = wo[i], dk = c.odo - wo[i - 1].odo; if (inP(c.date, P) && dk > 0) samples.push({ end: c, km: dk, liters: c.liters }); } }
+  if (!samples.length) return { reason: 'noConsumptionPair' };
+  const km = samples.reduce((s, x) => s + x.km, 0), l = samples.reduce((s, x) => s + x.liters, 0);
+  const trend = B.list.map(() => [0, 0]); samples.forEach(s => { const i = B.idx(s.end.date); if (i >= 0) { trend[i][0] += s.km; trend[i][1] += s.liters; } });
+  return { kmPerL: km / l, lPer100: l / km * 100, method, count: samples.length, trend: trend.map(([k, li]) => li ? k / li : null) };
+}
+function compute(vsel, pkey) {
+  const P = bounds(pkey), scope = vsel === 'all' ? VEH.map(v => v.id) : [vsel];
+  const rf = REFUELS.filter(r => scope.includes(r.v)), sv = SERVICES.filter(s => scope.includes(s.v));
+  const rfP = rf.filter(r => inP(r.date, P)), svP = sv.filter(s => inP(s.date, P));
+  const B = makeBuckets(P, [...rf, ...sv]);
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const perV = scope.map(id => { const f = sum(rfP.filter(r => r.v === id), r => r.total), s = sum(svP.filter(x => x.v === id), x => x.amount);
+    const k = kmFor(id, P), rr = rfP.filter(r => r.v === id).sort(byKey);
+    return { id, fuel: f, services: s, total: f + s, km: k, refuels: rr, cons: consumption(id, P, B) }; });
+  const fuel = sum(rfP, r => r.total), services = sum(svP, s => s.amount);
+  // trend
+  const trend = B.list.map(() => ({ fuel: 0, services: 0 }));
+  rfP.forEach(r => { const i = B.idx(r.date); if (i >= 0) trend[i].fuel += r.total; });
+  svP.forEach(s => { const i = B.idx(s.date); if (i >= 0) trend[i].services += s.amount; });
+  // cost per km
+  const usable = perV.filter(p => p.km.km > 0), excluded = perV.filter(p => !(p.km.km > 0) && p.total > 0).length;
+  const kmSum = sum(usable, p => p.km.km);
+  const cpk = kmSum ? { fuel: sum(usable, p => p.fuel) / kmSum, running: sum(usable, p => p.total) / kmSum } : null;
+  // fuel price per fuel type
+  const groups = ['petrol', 'diesel'].map(ft => { const rs = rfP.filter(r => VB[r.v].fuel === ft); if (!rs.length) return null;
+    const tr = B.list.map(() => [0, 0]); rs.forEach(r => { const i = B.idx(r.date); if (i >= 0) { tr[i][0] += r.total; tr[i][1] += r.liters; } });
+    return { ft, avg: sum(rs, r => r.total) / sum(rs, r => r.liters), min: Math.min(...rs.map(r => r.unit)), max: Math.max(...rs.map(r => r.unit)), count: rs.length, trend: tr.map(([t, l]) => l ? t / l : null) }; }).filter(Boolean);
+  // by service type
+  const types = {}; svP.forEach(s => { (types[s.type] ??= { type: s.type, total: 0, count: 0 }); types[s.type].total += s.amount; types[s.type].count++; });
+  const byType = Object.values(types).sort((a, b) => b.total - a.total || TYPES[a.type][0].localeCompare(TYPES[b.type][0]));
+  byType.forEach(t => t.share = t.total / services);
+  // last per type (period ignored)
+  const last = scope.map(id => { const cur = Math.max(0, ...readings(id).map(r => r.odo)); const m = {};
+    sv.filter(s => s.v === id && s.date <= TODAY).forEach(s => { if (!m[s.type] || byKey(m[s.type], s) < 0) m[s.type] = s; });
+    return { id, rows: Object.values(m).sort((a, b) => b.date - a.date).map(s => ({ ...s, days: Math.max(0, TODAY - s.date), kmSince: s.odo != null && cur - s.odo >= 0 ? cur - s.odo : null })) }; }).filter(g => g.rows.length);
+  // biggest
+  const top = (a, f) => a.length ? [...a].sort((x, y) => f(y) - f(x) || y.date - x.date)[0] : null;
+  const big = { byTotal: top(rfP, r => r.total), byUnit: top(rfP, r => r.unit), service: top(svP, s => s.amount) };
+  // reminders
+  const rem = REMINDERS.filter(r => scope.includes(r.v));
+  const next = rem.filter(r => r.state !== 'over').sort((a, b) => a.remaining - b.remaining)[0];
+  return { P, scope, vsel, pkey, B, perV, fuel, services, total: fuel + services, nRefuels: rfP.length, nServices: svP.length, rfP, trend, cpk, excluded,
+    kmSum: sum(perV.filter(p => p.km.km != null), p => p.km.km), groups, byType, last, big,
+    rem: { total: rem.length, over: rem.filter(r => r.state === 'over').length, warn: rem.filter(r => r.state === 'warn').length, next } };
+}
+
+/* ---------- Copy (Italian, docs/07 §11.9) ---------- */
+const REASON = {
+  noReadingInPeriod: 'Nessuna lettura del contachilometri nel periodo',
+  singleReading: 'Una sola lettura del contachilometri: ne servono due',
+  inconsistentOdometer: 'Letture del contachilometri incoerenti',
+  zeroKm: 'Nessun km percorso nel periodo',
+  noConsumptionPair: 'Servono due rifornimenti con chilometraggio',
+  oneRefuel: 'Serve più di un rifornimento',
+};
+const nRef = n => n === 1 ? '1 rifornimento' : `${n} rifornimenti`;
+const nSrv = n => n === 1 ? '1 manutenzione' : `${n} manutenzioni`;
+
+/* ---------- Chart primitives (SVG; Flutter: fl_chart, docs/07 §11.4) ---------- */
+function niceStep(raw) { const p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function scale(min, max, ticks, zero) { if (zero) min = 0; if (max <= min) max = min + (zero ? 1 : Math.abs(min) * 0.1 || 1);
+  const step = niceStep((max - min) / ticks), lo = zero ? 0 : Math.floor(min / step) * step; let hi = Math.ceil(max / step) * step; if (hi <= lo) hi = lo + step;
+  const vals = []; for (let v = lo; v <= hi + step / 1e6; v += step) vals.push(v); return { lo, hi, vals }; }
+const H = 196, PT = 8, AX = 30, PR = 4;
+function axes(B, w, padL, sc, fmtTick) { const ph = H - PT - AX, y = v => PT + ph - (v - sc.lo) / (sc.hi - sc.lo) * ph; let s = '';
+  sc.vals.forEach((v, i) => { s += `<line class="${i ? 'grid' : 'axis'}" x1="${padL}" x2="${w - PR}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${fmtTick(v)}</text>`; });
+  const n = B.list.length, slot = (w - padL - PR) / n, every = Math.max(1, Math.ceil(30 / slot));
+  const multiYear = B.monthly && B.list[0].year !== B.list[n - 1].year;
+  B.list.forEach((b, i) => { const x = padL + slot * (i + .5);
+    if (i % every === 0) s += `<text class="tick" x="${x}" y="${H - AX + 16}" text-anchor="middle">${b.short}</text>`;
+    if (multiYear && (i === 0 || b.jan)) s += `<text class="tick yr" x="${x}" y="${H - AX + 29}" text-anchor="middle">${b.year}</text>`; });
+  return { s, y, slot, ph }; }
+function tipBox(w, x, title, rows, total) {
+  const left = Math.min(Math.max(x, 92), w - 92);
+  return `<div class="tip" role="status" style="left:${left / w * 100}%"><div class="t-label-medium muted">${esc(title)}</div>${rows.map(r =>
+    `<div class="tr t-body-small">${r.key}<span class="muted">${esc(r.name)}</span><span class="fig t-label-large">${r.value}</span></div>`).join('')}${total ? `<div class="tt t-body-small"><span class="muted">${total[0]}</span><span class="fig t-label-large">${total[1]}</span></div>` : ''}</div>`; }
+function stackedColumns(id, B, series, w, st, fmtTick, fmtVal) {
+  const padL = 52, n = B.list.length, tots = B.list.map((_, i) => series.reduce((s, x) => s + x.vals[i], 0));
+  const sc = scale(0, Math.max(...tots), 3, true), A = axes(B, w, padL, sc, fmtTick), bw = Math.min(24, A.slot * 0.62), sel = st.tip?.id === id ? st.tip.i : -1;
+  let marks = '', hits = '';
+  B.list.forEach((b, i) => { const x0 = padL + i * A.slot + (A.slot - bw) / 2; let base = A.y(0), first = true;
+    if (i === sel) marks = `<rect class="band" x="${padL + i * A.slot + 2}" y="${PT}" width="${A.slot - 4}" height="${A.ph}" rx="4"/>` + marks;
+    const nz = series.map((s, k) => s.vals[i] > 0 ? k : -1).filter(k => k >= 0), topK = nz[nz.length - 1];
+    series.forEach((s, k) => { const v = s.vals[i]; if (!(v > 0)) return; let h = v / sc.hi * A.ph; let yb = base; if (!first) { yb -= 2; h -= 2; } if (h < 1) h = 1;
+      const yt = yb - h, r = k === topK ? Math.min(4, h, bw / 2) : 0;
+      marks += `<path class="${s.cls}${sel >= 0 && i !== sel ? ' dim' : ''}" d="M${x0},${yb} V${yt + r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + bw - r} Q${x0 + bw},${yt} ${x0 + bw},${yt + r} V${yb} Z"/>`;
+      base = yt; first = false; });
+    const lab = `${b.long}: ` + series.map(s => `${s.name} ${fmtVal(s.vals[i])}`).join(', ') + `, totale ${fmtVal(tots[i])}`;
+    hits += `<rect class="hit" tabindex="0" role="button" aria-label="${esc(lab)}" data-tip="${id}:${i}" x="${padL + i * A.slot}" y="0" width="${A.slot}" height="${H}"/>`; });
+  const tip = sel >= 0 ? tipBox(w, padL + A.slot * (sel + .5), B.list[sel].long, series.map(s => ({ key: `<span class="swatch ${s.bg}"></span>`, name: s.name, value: fmtVal(s.vals[sel]) })), ['Totale', fmtVal(tots[sel])]) : '';
+  return `<div class="chart">${tip}<svg viewBox="0 0 ${w} ${H}" role="img" aria-label="${esc(series.map(s => s.name).join(' e ') + ' per ' + (B.monthly ? 'mese' : 'anno'))}">${A.s}${marks}${hits}</svg></div>`;
+}
+function lineChart(id, B, series, w, st, fmtTick, fmtVal, ref) {
+  const padL = 52, all = series.flatMap(s => s.vals).filter(v => v != null); if (ref) all.push(ref.value);
+  const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.15 || hi * 0.05;
+  const sc = scale(lo - pad, hi + pad, 3, false), A = axes(B, w, padL, sc, fmtTick), sel = st.tip?.id === id ? st.tip.i : -1;
+  const X = i => padL + A.slot * (i + .5); let marks = '', hits = '';
+  if (ref) marks += `<line class="ref" x1="${padL}" x2="${w - PR}" y1="${A.y(ref.value)}" y2="${A.y(ref.value)}"/>`;
+  if (sel >= 0) marks += `<line class="cross" x1="${X(sel)}" x2="${X(sel)}" y1="${PT}" y2="${PT + A.ph}"/>`;
+  series.forEach(s => { let d = '', pen = false; s.vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(i)},${A.y(v)} `; pen = true; });
+    marks += `<path class="line ${s.lcls}" d="${d}"/>`;
+    s.vals.forEach((v, i) => { if (v != null) marks += `<circle class="dot ${s.cls}" cx="${X(i)}" cy="${A.y(v)}" r="${i === sel ? 6 : 4}"/>`; }); });
+  B.list.forEach((b, i) => { const lab = `${b.long}: ` + series.map(s => `${s.name} ${s.vals[i] == null ? 'nessun dato' : fmtVal(s.vals[i])}`).join(', ');
+    hits += `<rect class="hit" tabindex="0" role="button" aria-label="${esc(lab)}" data-tip="${id}:${i}" x="${padL + i * A.slot}" y="0" width="${A.slot}" height="${H}"/>`; });
+  const tip = sel >= 0 ? tipBox(w, X(sel), B.list[sel].long, series.map(s => ({ key: `<span class="lkey ${s.bg}"></span>`, name: s.name, value: s.vals[sel] == null ? '–' : fmtVal(s.vals[sel]) }))) : '';
+  return `<div class="chart">${tip}<svg viewBox="0 0 ${w} ${H}" role="img" aria-label="${esc(series.map(s => s.name).join(' e ') + ' per ' + (B.monthly ? 'mese' : 'anno'))}">${A.s}${marks}${hits}</svg></div>`;
+}
+function dataTable(B, cols, rows, foot) {
+  return `<table class="dtable t-body-small"><thead><tr><th>${B.monthly ? 'Mese' : 'Anno'}</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r, i) => `<tr><td>${B.list[i].long}</td>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>${foot ? `<tfoot><tr><td>${foot[0]}</td>${foot.slice(1).map(v => `<td>${v}</td>`).join('')}</tr></tfoot>` : ''}</table>`; }
+
+/* ---------- Building blocks ---------- */
+const dot = id => `<span class="dot" style="background:${VB[id].color}"></span>`;
+const vname = id => VB[id].name;
+const secHead = (icon, title, actions = '') => `<div class="sec-h" data-sec="${icon}">${ic(icon, 's20')}<h3 class="t-title-medium" role="heading" aria-level="3">${title}</h3>${actions}</div>`;
+const tableBtn = (st, id) => st.tables[id] ? `<button class="iconbtn" data-table="${id}" aria-label="Mostra grafico" title="Mostra grafico">${ic('bar_chart', 's20')}</button>`
+  : `<button class="iconbtn" data-table="${id}" aria-label="Mostra tabella" title="Mostra tabella">${ic('table_rows', 's20')}</button>`;
+const reason = key => `<div class="reason t-body-small">${ic('info', 's16')}<span>${REASON[key]}</span></div>`;
+const naFig = (cls = 'kfig') => `<div class="${cls} na" aria-label="Non disponibile">–</div>`;
+const card = (inner, span = false, extra = '') => `<article class="card static sec${span ? ' span2' : ''}" ${extra}>${inner}</article>`;
+const estChip = () => `<button class="chip-est" data-help="cons" aria-label="Consumo stimato: come si calcola">${ic('info', 's16')}Stimato</button>`;
+const tooFew = 'Andamento disponibile con un periodo di almeno 2 mesi';
+
+/* ---------- Sections (docs/06 §4; order and grouping docs/07 §11.2) ---------- */
+function secSpend(R) { const fleet = R.vsel === 'all';
+  const share = R.total ? R.fuel / R.total : 0;
+  let h = secHead('payments', 'Spesa') + `<div class="t-label-large muted">Totale nel periodo</div><div class="hero">${eur(R.total)}</div>`;
+  if (R.total) h += `<div class="segbar" role="img" aria-label="Carburante ${pct(share)}, manutenzioni ${pct(1 - share)}">${R.fuel ? `<i class="bg1" style="flex:${R.fuel}"></i>` : ''}${R.services ? `<i class="bg2" style="flex:${R.services}"></i>` : ''}</div>`;
+  h += `<div class="lrow"><span class="swatch bg1"></span><div class="grow"><div class="t-body-medium">Carburante</div><div class="t-body-small muted">${nRef(R.nRefuels)}</div></div><div class="end"><div class="t-title-medium fig">${eur(R.fuel)}</div><div class="t-body-small muted num">${R.total ? pct(share) : '–'}</div></div></div>
+    <div class="lrow"><span class="swatch bg2"></span><div class="grow"><div class="t-body-medium">Manutenzioni</div><div class="t-body-small muted">${nSrv(R.nServices)}</div></div><div class="end"><div class="t-title-medium fig">${eur(R.services)}</div><div class="t-body-small muted num">${R.total ? pct(1 - share) : '–'}</div></div></div>`;
+  if (fleet) { const rows = R.perV.filter(p => p.total > 0).sort((a, b) => b.total - a.total || vname(a.id).localeCompare(vname(b.id))), mx = Math.max(...rows.map(p => p.total), 1);
+    if (rows.length) h += `<h4 class="t-title-small">Per veicolo</h4>` + rows.map(p => `<div class="mrow"><div class="row" style="gap:8px">${dot(p.id)}<span class="grow t-body-medium ellipsis">${vname(p.id)}</span><span class="t-title-small fig">${eur(p.total)}</span></div>
+      <div class="hbar" role="img" aria-label="${vname(p.id)}: carburante ${eur(p.fuel)}, manutenzioni ${eur(p.services)}">${p.fuel ? `<i class="bg1" style="width:${p.fuel / mx * 100}%"></i>` : ''}${p.services ? `<i class="bg2" style="width:${p.services / mx * 100}%"></i>` : ''}</div>
+      <div class="t-body-small muted num" style="margin-top:4px">Carburante ${eur(p.fuel)} · Manutenzioni ${eur(p.services)}</div></div>`).join(''); }
+  return card(h); }
+function secTrend(R, st, w) { const B = R.B;
+  let h = secHead('bar_chart', 'Andamento della spesa', B.list.length >= 2 ? tableBtn(st, 'trend') : '');
+  if (B.list.length < 2) return card(h + `<div class="chart-note t-body-small">${ic('info', 's16')}${tooFew}</div>`);
+  h += `<div class="sec-sub t-body-small muted">${B.monthly ? 'Per mese' : 'Per anno'}</div>`;
+  const series = [{ name: 'Carburante', cls: 's1', bg: 'bg1', vals: R.trend.map(t => t.fuel) }, { name: 'Manutenzioni', cls: 's2', bg: 'bg2', vals: R.trend.map(t => t.services) }];
+  if (st.tables.trend) h += dataTable(B, ['Carburante', 'Manutenzioni', 'Totale'], R.trend.map(t => [eur(t.fuel), eur(t.services), eur(t.fuel + t.services)]), ['Totale', eur(R.fuel), eur(R.services), eur(R.total)]);
+  else h += `<div class="legend t-body-small"><span class="it"><span class="swatch bg1"></span>Carburante</span><span class="it"><span class="swatch bg2"></span>Manutenzioni</span></div>` +
+    stackedColumns('trend', B, series, w, st, v => '€' + N(v, 0), eur);
+  return card(h); }
+function secCpk(R) { const fleet = R.vsel === 'all';
+  let h = secHead('euro', 'Costo per km');
+  if (!fleet) { const p = R.perV[0], why = p.km.reason ?? (p.km.km === 0 ? 'zeroKm' : null);
+    if (why) return card(h + `<div class="stiles"><div class="stl"><span class="t-label-medium muted">Solo carburante</span>${naFig()}</div><div class="stl"><span class="t-label-medium muted">Carburante + manutenzioni</span>${naFig()}</div></div><div style="margin-top:8px">${reason(why)}</div>`);
+    return card(h + `<div class="stiles"><div class="stl"><span class="t-label-medium muted">Solo carburante</span><span class="kfig">${eurKm(p.fuel / p.km.km)}</span></div><div class="stl"><span class="t-label-medium muted">Carburante + manutenzioni</span><span class="kfig">${eurKm(p.total / p.km.km)}</span></div></div>
+      <div class="t-body-small muted num" style="margin-top:8px">Su ${kmf(p.km.km)} percorsi nel periodo</div>`); }
+  if (!R.cpk) return card(h + naFig() + reason('noReadingInPeriod'));
+  h += `<div class="stiles"><div class="stl"><span class="t-label-medium muted">Solo carburante</span><span class="kfig">${eurKm(R.cpk.fuel)}</span></div><div class="stl"><span class="t-label-medium muted">Carburante + manutenzioni</span><span class="kfig">${eurKm(R.cpk.running)}</span></div></div>`;
+  if (R.excluded) h += `<div style="margin-top:8px">${`<div class="reason t-body-small">${ic('info', 's16')}<span>${R.excluded === 1 ? '1 veicolo escluso' : R.excluded + ' veicoli esclusi'}: km non disponibili nel periodo</span></div>`}</div>`;
+  const rows = [...R.perV].filter(p => p.total > 0).sort((a, b) => ((b.km.km > 0 ? b.total / b.km.km : -1) - (a.km.km > 0 ? a.total / a.km.km : -1)));
+  h += `<h4 class="t-title-small">Per veicolo</h4>` + rows.map(p => { const ok = p.km.km > 0;
+    return `<div class="lrow">${dot(p.id)}<div class="grow"><div class="t-body-medium ellipsis">${vname(p.id)}</div><div class="t-body-small muted num">${ok ? 'Solo carburante ' + eurKm(p.fuel / p.km.km) : REASON[p.km.reason ?? 'zeroKm']}</div></div><div class="t-title-small fig end">${ok ? eurKm(p.total / p.km.km) : '–'}</div></div>`; }).join('');
+  return card(h); }
+function secBig(R, wide) { const b = R.big;
+  let h = secHead('receipt_long', 'Spese più alte');
+  if (!b.byTotal && !b.service) return card(h + `<div class="sec-empty t-body-medium">Nessuna spesa nel periodo</div>`, wide);
+  const row = (label, rec, value, sub) => `<div class="${wide ? 'stl' : 'lrow'}" style="${wide ? '' : 'align-items:flex-start'}"><div class="grow" style="min-width:0"><div class="t-label-medium muted">${label}</div>${wide ? `<div class="t-title-medium fig">${rec ? value : '–'}</div>` : ''}<div class="t-body-small muted num">${rec ? sub : 'Nessun record nel periodo'}</div></div>${wide ? '' : `<div class="t-title-medium fig end">${rec ? value : '–'}</div>`}</div>`;
+  const sub = r => `${fd(r.date)} · ${vname(r.v)}${r.place ? ' · ' + esc(r.place) : ''}`;
+  const items = [row('Rifornimento più caro', b.byTotal, b.byTotal && eur(b.byTotal.total), b.byTotal && sub(b.byTotal)),
+    row('Prezzo al litro più alto', b.byUnit, b.byUnit && eurL(b.byUnit.unit), b.byUnit && sub(b.byUnit)),
+    row('Manutenzione più cara', b.service, b.service && eur(b.service.amount), b.service && `${TYPES[b.service.type][0]} · ${fd(b.service.date)} · ${vname(b.service.v)}`)];
+  return card(h + (wide ? `<div class="stiles three">${items.join('')}</div>` : items.join('')), wide); }
+function secKm(R) { const fleet = R.vsel === 'all';
+  let h = secHead('route', 'Km percorsi');
+  if (!fleet) { const k = R.perV[0].km; if (k.reason) return card(h + naFig() + reason(k.reason));
+    return card(h + `<div class="row" style="gap:12px;align-items:baseline"><span class="kfig">${kmf(k.km)}</span>${k.perMonth != null ? `<span class="t-body-medium muted num">${kmf(k.perMonth)}/mese</span>` : ''}</div>
+      <div class="t-body-small muted num" style="margin-top:4px">Da ${kmf(k.start.odo)} (${fd(k.start.date)}) a ${kmf(k.end.odo)} (${fd(k.end.date)})</div>`); }
+  const ok = R.perV.filter(p => p.km.km != null), fm = ok.reduce((s, p) => s + (p.km.perMonth ?? 0), 0);
+  if (!ok.length) return card(h + naFig() + reason('noReadingInPeriod'));
+  h += `<div class="row" style="gap:12px;align-items:baseline"><span class="kfig">${kmf(R.kmSum)}</span><span class="t-body-medium muted num">${kmf(fm)}/mese</span></div>`;
+  const rows = [...R.perV].sort((a, b) => (b.km.km ?? -1) - (a.km.km ?? -1) || vname(a.id).localeCompare(vname(b.id))), mx = Math.max(...ok.map(p => p.km.km), 1);
+  h += `<h4 class="t-title-small">Per veicolo</h4>` + rows.map(p => `<div class="mrow"><div class="row" style="gap:8px">${dot(p.id)}<span class="grow t-body-medium ellipsis">${vname(p.id)}</span><span class="t-title-small fig">${p.km.km != null ? kmf(p.km.km) : '–'}</span></div>
+    ${p.km.km != null ? `<div class="hbar"><i class="bg1" style="width:${p.km.km / mx * 100}%"></i></div>` : `<div class="t-body-small muted" style="margin-top:2px">${REASON[p.km.reason]}</div>`}</div>`).join('');
+  return card(h); }
+function secHabits(R) { const fleet = R.vsel === 'all';
+  let h = secHead('repeat', 'Rifornimenti');
+  if (!R.rfP.length) return card(h + `<div class="sec-empty t-body-medium">Nessun rifornimento nel periodo</div>`);
+  const L = R.rfP.reduce((s, r) => s + r.liters, 0), T = R.rfP.reduce((s, r) => s + r.total, 0), n = R.rfP.length;
+  const gap = rs => rs.length < 2 ? null : (rs[rs.length - 1].date - rs[0].date) / (rs.length - 1);
+  if (!fleet) { const g = gap(R.perV[0].refuels);
+    return card(h + `<div class="stiles"><div class="stl"><span class="t-label-medium muted">Rifornimenti</span><span class="kfig">${n}</span></div>
+      <div class="stl"><span class="t-label-medium muted">Intervallo medio</span>${g == null ? naFig() : `<span class="kfig">${N(g, 1)} <span class="t-title-small">giorni</span></span>`}</div>
+      <div class="stl"><span class="t-label-medium muted">Litri totali</span><span class="t-title-medium fig">${lit(L)}</span></div>
+      <div class="stl"><span class="t-label-medium muted">Per rifornimento</span><span class="t-title-medium fig">${lit(L / n)}</span><span class="t-body-small muted num">${eur(T / n)}</span></div></div>${g == null ? `<div style="margin-top:8px">${reason('oneRefuel')}</div>` : ''}`); }
+  h += `<div class="stiles"><div class="stl"><span class="t-label-medium muted">Rifornimenti</span><span class="kfig">${n}</span></div><div class="stl"><span class="t-label-medium muted">Spesa media</span><span class="kfig">${eur(T / n)}</span></div></div>
+    <div class="t-body-small muted num" style="margin-top:8px">${lit(L)} in totale</div><h4 class="t-title-small">Per veicolo</h4>`;
+  h += R.perV.filter(p => p.refuels.length).sort((a, b) => b.refuels.length - a.refuels.length).map(p => { const g = gap(p.refuels), l = p.refuels.reduce((s, r) => s + r.liters, 0);
+    return `<div class="lrow">${dot(p.id)}<div class="grow"><div class="t-body-medium ellipsis">${vname(p.id)}</div><div class="t-body-small muted num">${g == null ? REASON.oneRefuel : `Ogni ${N(g, 1)} giorni`} · ${lit(l / p.refuels.length)}</div></div><div class="end"><div class="t-title-small fig">${p.refuels.length}</div><div class="t-body-small muted num">${eur(p.fuel / p.refuels.length)}</div></div></div>`; }).join('');
+  return card(h); }
+function secCons(R, st, w) { const fleet = R.vsel === 'all';
+  let h = secHead('local_gas_station', 'Consumo', `<button class="iconbtn" data-help="cons" aria-label="Come si calcola il consumo" title="Come si calcola il consumo">${ic('info', 's20')}</button>`);
+  if (fleet) { const rows = [...R.perV].sort((a, b) => vname(a.id).localeCompare(vname(b.id)));
+    h += rows.map(p => { const c = p.cons; return `<div class="lrow">${dot(p.id)}<div class="grow"><div class="t-body-medium ellipsis">${vname(p.id)}</div><div class="t-body-small muted num row" style="gap:8px;flex-wrap:wrap">${c.reason ? REASON[c.reason] : `<span>${l100(c.lPer100)}</span>${c.method === 'full' ? `<span>· ${c.count === 1 ? '1 tratto' : c.count + ' tratti'}</span>` : estChip()}`}</div></div><div class="t-title-small fig end">${c.reason ? '–' : kmpl(c.kmPerL)}</div></div>`; }).join('');
+    return card(h + `<div class="chart-note t-body-small">${ic('show_chart', 's16')}Seleziona un veicolo per vedere l'andamento</div>`); }
+  const c = R.perV[0].cons; if (c.reason) return card(h + naFig() + reason(c.reason));
+  h += `<div class="row" style="gap:12px;align-items:baseline;flex-wrap:wrap"><span class="kfig">${kmpl(c.kmPerL)}</span><span class="t-body-medium muted num">${l100(c.lPer100)}</span></div>
+    <div class="row t-body-small muted" style="gap:8px;margin:4px 0 4px;min-height:24px">${c.method === 'naive' ? estChip() + `<span>${c.count === 1 ? '1 coppia di rifornimenti' : c.count + ' coppie di rifornimenti'}</span>` : `<span>Da pieno a pieno · ${c.count === 1 ? '1 tratto' : c.count + ' tratti'}</span>`}</div>`;
+  if (R.B.list.length < 2) return card(h + `<div class="chart-note t-body-small">${ic('info', 's16')}${tooFew}</div>`);
+  const hd = h.replace('<button class="iconbtn" data-help', tableBtn(st, 'cons') + '<button class="iconbtn" data-help');
+  if (st.tables.cons) return card(hd + dataTable(R.B, ['km/L', 'L/100 km'], c.trend.map(v => v == null ? ['–', '–'] : [N(v, 2), N(100 / v, 1)]), ['Periodo', N(c.kmPerL, 2), N(c.lPer100, 1)]));
+  return card(hd + `<div class="legend t-body-small muted"><span class="it">km/L ${R.B.monthly ? 'per mese' : 'per anno'}</span><span class="it"><span class="lkey dash"></span>Media del periodo</span></div>` + lineChart('cons', R.B, [{ name: 'Consumo', cls: 's1', lcls: 'l1', bg: 'bg1', vals: c.trend }], w, st, v => N(v, v < 10 ? 1 : 0), kmpl, { value: c.kmPerL, label: 'periodo ' + N(c.kmPerL, 2) })); }
+function secPrice(R, st, w) {
+  let h = secHead('sell', 'Prezzo del carburante', R.groups.length && R.B.list.length >= 2 ? tableBtn(st, 'price') : '');
+  if (!R.groups.length) return card(h + `<div class="sec-empty t-body-medium">Nessun rifornimento nel periodo</div>`);
+  const multi = R.groups.length > 1;
+  h += R.groups.map((g, k) => `<div class="lrow">${multi ? `<span class="lkey bg${k + 1}"></span>` : ''}<div class="grow"><div class="t-body-medium">${FUEL[g.ft]}</div><div class="t-body-small muted num">Da €${N(g.min, 3)} a €${N(g.max, 3)} · ${nRef(g.count)}</div></div><div class="t-title-medium fig end">${eurL(g.avg)}</div></div>`).join('');
+  if (R.B.list.length < 2) return card(h + `<div class="chart-note t-body-small">${ic('info', 's16')}${tooFew}</div>`);
+  if (st.tables.price) return card(h + dataTable(R.B, R.groups.map(g => FUEL[g.ft] + ' €/L'), R.B.list.map((_, i) => R.groups.map(g => g.trend[i] == null ? '–' : N(g.trend[i], 3)))));
+  return card(h + `<div class="sec-sub t-body-small muted" style="margin-top:8px">Media €/L ${R.B.monthly ? 'per mese' : 'per anno'}</div>` +
+    lineChart('price', R.B, R.groups.map((g, k) => ({ name: FUEL[g.ft], cls: 's' + (k + 1), lcls: 'l' + (k + 1), bg: 'bg' + (k + 1), vals: g.trend })), w, st, v => '€' + N(v, 2), eurL)); }
+function secReminders(R, wide) {
+  let h = secHead('event_repeat', 'Promemoria');
+  if (!R.rem.total) return card(h + `<div class="sec-empty t-body-medium">Nessun promemoria${R.vsel === 'all' ? '' : ' per questo veicolo'}</div>`, wide);
+  const chips = [R.rem.over ? `<span class="chip-st over t-label-large">${ic('error', 's18 f')}${R.rem.over === 1 ? '1 scaduto' : R.rem.over + ' scaduti'}</span>` : '',
+    R.rem.warn ? `<span class="chip-st warn t-label-large">${ic('schedule', 's18 f')}${R.rem.warn} in scadenza</span>` : '',
+    !R.rem.over && !R.rem.warn ? `<span class="chip-st ok t-label-large">${ic('check_circle', 's18 f')}Tutti in regola</span>` : ''].join('');
+  const n = R.rem.next;
+  h += `<div class="row" style="gap:8px;flex-wrap:wrap">${chips}<span class="t-body-small muted">su ${R.rem.total}</span></div>`;
+  if (n) h += `<div class="lrow" style="margin-top:8px"><span class="tile">${ic(TYPES[n.type][1], 's20')}</span><div class="grow"><div class="t-label-medium muted">Prossimo</div><div class="t-body-medium">${TYPES[n.type][0]} · ${vname(n.v)}</div><div class="t-title-small fig t-${n.state}">${n.state === 'warn' ? ic('schedule', 's16 f') + ' ' : ''}Mancano ${kmf(n.remaining)}</div></div></div>`;
+  h += `<div class="row" style="justify-content:flex-end;margin:4px -12px -8px 0"><button class="btn text" data-reminders>Vedi promemoria ${ic('chevron_right', 's20')}</button></div>`;
+  return card(h, wide); }
+function secByType(R) {
+  let h = secHead('category', 'Spesa per tipo');
+  if (!R.byType.length) return card(h + `<div class="sec-empty t-body-medium">Nessuna manutenzione nel periodo</div>`);
+  const mx = R.byType[0].total;
+  h += R.byType.map(t => `<div class="mrow"><div class="row" style="gap:8px"><span class="t-body-medium grow ellipsis">${TYPES[t.type][0]}</span><span class="t-body-small muted num">${pct(t.share)}</span><span class="t-title-small fig" style="min-width:84px;text-align:right">${eur(t.total)}</span></div>
+    <div class="hbar" role="img" aria-label="${TYPES[t.type][0]}: ${eur(t.total)}, ${pct(t.share)}, ${nSrv(t.count)}"><i class="bg2" style="width:${t.total / mx * 100}%"></i></div></div>`).join('');
+  return card(h); }
+function secLast(R, wide) {
+  let h = secHead('history', 'Ultima manutenzione per tipo');
+  if (!R.last.length) return card(h + `<div class="sec-empty t-body-medium">Nessuna manutenzione registrata</div>`, wide);
+  const fleet = R.vsel === 'all', ago = d => d === 0 ? 'oggi' : d === 1 ? '1 giorno fa' : `${N(d, 0)} giorni fa`;
+  const rowsOf = g => g.rows.map(s => `<div class="lrow">${ic(TYPES[s.type][1], 's20 muted')}<div class="grow"><div class="t-body-medium ellipsis">${TYPES[s.type][0]}</div><div class="t-body-small muted num">${fd(s.date)}${s.odo != null ? ' · ' + kmf(s.odo) : ''}</div></div><div class="end"><div class="t-body-small num">${ago(s.days)}</div>${s.kmSince != null ? `<div class="t-body-small muted num">${kmf(s.kmSince)} fa</div>` : ''}</div></div>`).join('');
+  const groups = [...R.last].sort((a, b) => vname(a.id).localeCompare(vname(b.id)));
+  const body = groups.map(g => `<div>${fleet ? `<h4 class="t-title-small row" style="gap:8px">${dot(g.id)}${vname(g.id)}</h4>` : ''}${rowsOf(g)}</div>`);
+  return card(h + (wide && fleet ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px">${body.join('')}</div>` : body.join('')), wide); }
+
+/* ---------- Screen ---------- */
+const TABS = [['vehicles','Veicoli','directions_car'],['refuels','Rifornimenti','local_gas_station'],['services','Interventi','car_repair'],['reports','Report','monitoring'],['settings','Opzioni','settings']];
+function filters(st, R) { const effLabel = rangeLabel(R.P, R.B.eff);
+  const chip = (id, label, d = '') => `<button class="chip" data-veh="${id}" aria-pressed="${st.v === id}">${st.v === id ? ic('check', 's18') : ''}${d}${label}</button>`;
+  return `<div class="rfilters"><div class="period-row"><button class="period-btn" data-period-open aria-haspopup="dialog" aria-label="Periodo: ${presetLabel(st.p)}, ${effLabel}">${ic('date_range', 's20 muted')}<span class="pl"><span class="t-body-large">${presetLabel(st.p)}</span><span class="t-body-small muted num">${effLabel}</span></span>${ic('expand_more', 'muted')}</button></div>
+    <div class="chips" role="group" aria-label="Veicolo">${chip('all', 'Tutti i veicoli')}${VEH.map(v => chip(v.id, v.name, dot(v.id))).join('')}</div></div>`; }
+function content(st, wide) {
+  const appbar = `<div class="appbar medium"><h1 class="t-headline-medium" role="heading">Report</h1></div>`;
+  if (st.mode === 'loading') return appbar + `<div class="center" role="status" aria-label="Caricamento"><div class="spinner"></div></div>`;
+  if (st.mode === 'error') return appbar + `<div class="center"><span class="muted">${ic('error', 's40')}</span><div class="t-body-large muted">Impossibile caricare i report</div><button class="btn tonal icon-l" data-retry>${ic('refresh', 's20')}Riprova</button></div>`;
+  if (st.mode === 'novehicles') return appbar + `<div class="empty" style="height:auto;flex:1"><span class="circle">${ic('monitoring', 's40')}</span><div class="t-title-medium">Aggiungi un veicolo per vedere i report</div><button class="btn tonal icon-l" data-toast="Apre Veicoli">${ic('directions_car', 's20')}Vai ai veicoli</button></div>`;
+  const R = compute(st.v, st.p), w1 = wide ? 486 : 296;
+  const noData = !R.rfP.length && !R.nServices;
+  let s = '';
+  s += `<h2 class="grp t-title-small${wide ? '' : ''}">Spese</h2>` + secSpend(R);
+  if (noData) s += card(`<div class="notice">${ic('info', 'muted')}<div class="grow"><div class="t-title-medium">Nessun rifornimento o manutenzione nel periodo</div><div class="t-body-small muted num" style="margin-top:2px">${rangeLabel(R.P, R.B.eff)} · ${st.v === 'all' ? 'tutti i veicoli' : vname(st.v)}</div>
+      ${st.p !== 'all' ? `<button class="btn text" style="margin:8px 0 -8px -12px" data-preset="all">Mostra tutto il periodo</button>` : ''}</div></div>`, wide);
+  else s += secTrend(R, st, w1) + secCpk(R) + secBig(R, wide) + `<h2 class="grp t-title-small">Carburante e km</h2>` + secKm(R) + secHabits(R) + secCons(R, st, w1) + secPrice(R, st, w1);
+  s += `<h2 class="grp t-title-small">Manutenzione</h2>` + secReminders(R, wide || noData) + (noData ? '' : secByType(R)) + secLast(R, wide || noData);
+  return appbar + filters(st, R) + `<div class="rep">${s}</div>`;
+}
+function overlays(st, wide) { let o = '';
+  if (st.sheet) { const rows = PRESETS.map(([k, l]) => { const b = bounds(k); return `<button class="prow" data-preset="${k}" role="menuitemradio" aria-checked="${st.p === k}"><span class="chk">${st.p === k ? ic('check', 'f') : ''}</span><span class="pl"><span class="t-body-large">${l}</span><span class="t-body-small muted num">${b[0] == null ? 'Dal primo record a oggi' : fd(b[0]) + ' – ' + fd(b[1])}</span></span></button>`; }).join('')
+      + `<div class="divider" style="margin:8px 0"></div><button class="prow" data-custom><span class="chk">${st.p === 'custom' ? ic('check', 'f') : ic('calendar_month', 'muted')}</span><span class="pl"><span class="t-body-large">Intervallo personalizzato…</span><span class="t-body-small muted num">${st.p === 'custom' ? '01/03/2026 – 30/06/2026' : 'Scegli data di inizio e fine'}</span></span></button>`;
+    o += wide ? `<div class="pmenu-scrim" data-sheet-close></div><div class="pmenu" role="menu" aria-label="Periodo">${rows}</div>`
+      : `<div class="sheet-scrim" data-sheet-close><div class="sheet" role="dialog" aria-label="Periodo"><div class="grab"></div><h2 class="t-title-large">Periodo</h2>${rows}</div></div>`; }
+  if (st.picker) { let days = ''; const first = (new Date(Date.UTC(2026, 2, 1)).getUTCDay() + 6) % 7; for (let i = 0; i < first; i++) days += '<span></span>';
+    for (let d = 1; d <= 31; d++) days += `<span class="${d === 1 ? 'edge s' : 'in'}"><b>${d}</b></span>`;
+    let days2 = ''; const f2 = (new Date(Date.UTC(2026, 3, 1)).getUTCDay() + 6) % 7; for (let i = 0; i < f2; i++) days2 += '<span></span>'; for (let d = 1; d <= 30; d++) days2 += `<span class="in"><b>${d}</b></span>`;
+    o += `<div class="picker" role="dialog" aria-label="Seleziona intervallo">${wide ? '' : '<div class="statusbar num"><span>11:42</span><span></span></div>'}<div class="appbar small" style="gap:8px"><button class="iconbtn" data-picker-close aria-label="Annulla">${ic('close')}</button><span class="grow"></span><button class="btn text" data-picker-save>Salva</button></div>
+      <div class="ph"><div class="t-label-large muted">Seleziona intervallo</div><div class="t-title-large num" style="margin-top:12px">01/03/2026 – 30/06/2026</div></div>
+      <div class="cal"><div class="wk t-body-small"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
+      <h3 class="t-title-small">Marzo 2026</h3><div class="days t-body-medium num">${days}</div><h3 class="t-title-small">Aprile 2026</h3><div class="days t-body-medium num">${days2}</div></div></div>`; }
+  if (st.dialog === 'cons') o += `<div class="scrim" data-close><div class="dialog" role="alertdialog" aria-label="Come si calcola il consumo" style="max-width:340px"><div class="dicon" style="color:var(--md-sys-color-on-surface-variant)">${ic('local_gas_station')}</div>
+    <h2 class="t-headline-small">Come si calcola il consumo</h2>
+    <p class="t-body-medium muted" style="margin:0 0 12px"><b style="color:var(--md-sys-color-on-surface);font-weight:600">Da pieno a pieno.</b> Km fra due rifornimenti col pieno (livello serbatoio 100%), diviso i litri messi da un pieno all'altro. È il valore preciso.</p>
+    <p class="t-body-medium muted" style="margin:0 0 12px"><b style="color:var(--md-sys-color-on-surface);font-weight:600">Stimato.</b> Se nel periodo non c'è un tratto fra due pieni: km fra rifornimenti consecutivi, diviso i litri dell'ultimo. Per un valore preciso segna il pieno quando fai rifornimento.</p>
+    <p class="t-body-medium muted" style="margin:0">Un rifornimento non registrato fa sembrare il consumo migliore del reale.</p>
+    <div class="actions"><button class="btn text" data-close>OK</button></div></div></div>`;
+  if (st.snack) o += `<div class="snackbar t-body-medium" role="status"><span class="grow">${st.snack}</span><button class="btn text" data-snack-close>OK</button></div>`;
+  return o; }
+function nav(f) { const items = TABS.map(([id, l, i]) => `<button class="navitem" ${id === 'reports' ? 'aria-current="page"' : ''}><span class="pill">${ic(i, id === 'reports' ? 'f' : '')}</span><span class="lbl t-nav">${l}</span></button>`).join('');
+  return f.wide ? `<nav class="rail" aria-label="Navigazione"><span class="mark">${MARK}</span><div style="height:80px"></div>${items}</nav>` : `<nav class="navbar" aria-label="Navigazione">${items}</nav><div class="handle"></div>`; }
+const frames = [];
+function render(f) { const body = f.el.querySelector('.body'), top = body ? body.scrollTop : 0;
+  const c = content(f.st, f.wide), o = overlays(f.st, f.wide);
+  f.el.innerHTML = f.wide ? `${nav(f)}<div class="main" style="position:relative"><div class="body">${c}</div>${o}</div>`
+    : `<div class="statusbar num"><span>11:42</span><span>${ic('speed', 's16')}</span></div><div class="body">${c}</div>${nav(f)}${o}`;
+  const nb = f.el.querySelector('.body'); if (nb) nb.scrollTop = f.st.scroll ?? top; f.st.scroll = undefined; }
+function mount(container, caption, state, wide) { const fig = document.createElement('figure');
+  fig.innerHTML = `<figcaption>${caption}</figcaption><div class="${wide ? 'desk' : 'phone r360'}"><div class="app"></div></div>`; container.appendChild(fig);
+  const f = { el: fig.querySelector('.app'), wide, st: { v: 'all', p: '12m', tables: {}, mode: 'ready', ...state } }; frames.push(f); render(f);
+  if (state.scrollTo) { const el = f.el.querySelector(state.scrollTo); if (el) { const b = f.el.querySelector('.body'); b.scrollTop = el.getBoundingClientRect().top - b.getBoundingClientRect().top - 24; } } return f; }
+
+const PH = [
+  ['Tutti i veicoli · Ultimi 12 mesi (predefinito)', {}],
+  ['Fiat Panda · tooltip su un mese', { v: 'panda', tip: { id: 'trend', i: 9 }, scrollTo: '[data-sec="bar_chart"]' }],
+  ['Fiat Panda · consumo con andamento', { v: 'panda', scrollTo: '[data-sec="local_gas_station"]' }],
+  ['Toyota Yaris · consumo «Stimato» (nessun pieno)', { v: 'yaris', scrollTo: '[data-sec="local_gas_station"]' }],
+  ['Vespa · Questo mese · dati insufficienti («–» + motivo)', { v: 'vespa', p: 'month', scrollTo: '[data-sec="euro"]' }],
+  ['Vespa · Anno scorso · periodo senza dati', { v: 'vespa', p: 'last' }],
+  ['Selettore periodo (foglio inferiore)', { sheet: true }],
+  ['Intervallo personalizzato (date range picker)', { picker: true, p: 'custom' }],
+  ['Tutto il periodo · barre annuali', { p: 'all', v: 'golf', scrollTo: '[data-sec="bar_chart"]' }],
+  ['Caricamento', { mode: 'loading' }],
+  ['Errore', { mode: 'error' }],
+  ['Nessun veicolo', { mode: 'novehicles' }],
+];
+const phones = document.getElementById('phones'); PH.forEach(([c, s]) => mount(phones, c, s, false));
+const desks = document.getElementById('desks');
+mount(desks, 'Tutti i veicoli · Ultimi 12 mesi', {}, true);
+mount(desks, 'Fiat Panda · Ultimi 12 mesi · tooltip sul consumo', { v: 'panda', tip: { id: 'cons', i: 5 }, scrollTo: '[data-sec="route"]' }, true);
+
+/* ---------- Interaction ---------- */
+function act(e) {
+  const themeBtn = e.target.closest('[data-theme-set]'); if (themeBtn) { setTheme(themeBtn.dataset.themeSet); return; }
+  const fEl = e.target.closest('.app'); if (!fEl) return; const f = frames.find(x => x.el === fEl), st = f.st;
+  const t = e.target.closest('[data-veh],[data-period-open],[data-preset],[data-custom],[data-picker-save],[data-picker-close],[data-sheet-close],[data-tip],[data-table],[data-help],[data-close],[data-reminders],[data-retry],[data-toast],[data-snack-close]');
+  if (!t) { if (st.tip) { st.tip = null; render(f); } return; }
+  const d = t.dataset;
+  if ((d.sheetClose !== undefined || d.close !== undefined) && e.target !== t && !e.target.closest('button')) return;
+  if (d.veh) { st.v = d.veh; st.tip = null; }
+  else if (d.periodOpen !== undefined) st.sheet = true;
+  else if (d.preset) { st.p = d.preset; st.sheet = false; st.tip = null; }
+  else if (d.custom !== undefined) { st.sheet = false; st.picker = true; }
+  else if (d.pickerSave !== undefined) { st.picker = false; st.p = 'custom'; st.tip = null; }
+  else if (d.pickerClose !== undefined) st.picker = false;
+  else if (d.sheetClose !== undefined) st.sheet = false;
+  else if (d.tip) { const [id, i] = d.tip.split(':'); st.tip = st.tip && st.tip.id === id && st.tip.i === +i ? null : { id, i: +i }; }
+  else if (d.table) { st.tables[d.table] = !st.tables[d.table]; st.tip = null; }
+  else if (d.help) st.dialog = d.help;
+  else if (d.close !== undefined) st.dialog = null;
+  else if (d.reminders !== undefined) st.snack = 'Apre Promemoria (il suo filtro non cambia)';
+  else if (d.toast) st.snack = d.toast;
+  else if (d.snackClose !== undefined) st.snack = null;
+  else if (d.retry !== undefined) { st.mode = 'loading'; render(f); setTimeout(() => { st.mode = 'ready'; render(f); }, 900); return; }
+  render(f);
+  if (d.tip) { const el = f.el.querySelector(`[data-tip="${d.tip}"]`); el && el.focus({ preventScroll: true }); }
+}
+document.addEventListener('click', act);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.hit')) { e.preventDefault(); act(e); }
+  if (e.key === 'Escape') frames.forEach(f => { if (f.st.tip || f.st.sheet || f.st.dialog || f.st.picker) { f.st.tip = null; f.st.sheet = false; f.st.dialog = null; f.st.picker = false; render(f); } }); });
+function setTheme(v) { document.documentElement.dataset.theme = v;
+  document.querySelectorAll('.page-head [data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === v)); frames.forEach(render); }
+const q = new URLSearchParams(location.search); if (q.get('theme') === 'dark') setTheme('dark');
+</script>
+</body>
+</html>

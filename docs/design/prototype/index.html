@@ -265,7 +265,7 @@ input[type=range] { width:100%; accent-color:var(--md-sys-color-primary); height
 <body>
 <header class="page-head">
   <h1>My Vehicles · prototipo design</h1>
-  <p class="t-body-small muted">Step 4.0, proposta da approvare. Token da <code>docs/07-design-system.md</code>. Ogni schermo è cliccabile: barra di navigazione, FAB, menu <span class="ic s16">&#xe5d4;</span>, Promemoria/Tipologie, interruttore serbatoio e slider.</p>
+  <p class="t-body-small muted">Step 4.0, proposta da approvare. Token da <code>docs/07-design-system.md</code>. Ogni schermo è cliccabile: barra di navigazione, FAB, menu <span class="ic s16">&#xe5d4;</span>, Promemoria/Tipologie, interruttore serbatoio e slider. Report (fase R): <a href="reports.html" style="color:var(--md-sys-color-primary)">reports.html</a>.</p>
   <div class="toggle" role="group" aria-label="Tema">
     <button data-theme-set="light" aria-pressed="true"><span class="ic s18">&#xe518;</span>Chiaro</button>
     <button data-theme-set="dark" aria-pressed="false"><span class="ic s18">&#xe51c;</span>Scuro</button>
@@ -387,7 +387,7 @@ const SCREENS = {
     <div class="banner t-body-medium">${ic('error','f')}<span>Uno o più promemoria richiedono intervento</span></div>
     ${filt(st,'frm',REMINDERS).map(r=>reminderCard(r)).join('')}</div>${wide?'':fab('Aggiungi promemoria')}`,
   types: (st, wide) => `${appbarSmall('Tipologie')}<div class="list" style="gap:8px">${TYPES.map(([n,i])=>`<article class="card" style="padding:8px 8px 8px 12px" data-edit="Modifica tipologia"><div class="row"><span class="tile">${ic(i,'s20')}</span><div class="grow t-title-medium">${n}</div>${more(n)}</div></article>`).join('')}</div>${wide?'':fab('Aggiungi tipologia')}`,
-  reports: () => `${appbarMedium('Report')}<div class="empty"><span class="circle">${ic('monitoring','s40')}</span><div class="t-title-medium">Report: ridisegnati nella fase R</div><div class="t-body-small muted">Fuori dallo scope di questo prototipo.</div></div>`,
+  reports: () => `${appbarMedium('Report')}<div class="empty"><span class="circle">${ic('monitoring','s40')}</span><div class="t-title-medium">Report: prototipo separato (Step R.2)</div><a class="btn tonal" href="reports.html" style="text-decoration:none">Apri reports.html</a></div>`,
   settings: (st, wide) => {
     const prefs = `<div><h2 class="sect-title t-title-small">Lingua</h2><div class="field"><div class="box"><span class="muted">${ic('language','s20')}</span><span class="val t-body-large">Italiano</span><span class="muted">${ic('expand_more')}</span></div></div></div>
       <div><h2 class="sect-title t-title-small">Tema</h2><div class="seg-btn" role="group" aria-label="Tema">
