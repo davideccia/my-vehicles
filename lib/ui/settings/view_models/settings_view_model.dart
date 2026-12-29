@@ -11,13 +11,15 @@ import '../../../domain/models/app_info.dart';
 import '../../../domain/models/app_settings.dart';
 import '../../../domain/models/app_theme_mode.dart';
 import '../../../domain/models/backup_endpoint.dart';
+import '../../../domain/use_cases/reminder_notification_scheduler.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import 'backup_states.dart';
 
 /// State and actions of the Settings screen.
 ///
-/// Language and theme come live from the [SettingsRepository]. The backup
+/// Language, theme and the notifications switch come live from the
+/// [SettingsRepository]. The backup
 /// URL and API key are read once from the stored settings, then owned
 /// here while the screen is open: each edit updates them at once (for
 /// validation) and is persisted in the background.
@@ -38,7 +40,9 @@ class SettingsViewModel extends ChangeNotifier {
     required this._backupRepository,
     required AppInfoRepository appInfoRepository,
     required DemoDataRepository demoDataRepository,
-  }) : _appInfo = AppInfo(
+    required ReminderNotificationToggle notificationToggle,
+  }) : notificationsSupported = notificationToggle.isSupported,
+       _appInfo = AppInfo(
          version: null,
          backupSchemaVersion: appInfoRepository.backupSchemaVersion,
        ) {
@@ -47,6 +51,9 @@ class SettingsViewModel extends ChangeNotifier {
     );
     setThemeMode = Command1(
       (mode) => _save(_settingsRepository.setThemeMode(mode)),
+    );
+    setNotificationsEnabled = Command1(
+      (enabled) => _save(notificationToggle.setEnabled(enabled)),
     );
     ping = Command0(_ping);
     reloadStats = Command0(_loadStats);
@@ -100,6 +107,16 @@ class SettingsViewModel extends ChangeNotifier {
 
   /// The theme choice.
   AppThemeMode get themeMode => _themeMode;
+
+  /// Whether this platform can show the overdue reminder notifications;
+  /// the Notifiche section is shown only then.
+  final bool notificationsSupported;
+
+  bool _notificationsEnabled = false;
+
+  /// Whether the overdue reminder notifications are on (stored, so with
+  /// the permission granted).
+  bool get notificationsEnabled => _notificationsEnabled;
 
   String _backupUrl = '';
 
@@ -172,6 +189,13 @@ class SettingsViewModel extends ChangeNotifier {
   /// Stores the theme choice.
   late final Command1<void, AppThemeMode> setThemeMode;
 
+  /// Turns the overdue reminder notifications on or off; the value says
+  /// whether they are on.
+  ///
+  /// Turning them on asks the OS permission: `false` means it was denied
+  /// and nothing changed. A failure raises [saveFailed].
+  late final Command1<bool, bool> setNotificationsEnabled;
+
   /// Tests the connection, then loads the stats on success.
   late final Command0<void> ping;
 
@@ -213,7 +237,7 @@ class SettingsViewModel extends ChangeNotifier {
   }
 
   /// Awaits a settings write and raises [saveFailed] if it failed.
-  Future<Result<void>> _save(Future<Result<void>> write) async {
+  Future<Result<T>> _save<T>(Future<Result<T>> write) async {
     final result = await write;
     switch (result) {
       case Ok():
@@ -248,6 +272,7 @@ class SettingsViewModel extends ChangeNotifier {
   void _onSettings(AppSettings settings) {
     _locale = settings.locale;
     _themeMode = settings.themeMode;
+    _notificationsEnabled = settings.notificationsEnabled;
     if (!_fieldsSet) {
       _backupUrl = settings.backupAgentUrl;
       _apiKey = settings.backupApiKey;
@@ -386,6 +411,7 @@ class SettingsViewModel extends ChangeNotifier {
     for (final command in [
       setLocale,
       setThemeMode,
+      setNotificationsEnabled,
       ping,
       reloadStats,
       backup,

@@ -19,6 +19,22 @@ import '../models/vehicle_service_type.dart';
 import '../reminder_notifications.dart';
 import '../reminder_progress.dart';
 
+/// The switch of the overdue reminder notifications, as the Settings
+/// screen sees it.
+abstract interface class ReminderNotificationToggle {
+  /// Whether this platform can schedule daily notifications (the Settings
+  /// switch is shown only then).
+  bool get isSupported;
+
+  /// Turns the notifications on or off, returning whether they are on.
+  ///
+  /// Turning them on asks the OS permission and stores the choice only
+  /// when it is granted; otherwise nothing is stored and the value is
+  /// `false`. Turning them off stores `false`, which cancels every
+  /// notification. A failure to ask or to store is returned as an error.
+  Future<Result<bool>> setEnabled(bool enabled);
+}
+
 /// Keeps the daily notifications of overdue reminders in step with the
 /// data and the settings.
 ///
@@ -34,7 +50,7 @@ import '../reminder_progress.dart';
 /// On a platform without scheduled notifications ([isSupported] `false`)
 /// every member does nothing. Failures of the notification repository are
 /// logged and retried on the next change.
-class ReminderNotificationScheduler {
+class ReminderNotificationScheduler implements ReminderNotificationToggle {
   /// Creates the scheduler; nothing happens until [start].
   ///
   /// [today] reads the device's local date as an epoch day,
@@ -85,8 +101,7 @@ class ReminderNotificationScheduler {
   /// last turned off, so a change while off does not cancel again.
   bool _clearedWhileOff = false;
 
-  /// Whether this platform can schedule daily notifications (the Settings
-  /// switch is shown only then).
+  @override
   bool get isSupported => _notificationRepository.isSupported;
 
   /// Starts following the plan's inputs; call it once.
@@ -125,6 +140,7 @@ class ReminderNotificationScheduler {
   /// `false`. Turning them off stores `false`, which cancels every
   /// notification. On an unsupported platform it stores nothing and
   /// returns `false`. A failure to ask or to store is returned as an error.
+  @override
   Future<Result<bool>> setEnabled(bool enabled) async {
     if (!isSupported) return const Result.ok(false);
     if (!enabled) {

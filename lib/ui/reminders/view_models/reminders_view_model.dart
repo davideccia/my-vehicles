@@ -31,6 +31,10 @@ import '../../core/view_models/vehicle_filter.dart';
 /// and listeners are notified. There is no timer, so an app left open in
 /// the foreground across midnight catches up on its next resume.
 ///
+/// It starts filtered on `initialVehicleFilter` when given (e.g. from a
+/// notification's tap); an id no vehicle has falls back to every vehicle
+/// once the vehicles arrive.
+///
 /// With [loadAllPages] it keeps loading pages until none are left, for
 /// views that need the whole set (the Manutenzioni badge and supporting
 /// pane; reminders are few).
@@ -44,6 +48,7 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
     required VehicleServiceRepository serviceRepository,
     int pageSize = 20,
     this.loadAllPages = false,
+    String? initialVehicleFilter,
     int Function()? today,
   }) : _today = today ?? _localToday,
        _day = (today ?? _localToday)() {
@@ -51,8 +56,9 @@ class RemindersViewModel extends ChangeNotifier with VehicleFilter {
     add = Command1(_reminderRepository.add);
     edit = Command1(_reminderRepository.update);
     delete = Command1(_reminderRepository.delete);
+    initVehicleFilter(initialVehicleFilter);
     _reminders = PagedList(
-      watch: _watchReminders(null),
+      watch: _watchReminders(initialVehicleFilter),
       onChanged: _onRemindersChanged,
       pageSize: pageSize,
     );

@@ -9,6 +9,7 @@ import 'package:my_vehicles/domain/models/app_settings.dart';
 import 'package:my_vehicles/domain/models/app_theme_mode.dart';
 import 'package:my_vehicles/domain/models/backup_endpoint.dart';
 import 'package:my_vehicles/domain/models/dashboard_stats.dart';
+import 'package:my_vehicles/domain/use_cases/reminder_notification_scheduler.dart';
 import 'package:my_vehicles/ui/settings/view_models/settings_view_model.dart';
 import 'package:my_vehicles/utils/result.dart';
 
@@ -147,14 +148,57 @@ class FakeDemoDataRepository implements DemoDataRepository {
   }
 }
 
+/// [ReminderNotificationToggle] over a [FakeSettingsRepository]: turning
+/// it on stores `true` only when [grantOnRequest]; [error] makes every
+/// call fail.
+class FakeNotificationToggle implements ReminderNotificationToggle {
+  FakeNotificationToggle(this._settings, {this.isSupported = true});
+
+  final FakeSettingsRepository _settings;
+
+  @override
+  final bool isSupported;
+
+  /// Whether the user grants the permission when asked.
+  bool grantOnRequest = true;
+
+  /// When set, every call fails with it (and changes nothing).
+  Exception? error;
+
+  /// When set, each call waits for it, so tests can see the running state.
+  Completer<void>? gate;
+
+  /// The values passed to [setEnabled], in order.
+  final calls = <bool>[];
+
+  @override
+  Future<Result<bool>> setEnabled(bool enabled) async {
+    calls.add(enabled);
+    await gate?.future;
+    if (error case final error?) return Result.error(error);
+    if (enabled && !grantOnRequest) return const Result.ok(false);
+    return switch (await _settings.setNotificationsEnabled(enabled)) {
+      Ok() => Result.ok(enabled),
+      Error(:final error) => Result.error(error),
+    };
+  }
+}
+
 /// The fakes of one test and a [SettingsViewModel] over them.
 class SettingsFixture {
   SettingsFixture({
     AppSettings settings = const AppSettings(),
     this.appInfoResult = const Result.ok(FakeAppInfoRepository.appInfo),
-  }) : settings = FakeSettingsRepository(settings);
+    bool notificationsSupported = true,
+  }) : settings = FakeSettingsRepository(settings) {
+    notifications = FakeNotificationToggle(
+      this.settings,
+      isSupported: notificationsSupported,
+    );
+  }
 
   final FakeSettingsRepository settings;
+  late final FakeNotificationToggle notifications;
   final Result<AppInfo> appInfoResult;
   final backup = FakeBackupRepository();
   final demoData = FakeDemoDataRepository();
@@ -164,5 +208,6 @@ class SettingsFixture {
     backupRepository: backup,
     appInfoRepository: FakeAppInfoRepository(appInfoResult),
     demoDataRepository: demoData,
+    notificationToggle: notifications,
   );
 }

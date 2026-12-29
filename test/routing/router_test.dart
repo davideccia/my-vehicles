@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_vehicles/config/dependencies.dart';
+import 'package:my_vehicles/data/repositories/vehicle_repository_local.dart';
 import 'package:my_vehicles/data/services/database/app_database.dart';
 import 'package:my_vehicles/data/services/notifications/notification_service.dart';
+import 'package:my_vehicles/domain/models/vehicle.dart';
 import 'package:my_vehicles/routing/router.dart';
 import 'package:my_vehicles/routing/routes.dart';
 import 'package:my_vehicles/ui/core/l10n/l10n.dart';
@@ -17,28 +19,38 @@ import 'package:my_vehicles/ui/services/views/services_screen.dart';
 import 'package:my_vehicles/ui/settings/views/settings_screen.dart';
 import 'package:my_vehicles/ui/shell/views/adaptive_shell.dart';
 import 'package:my_vehicles/ui/vehicles/views/vehicles_screen.dart';
+import 'package:my_vehicles/utils/result.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-/// Pumps the real router over `providersLocal()` on an in-memory database,
-/// in a 400dp-wide window.
-Future<GoRouter> _pumpApp(WidgetTester tester) async {
+import '../domain/use_cases/odometer_fixtures.dart';
+import '../helpers/fake_notifications.dart';
+
+/// Pumps the real router over `providersLocal()` on an in-memory database
+/// that [seed] fills first, in a 400dp-wide window.
+Future<GoRouter> _pumpApp(
+  WidgetTester tester, {
+  NotificationService notifications = const NoopNotificationService(),
+  Future<void> Function(VehicleRepositoryLocal vehicles)? seed,
+}) async {
   tester.view
     ..devicePixelRatio = 1
     ..physicalSize = const Size(400, 800);
   addTearDown(tester.view.reset);
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
+  final database = AppDatabase(NativeDatabase.memory());
+  await seed?.call(VehicleRepositoryLocal(database: database));
   final router = buildRouter();
   addTearDown(router.dispose);
   await tester.pumpWidget(
     MultiProvider(
       providers: providersLocal(
-        database: AppDatabase(NativeDatabase.memory()),
+        database: database,
         preferences: SharedPreferencesAsync(),
-        notificationService: const NoopNotificationService(),
+        notificationService: notifications,
       ),
       child: MaterialApp.router(
         theme: AppTheme.light(),
@@ -58,6 +70,25 @@ Future<GoRouter> _pumpApp(WidgetTester tester) async {
   });
   return router;
 }
+
+/// Adds two vehicles, Fiat 500 AA000AA and Fiat Panda BB111BB; returns
+/// their ids.
+Future<(String, String)> _twoVehicles(VehicleRepositoryLocal vehicles) async {
+  String id(Result<Vehicle> result) => (result as Ok<Vehicle>).value.id;
+  final fiat = id(await vehicles.add(testVehicle()));
+  final panda = id(
+    await vehicles.add(
+      testVehicle().copyWith(model: 'Panda', plateNumber: 'BB111BB'),
+    ),
+  );
+  return (fiat, panda);
+}
+
+/// The labels of the selected vehicle filter chips.
+List<String> _selectedChips(WidgetTester tester) => [
+  for (final chip in tester.widgetList<FilterChip>(find.byType(FilterChip)))
+    if (chip.selected) (chip.label as Text).data!,
+];
 
 Finder _inBar(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
@@ -136,5 +167,119 @@ void main() {
     expect(find.byType(RemindersScreen), findsOneWidget);
     final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
     expect(bar.selectedIndex, 2);
+  });
+
+  group('reminders of a vehicle', () {
+    testWidgets('?vehicle= starts the list filtered on it', (tester) async {
+      late String panda;
+      final router = await _pumpApp(
+        tester,
+        seed: (vehicles) async => (_, panda) = await _twoVehicles(vehicles),
+      );
+
+      router.go(Routes.serviceRemindersFor(panda));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersScreen), findsOneWidget);
+      expect(_selectedChips(tester), ['Fiat Panda']);
+    });
+
+    testWidgets('an unknown vehicle lists every vehicle', (tester) async {
+      final router = await _pumpApp(tester, seed: _twoVehicles);
+
+      router.go(Routes.serviceRemindersFor('gone'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersScreen), findsOneWidget);
+      expect(_selectedChips(tester), ['Tutti i veicoli']);
+    });
+
+    testWidgets('another vehicle in the location swaps the filter', (
+      tester,
+    ) async {
+      late String fiat;
+      late String panda;
+      final router = await _pumpApp(
+        tester,
+        seed: (vehicles) async => (fiat, panda) = await _twoVehicles(vehicles),
+      );
+      router.go(Routes.serviceRemindersFor(fiat));
+      await tester.pumpAndSettle();
+      expect(_selectedChips(tester), ['Fiat 500']);
+
+      router.go(Routes.serviceRemindersFor(panda));
+      await tester.pumpAndSettle();
+      expect(_selectedChips(tester), ['Fiat Panda']);
+    });
+  });
+
+  group('notification taps', () {
+    testWidgets('a tap while the app runs opens the reminders of its '
+        'vehicle', (tester) async {
+      final notifications = FakeNotificationService();
+      late String panda;
+      final router = await _pumpApp(
+        tester,
+        notifications: notifications,
+        seed: (vehicles) async => (_, panda) = await _twoVehicles(vehicles),
+      );
+      expect(find.byType(VehiclesScreen), findsOneWidget);
+
+      notifications.tap(Routes.serviceRemindersFor(panda));
+      await tester.pumpAndSettle();
+
+      expect(router.state.matchedLocation, Routes.serviceReminders);
+      expect(find.byType(RemindersScreen), findsOneWidget);
+      expect(_selectedChips(tester), ['Fiat Panda']);
+    });
+
+    testWidgets('a tap that is not a reminders location is ignored', (
+      tester,
+    ) async {
+      final notifications = FakeNotificationService();
+      final router = await _pumpApp(tester, notifications: notifications);
+
+      for (final payload in [
+        Routes.settings,
+        'https://example.com${Routes.serviceReminders}',
+        '${Routes.serviceReminders}?other=1',
+        'not a location',
+      ]) {
+        notifications.tap(payload);
+        await tester.pumpAndSettle();
+        expect(router.state.matchedLocation, Routes.vehicles, reason: payload);
+      }
+    });
+
+    testWidgets('the tap that launched the app is the first location', (
+      tester,
+    ) async {
+      final notifications = FakeNotificationService();
+      final router = await _pumpApp(
+        tester,
+        notifications: notifications,
+        seed: (vehicles) async {
+          final (_, panda) = await _twoVehicles(vehicles);
+          notifications.launch = Routes.serviceRemindersFor(panda);
+        },
+      );
+
+      expect(router.state.matchedLocation, Routes.serviceReminders);
+      expect(find.byType(RemindersScreen), findsOneWidget);
+      expect(_selectedChips(tester), ['Fiat Panda']);
+
+      // Only once: later navigation is not redirected.
+      router.go(Routes.vehicles);
+      await tester.pumpAndSettle();
+      expect(find.byType(VehiclesScreen), findsOneWidget);
+    });
+
+    testWidgets('a launch payload that is not a reminders location is '
+        'ignored', (tester) async {
+      final notifications = FakeNotificationService()..launch = '/nowhere';
+      final router = await _pumpApp(tester, notifications: notifications);
+
+      expect(router.state.matchedLocation, Routes.vehicles);
+    });
   });
 }

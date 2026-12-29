@@ -16,12 +16,12 @@ class ReminderNotificationRepositoryLocal
     implements ReminderNotificationRepository {
   /// Creates the repository over `service`.
   ///
-  /// `remindersPath` is the reminders screen's route: a notification's
-  /// payload is `<remindersPath>?vehicle=<vehicleId>`. [clock] reads the
-  /// local time, `DateTime.now` when omitted.
+  /// `payloadFor` builds a notification's payload, the route location of
+  /// the reminders screen filtered on the reminder's vehicle, from the
+  /// vehicle id. [clock] reads the local time, `DateTime.now` when omitted.
   ReminderNotificationRepositoryLocal({
     required this._service,
-    required this._remindersPath,
+    required this._payloadFor,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -29,7 +29,7 @@ class ReminderNotificationRepositoryLocal
   static const slotHour = 10;
 
   final NotificationService _service;
-  final String _remindersPath;
+  final String Function(String vehicleId) _payloadFor;
   final DateTime Function() _clock;
 
   @override
@@ -68,9 +68,7 @@ class ReminderNotificationRepositoryLocal
         id: notification.notificationId,
         title: l10n.notificationOverdueTitle(notification.serviceTypeName),
         body: _body(notification, l10n, formatters),
-        payload:
-            '$_remindersPath?vehicle='
-            '${Uri.encodeQueryComponent(notification.vehicleId)}',
+        payload: _payloadFor(notification.vehicleId),
         firstSlotLocal: _firstSlot(notification.firstDay, now),
       );
     }
