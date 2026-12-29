@@ -10,6 +10,10 @@ abstract class VehicleServiceReminderRepository {
     required int limit,
   });
 
+  /// Every reminder of every vehicle, live (the reminder notifications
+  /// plan them all at once).
+  Stream<List<VehicleServiceReminder>> watchAll();
+
   /// Stores [reminder] under a new UUID v4 id (its `id` is ignored) and
   /// returns the stored copy.
   Future<Result<VehicleServiceReminder>> add(VehicleServiceReminder reminder);
